@@ -23,7 +23,10 @@ namespace Kiyi
         bool rearView;
         CoastAudio audioBus;
         readonly List<Footprint> solids=new List<Footprint>();
-        Transform marker, goal, arrow;
+        Transform marker, stopMarker, goal, arrow;
+        bool showTrace;
+        GameObject routeArt;
+        int routeIndex=-1;
         Lesson Lesson => Exams[level];
         bool AtBay => free || gate==Lesson.Route.Length;
         bool InWorld => page==Page.Drive||page==Page.Paused||page==Page.Pass||page==Page.Fail||
@@ -46,6 +49,7 @@ namespace Kiyi
             skin=Clamp(PlayerPrefs.GetInt("KP.livery"),0,3);
             music=Clamp01(PlayerPrefs.GetFloat("KP.music",music)); effects=Clamp01(PlayerPrefs.GetFloat("KP.effects",effects));
             assist=PlayerPrefs.GetInt("KP.assist",1)==1;
+            showTrace=PlayerPrefs.GetInt("KP.trace",1)==1;
             soundOff=PlayerPrefs.GetInt("KP.mute")==1;
             dusk=PlayerPrefs.GetInt("KP.dusk")==1?1:0;
             LightRig();
@@ -84,6 +88,8 @@ namespace Kiyi
                 showroomAngle=0;
                 goal.gameObject.SetActive(false);
                 marker.gameObject.SetActive(false);
+                stopMarker.gameObject.SetActive(false);
+                if(routeArt)routeArt.SetActive(false);
                 arrow.gameObject.SetActive(false);
                 foreach(var bot in traffic.Cars)
                 {
@@ -108,6 +114,7 @@ namespace Kiyi
             gate=hits=stars=view=tourCount=0;
             bumped=inReverse=rearView=false; head=0;snap=true;
             Go(Page.Drive);
+            InstructorTrail();
             MarkRoute();
             audioBus.Cue("start");
             Flash(free?"Şehri keşfet. İstersen işaretli ceplere park et.":Lesson.Hint,6);
@@ -172,7 +179,7 @@ namespace Kiyi
             }
             else if(!Blocked(car.Body,.13f)) bumped=false;
             bellCooldown-=dt;
-            traffic.Step(dt,car.Body,false);
+            traffic.Step(dt,car.Body);
             if(!AtBay)
             {
                 bool inside=(car.Position-Next.Point).sqrMagnitude<Next.Radius*Next.Radius;
@@ -182,6 +189,7 @@ namespace Kiyi
                     gate++; held=0; audioBus.Cue("gate"); MarkRoute();
                     if(AtBay) Flash(Lesson.Directed?"Ok yönünde park et ve tamamen dur.":"Yeşil çizgilerin içinde tamamen dur.",3);
                     else if(Next.Stop) Flash("DUR  •  Kırmızı bölgede kısa süre bekle.",3);
+                    else if(level==7&&gate==1)Flash("Sağdan ve soldan gelen araçlara yol ver.",4.5f);
                 }
             }
             else
@@ -251,11 +259,52 @@ namespace Kiyi
                 g.Line(a,b,.066f,Geo.C("2BE4FF",1));
             }
             marker=g.Bake(transform,"Kontrol noktası",city.Paint,false).transform;
+            for(int j=0;j<32;j++)
+            {
+                var a=Ahead(j*11.25f).Ground();
+                var b=Ahead((j+.86f)*11.25f).Ground();
+                g.Line(a,b,.07f,stop);
+            }
+            g.Panel(0,0,0,1.73f,.075f,stop);
+            stopMarker=g.Bake(transform,"Dur çizgisi",city.Paint,false).transform;
+        }
+
+        void InstructorTrail()
+        {
+            if(free){if(routeArt)routeArt.SetActive(false);return;}
+            if(level!=routeIndex)
+            {
+                if(routeArt)
+                {
+                    Destroy(routeArt.GetComponent<MeshFilter>().sharedMesh);
+                    Destroy(routeArt);
+                }
+                routeIndex=level;
+                var g=new Geo();
+                var path=Instructor.Trace(level);
+                for(int i=0;i<path.Count;i++)
+                {
+                    var p=path[i];
+                    if(Vector2.Distance(p.Position,Lesson.Bay.Center)<3.6f)continue;
+                    var c=p.Reverse?Geo.C("FFAD22",.98f):Geo.C("33EEC9",.96f);
+                    g.At(p.Position.Ground(.025f),p.Yaw+(p.Reverse?180:0));
+                    g.Line(new Vector3(-.32f,0,-.15f),new Vector3(0,0,.14f),.125f,c);
+                    g.Line(new Vector3(0,0,.14f),new Vector3(.32f,0,-.15f),.125f,c);
+                    if(i+1<path.Count&&p.Reverse!=path[i+1].Reverse)
+                    {
+                        g.Panel(0,0,.59f,1.77f,.088f,Geo.C("FFAF23",1));
+                        g.Panel(0,0,.81f,1.77f,.088f,Geo.C("FFAF23",1));
+                    }
+                }
+                routeArt=g.Bake(transform,"Eğitmen izi",city.Paint,false);
+            }
+            routeArt.SetActive(showTrace);
         }
 
         void MarkRoute()
         {
-            marker.gameObject.SetActive(!AtBay);
+            marker.gameObject.SetActive(!AtBay&&!Next.Stop);
+            stopMarker.gameObject.SetActive(!AtBay&&Next.Stop);
             goal.gameObject.SetActive(AtBay);
             arrow.gameObject.SetActive(AtBay&&!free&&Lesson.Directed);
             if(AtBay)
@@ -267,8 +316,9 @@ namespace Kiyi
             }
             else
             {
-                marker.position=Next.Point.Ground(.034f);
-                marker.localScale=Vector3.one*Next.Radius;
+                var active=Next.Stop?stopMarker:marker;
+                active.position=Next.Point.Ground(.034f);
+                active.localScale=Vector3.one*Next.Radius;
             }
         }
 
@@ -296,9 +346,9 @@ namespace Kiyi
             float speed=Abs(car.Speed);
             float close=AtBay?1-InverseLerp(5,14,Vector2.Distance(car.Position,Destination)):0;
             float target=view==2?1:view==3?0:Max(close*.87f,inReverse?.86f:0);
+            var backPoint=car.Position-Ahead(car.Yaw)*6.8f;
             foreach(var area in Islands)
             {
-                Vector2 backPoint=car.Position-Ahead(car.Yaw)*5.5f;
                 target=Max(target,1-InverseLerp(.75f,3.3f,area.Distance(backPoint)));
             }
             float dt=Min(Time.unscaledDeltaTime,.08f);
@@ -308,8 +358,14 @@ namespace Kiyi
             var center=car.Position.Ground();
             float pitch=Lerp(26,82,lift);
             var rotation=Quaternion.Euler(pitch,angle,0);
-            float distance=Lerp(10.65f+speed*.13f,14.8f,lift);
+            float distance=Lerp(10.65f+speed*.13f,15.2f,lift);
             var pivot=center+Ahead(angle).Ground()*(Lerp(2.28f,0,lift)+speed*.04f)+Vector3.up*.25f;
+            if(AtBay)
+            {
+                // Keep the bay and both bumpers on screen during a reverse approach.
+                float blend=1-InverseLerp(9,16,Vector2.Distance(car.Position,Destination));
+                pivot+=Vector3.ClampMagnitude((Destination-car.Position).Ground(),8)*(.37f*blend*lift);
+            }
             var shake=new Vector3(Sin(Time.time*103),Cos(Time.time*88),0)*jolt;
             cam.transform.SetPositionAndRotation(pivot-rotation*Vector3.forward*distance+shake,rotation);
             cam.fieldOfView=Lerp(54+speed*.56f,49,lift);

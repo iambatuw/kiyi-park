@@ -49,7 +49,7 @@ namespace Kiyi
                 }
                 Row(0,"W / S    •    Yukarı / Aşağı","Gaz ve fren. Geri için S’yi basılı tut.");
                 Row(1,"A / D    •    Sol / Sağ","Direksiyonu çevir");
-                Row(2,"Boşluk","El freni");
+                Row(2,"Boşluk    •    F","El freni  •  Eğitmen izini aç / kapat");
                 Row(3,"C   •   V   •   B   •   H","Kamera  •  Kokpit  •  Geri bak  •  Korna");
                 Row(4,"R    •    Esc","Yeniden başla  •  Duraklat");
                 Row(5,"Q / E    •    G","Yanlara bak / araç değiştir  •  Garaj");

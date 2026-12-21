@@ -112,6 +112,55 @@ public static class RulesTest
                 Check(clear,lesson.Name+" gate");
             }
         }
+        for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         Console.WriteLine("Passed "+n+" rules.");
+    }
+
+    static void Route(int index)
+    {
+        var lesson=Curriculum.Exams[index];
+        var car=lesson.Start;
+        var obstacles=new System.Collections.Generic.List<Footprint>(Curriculum.Solids());
+        int gate=0;
+        float held=0, elapsed=0;
+        const float dt=.01f;
+        void Tick(float gas,float turn,bool brake)
+        {
+            elapsed+=dt;
+            car.Step(gas,turn,brake,dt);
+            if(elapsed>180)throw new Exception("Stuck: "+lesson.Name);
+            foreach(var b in obstacles)
+                if(car.Body.Touches(b,.045f))throw new Exception(lesson.Name+" contact at "+car.Position+" with "+b.Center);
+            if(gate>=lesson.Route.Length)return;
+            var cp=lesson.Route[gate];
+            held=Vector2.Distance(cp.Point,car.Position)<cp.Radius&&(!cp.Stop||Math.Abs(car.Speed)<.12f)?held+dt:0;
+            if(held>=(cp.Stop?.76f:dt)) { held=0;gate++; }
+        }
+        foreach(var leg in Instructor.Lessons[index])
+        {
+            float steering=leg.Steer;
+            for(int i=0;i<85;i++) Tick(0,steering,true);
+            float start=car.Travel;
+            float remaining=Math.Abs(leg.Metres);
+            while(remaining>.001f)
+            {
+                float v=Math.Min(2.95f,remaining/dt);
+                Tick(leg.Metres>0?v/15.25f:-v/4.4f,steering,false);
+                remaining=Math.Abs(leg.Metres)-Math.Abs(car.Travel-start);
+                if(remaining<.51f)break;
+            }
+            while(Math.Abs(car.Speed)>.001f)
+            {
+                float stop=Math.Abs(car.Speed)*(Math.Abs(car.Speed)/27f-.005f);
+                Tick(leg.Metres>0?.156f:-.54f,steering,stop>=remaining-.003f);
+                remaining=Math.Abs(leg.Metres)-Math.Abs(car.Travel-start);
+            }
+        }
+        float error=Vector2.Distance(lesson.Bay.Center,car.Position);
+        Console.WriteLine($"{index+1}. {lesson.Name}: {elapsed:0.0} s, {gate}/{lesson.Route.Length} gates, offset {error:0.00} m, yaw {car.Yaw:0.0}");
+        Check(gate==lesson.Route.Length,lesson.Name+" gate sequence");
+        Check(InPosition(car,lesson.Bay,lesson.Directed),lesson.Name+" actual drive");
+        var trace=Instructor.Trace(index);
+        Check(Vector2.Distance(trace[trace.Count-1].Position,lesson.Bay.Center)<.21f,lesson.Name+" preview matches finish");
     }
 }

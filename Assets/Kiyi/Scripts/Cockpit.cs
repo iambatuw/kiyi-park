@@ -19,8 +19,8 @@ namespace Kiyi
         readonly Geo g=new Geo();
         readonly Color leather=C("192436"), edge=C("0C1322"), spoke=C("40556C",.33f), metal=C("9CAFBD",.6f),
             face=C("0E1B2C"), digits=C("C9ECFF",1), hot=C("FB5048",1), accent, paint;
-        readonly Vector3 binnacle = V(.009f,-.176f,.668f);
-        readonly Vector3 display = V(.333f,-.189f,.601f);
+        readonly Vector3 binnacle = V(.006f,-.143f,.581f);
+        readonly Vector3 display = V(.321f,-.156f,.532f);
         readonly Vector3 mount=V(.27f,.129f,.547f);
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
         readonly Material finish;
@@ -100,19 +100,19 @@ namespace Kiyi
             for(int j=0;j<5;j++)g.Box(.339f,-.318f+.013f*j,.509f,1.544f,.003f,.022f,spoke);
             g.Box(.327f,-.341f,.528f,1.594f,.006f,.042f,metal);
 
-            g.Box(binnacle+forward*.045f,V(.412f,.164f,.081f),edge);
-            g.Box(binnacle,V(.391f,.149f,.017f),face);
+            g.Box(binnacle+forward*.064f,V(.388f,.139f,.126f),edge);
+            g.Box(binnacle,V(.377f,.131f,.017f),face);
             g.Box(binnacle+V(0,.081f,.029f),V(.422f,.02f,.155f),leather,Quaternion.Euler(4,0,0));
             for(int k=-1;k<=1;k+=2)
             {
                 var p=binnacle+right*k*.11f;
-                g.Rod(p,p+back*.014f,.073f,spoke,32);
-                g.Rod(p+back*.014f,p+back*.018f,.068f,face,32);
+                g.Rod(p,p+back*.014f,.066f,spoke,32);
+                g.Rod(p+back*.014f,p+back*.018f,.062f,face,32);
                 for(int j=0;j<=32;j++)
                 {
                     float a=(-128+256*j/32f)*Deg2Rad;
                     var d=V(Sin(a),Cos(a),0);
-                    g.Rod(p+back*.019f+d*.061f,p+back*.019f+d*(j%4==0?.049f:.056f),
+                    g.Rod(p+back*.019f+d*.056f,p+back*.019f+d*(j%4==0?.046f:.052f),
                         j%4==0?.0018f:.001f,j>26?hot:digits,5);
                 }
                 g.Rod(p+back*.019f,p+back*.023f,.009f,metal,12);
@@ -126,9 +126,9 @@ namespace Kiyi
                 for(int k=-2;k<=2;k++)g.Box(x,p.y+k*.014f,.483f,k%2==0?.064f:.082f,.004f,.008f,spoke);
             }
             for(int k=0;k<25;k++)g.Box(.501f+.022f*k,-.23f,.533f,.012f,.002f,.003f,metal);
-            g.Box(display+forward*.026f,V(.271f,.138f,.057f),edge);
-            g.Box(display+back*.004f,V(.254f,.124f,.012f),C("132B3C"));
-            g.Box(display+V(0,.055f,-.012f),V(.241f,.004f,.003f),accent);
+            g.Box(display+forward*.034f,V(.233f,.144f,.072f),edge);
+            g.Box(display+back*.004f,V(.217f,.126f,.012f),C("132B3C"));
+            g.Box(display+V(0,.055f,-.012f),V(.202f,.004f,.003f),accent);
             for(int j=0;j<4;j++)
             {
                 var p=V(.236f+.059f*j,-.294f,.462f);
@@ -171,7 +171,7 @@ namespace Kiyi
             for(int j=-1;j<=1;j++)
                 g.Box(V(j*.011f,0,-.043f),V(.006f,.029f,.003f),accent,Quaternion.Euler(0,0,-20));
             Transform wheel=g.Bake(root,"Direksiyon",finish,false).transform;
-            wheel.localPosition=V(0,-.254f,.445f);
+            wheel.localPosition=V(0,-.291f,.453f);
             return wheel;
         }
 
@@ -213,15 +213,16 @@ namespace Kiyi
                 d.Box(p.x-73*k,p.y+27*k,146*k,5*k,TintColor("304759"),2);
                 d.Box(p.x-73*k,p.y+27*k,146*k*Clamp01(car.Rpm/6800),5*k,TintColor("FFC548"),2);
             }
-            d.Label(gear,q.x,q.y-23*k,17*k,TintColor("FFCE48"),Dashboard.Bold,1);
-            d.Label(RoundToInt(Abs(car.Speed)*3.6f).ToString("00"),q.x,q.y+6*k,32*k,Color.white,Dashboard.Condensed,1);
+            d.Label(gear,q.x,q.y-54*k,17*k,TintColor("FFCE48"),Dashboard.Bold,1);
+            d.Label(RoundToInt(Abs(car.Speed)*3.6f).ToString("00"),q.x,q.y-30*k,26*k,Color.white,Dashboard.Condensed,1);
         }
 
         static Color TintColor(string hex)=>C(hex,1);
         public void Dispose()
         {
-            mirror.targetTexture=null;
+            if(mirror)mirror.targetTexture=null;
             reflection.Release();Object.Destroy(reflection);Object.Destroy(glass);
+            if(!root)return;
             foreach(var filter in root.GetComponentsInChildren<MeshFilter>(true))Object.Destroy(filter.sharedMesh);
             Object.Destroy(root.gameObject);
         }

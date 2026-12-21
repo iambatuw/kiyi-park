@@ -71,7 +71,22 @@ namespace Kiyi
             }
         }
 
-        public void Step(float dt,Footprint player,bool showroom)
+        public bool Crossing(Vehicle player)
+        {
+            var forward=Ahead(player.Yaw)*(player.Gear<0?-1:1);
+            var approach=player.Position+forward*4;
+            foreach(var c in Cars)
+            {
+                if((c.Body.Center-player.Position).sqrMagnitude>400)continue;
+                if(c.Speed<.7f || Vector2.Dot(c.Body.Forward,forward)>.7f)continue;
+                var future=approach-c.Body.Center;
+                float along=Vector2.Dot(future,c.Body.Forward);
+                if(along>-2 && along<2.3f*c.Speed+2 && Mathf.Abs(Vector2.Dot(future,c.Body.Right))<4.7f)return true;
+            }
+            return false;
+        }
+
+        public void Step(float dt,Footprint player)
         {
             for(int i=0;i<Cars.Count;i++)
             {
@@ -80,7 +95,7 @@ namespace Kiyi
                 var front=Cars[i-i%Count+(i%Count+a.Lane+Count)%Count];
                 float gap=Repeat((front.Distance-a.Distance)*a.Lane,length);
                 float limit=Clamp01((gap-6)/9)*a.Preferred;
-                if(!showroom && (player.Center-a.Body.Center).sqrMagnitude<24*24)
+                if((player.Center-a.Body.Center).sqrMagnitude<24*24)
                 {
                     for(float j=1;j<=13;j+=2)
                     {
@@ -92,7 +107,7 @@ namespace Kiyi
                 a.Speed=MoveTowards(a.Speed,limit,(limit>a.Speed?2.2f:11.3f)*dt);
                 float next=Repeat(a.Distance+dt*a.Lane*a.Speed,length);
                 var candidate=At(next,a.Lane);
-                if((!showroom && candidate.Touches(player,.05f)) || candidate.Touches(front.Body,.5f)) a.Speed=0;
+                if(candidate.Touches(player,.05f) || candidate.Touches(front.Body,.5f)) a.Speed=0;
                 else {a.Distance=next;a.Body=candidate;}
                 Move(a);
             }

@@ -25,6 +25,12 @@ namespace Kiyi
             ui.Label(free?"SERBEST SÜRÜŞ":$"SINAV  {level+1:00} / 08",50,55,18,sea);
             ui.Label(free?"Kordon":Lesson.Name,50,91,32,white);
             ui.Label(free?$"{tourCount} park":$"{elapsed:0.0} sn",342,55,19,soft,Bold,2);
+            if(!free && showTrace && (level==5||level==7) && traffic.Crossing(car))
+            {
+                ui.Box(28,149,337,48,glass,14);
+                ui.Disc(52,173,7,danger);
+                ui.Label("Trafiğe dikkat",72,173,22,gold);
+            }
             if(free)ui.Label("Şehir turu",50,122,16,soft,Regular);
             else
             {
@@ -33,6 +39,14 @@ namespace Kiyi
                 ui.Label($"Hedef {Lesson.Par:0} sn",342,121,16,gold,Regular,2);
             }
             Tool(W-61,56,Action.Pause);Tool(W-128,56,Action.Camera);
+            if(!free)
+            {
+                float x=W-(TouchControls?516:318);
+                bool hot=ui.Target(new Rect(x,30,143,52),(int)Action.Route);
+                ui.Box(x,30,143,52,hot?hover:glass,26);
+                ui.Disc(x+23,56,6,showTrace?sea:soft);
+                ui.Label(TouchControls?"Eğitmen":"F   Eğitmen",x+42,56,18,showTrace?sea:white);
+            }
             if(TouchControls)
             {
                 Tool(W-195,56,Action.Horn);
@@ -166,7 +180,6 @@ namespace Kiyi
         void Predict()
         {
             Vehicle next=car;
-            next.Speed=inReverse?-3:3;
             int side=inReverse||rearView?-1:1;
             next.Speed=side*3;
             for(int i=0;i<14;i++)

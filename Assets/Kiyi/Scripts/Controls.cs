@@ -12,11 +12,11 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160;
         InputActionMap inputs;
-        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside;
+        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside,route;
         float throttle,turn,analogThrottle,analogTurn;
         bool handbrake,heldBrake;
         public bool TouchControls {get;set;}=Application.isMobilePlatform;
@@ -42,6 +42,7 @@ namespace Kiyi
             cameraButton=Button("Kamera","c","rightShoulder");
             lookBack=Button("Geri bak","b","leftShoulder");
             inside=Button("Kokpit","v","rightStickPress");
+            route=Button("Eğitmen","f","dpad/up");
             cancel=Button("Menü","escape","start");
             cancel.AddBinding("<Gamepad>/buttonEast");
             submit=Button("Seç","enter","buttonSouth");
@@ -101,6 +102,7 @@ namespace Kiyi
             {
                 rearView=lookBack.IsPressed()||Held(Action.Rear);
                 if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
+                if(!free && route.WasPressedThisFrame())Command((int)Action.Route);
                 if(inside.WasPressedThisFrame()){view=view==1?3:0;Command((int)Action.Camera);}
                 if(again.WasPressedThisFrame())Command((int)Action.Again);
                 if(horn.WasPressedThisFrame())Command((int)Action.Horn);
@@ -169,6 +171,13 @@ namespace Kiyi
                 case Action.Sun:dusk=1-dusk;LightRig();SaveOptions();break;
                 case Action.Sound:soundOff=!soundOff;SaveOptions();break;
                 case Action.Guide:assist=!assist;SaveOptions();break;
+                case Action.Route:
+                    if(free)break;
+                    showTrace=!showTrace;
+                    PlayerPrefs.SetInt("KP.trace",showTrace?1:0);PlayerPrefs.Save();
+                    routeArt.SetActive(showTrace);
+                    Flash(showTrace?"Turkuaz oklar ileri, sarı oklar geri manevrayı gösterir.":"Eğitmen izi kapalı",3.8f);
+                    break;
                 case Action.MusicLess:case Action.MusicMore:
                     music=Clamp01(Round(music*10+(action==Action.MusicMore?1:-1))/10);
                     soundOff=false;SaveOptions();break;

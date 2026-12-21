@@ -11,6 +11,7 @@ namespace Kiyi
     public sealed partial class KiyiGame : MonoBehaviour
     {
         City city;
+        Promenade coast;
         Camera cam;
         Light sun;
         SportsCar hero;
@@ -51,6 +52,7 @@ namespace Kiyi
             edge.intensity.Override(.145f); edge.smoothness.Override(.52f);
             LightRig();
             city=new City(transform);
+            coast=new Promenade(city);
             var g=new Geo();
             g.Panel(0,.022f,0,2.61f,5.08f,C("243347"));
             shadow=g.Bake(transform,"Araç altı",city.Shade,false).transform;
@@ -81,13 +83,13 @@ namespace Kiyi
 
         void Showroom()
         {
-            car=new Vehicle(-32,-55.1f,239);
+            car=new Vehicle(-32,-55.1f,239-showroomAngle);
             Pose(-12,false);
             var pos=car.Position.Ground();
-            float angle=showroomAngle+Sin(Time.unscaledTime*.22f)*4.8f;
+            float angle=Sin(Time.unscaledTime*.22f)*4.8f;
             var orbit=Quaternion.Euler(0,angle,0);
             float factor=Max(1,1.68f/cam.aspect);
-            Vector3 offset=orbit*new Vector3(-7.85f*factor,1.65f+Max(0,Sin(angle*Deg2Rad))*1.6f,1.7f*factor);
+            Vector3 offset=orbit*new Vector3(-7.85f*factor,1.65f+Abs(Sin(showroomAngle*Deg2Rad))*.84f,1.7f*factor);
             var rot=Quaternion.LookRotation(-offset+Vector3.up*1.1f);
             cam.transform.SetPositionAndRotation(pos+offset,rot*Quaternion.Euler(0,-Min(13,5.44f*cam.aspect),0));
             cam.fieldOfView=34;
@@ -96,13 +98,17 @@ namespace Kiyi
         void Pose(float steer,bool brake)
         {
             hero.Root.SetPositionAndRotation(car.Position.Ground(.024f),Quaternion.Euler(0,car.Yaw,0));
-            hero.Animate(steer,car.Travel,brake,car.Speed<-.02f,Clamp(-steer*car.Speed*.009f,-1.6f,1.6f));
+            hero.Animate(steer,car.Travel,brake,car.Gear<0,Clamp(-steer*car.Speed*.009f,-1.6f,1.6f));
             shadow.SetPositionAndRotation(car.Position.Ground(),hero.Root.rotation);
         }
 
         void LateUpdate()
         {
-            if(page!=Page.Paused) city.Wheel.Rotate(0,0,5*Time.deltaTime);
+            if(!InWorld||page==Page.Drive)
+            {
+                city.Wheel.Rotate(0,0,5*Time.deltaTime);
+                coast.Step(Time.deltaTime);
+            }
             if(InWorld) DriveView();
             else Showroom();
             Draw();

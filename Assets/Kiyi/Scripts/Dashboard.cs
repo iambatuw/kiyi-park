@@ -32,20 +32,40 @@ namespace Kiyi
             scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new Vector2(1440,810);
             scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
-            var go=new GameObject("Gösterge",typeof(RectTransform),typeof(CanvasRenderer));
-            go.transform.SetParent(canvas.transform,false);
-            var rect=(RectTransform)go.transform;
-            rect.anchorMin=Vector2.zero; rect.anchorMax=Vector2.one;
-            rect.pivot=Vector2.up; rect.offsetMin=rect.offsetMax=Vector2.zero;
-            var d=go.AddComponent<Dashboard>();
-            d.fonts=new[]{Resources.Load<Font>("Fonts/Barlow-SemiBold"),Resources.Load<Font>("Fonts/Barlow-ExtraBold"),
-                Resources.Load<Font>("Fonts/BarlowCondensed-Bold"),Resources.Load<Font>("Fonts/BarlowCondensed-ExtraBoldItalic")};
+            var d=Attach(canvas.transform);
             if(!EventSystem.current)
             {
                 var sys=new GameObject("Girdi",typeof(EventSystem),typeof(InputSystemUIInputModule));
                 sys.transform.SetParent(root,false);
             }
             Canvas.ForceUpdateCanvases();
+            return d;
+        }
+
+        public static Dashboard Panel(Transform parent,string title,Vector3 center,Quaternion orientation,
+                                      float w,float h,float pixelsPerMetre=3000)
+        {
+            var go=new GameObject(title,typeof(RectTransform),typeof(Canvas));
+            var rect=(RectTransform)go.transform;
+            rect.SetParent(parent,false);
+            go.GetComponent<Canvas>().renderMode=RenderMode.WorldSpace;
+            rect.sizeDelta=new Vector2(w,h)*pixelsPerMetre;
+            rect.localScale=Vector3.one/pixelsPerMetre;
+            rect.localPosition=center;
+            rect.localRotation=orientation;
+            return Attach(rect);
+        }
+
+        static Dashboard Attach(Transform parent)
+        {
+            var go=new GameObject("Gösterge",typeof(RectTransform),typeof(CanvasRenderer));
+            go.transform.SetParent(parent,false);
+            var rect=(RectTransform)go.transform;
+            rect.anchorMin=Vector2.zero; rect.anchorMax=Vector2.one;
+            rect.pivot=Vector2.up; rect.offsetMin=rect.offsetMax=Vector2.zero;
+            var d=go.AddComponent<Dashboard>();
+            d.fonts=new[]{Resources.Load<Font>("Fonts/Barlow-SemiBold"),Resources.Load<Font>("Fonts/Barlow-ExtraBold"),
+                Resources.Load<Font>("Fonts/BarlowCondensed-Bold"),Resources.Load<Font>("Fonts/BarlowCondensed-ExtraBoldItalic")};
             return d;
         }
 
@@ -100,6 +120,7 @@ namespace Kiyi
             if(cursor==labels.Count)
             {
                 var obj=new GameObject("Etiket",typeof(RectTransform),typeof(CanvasRenderer),typeof(Text));
+                obj.layer=gameObject.layer;
                 obj.transform.SetParent(transform,false);
                 var tx=obj.GetComponent<Text>();
                 tx.raycastTarget=false; tx.supportRichText=false; tx.alignByGeometry=true;

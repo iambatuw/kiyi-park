@@ -14,7 +14,6 @@ namespace Kiyi
             bool stop=!AtBay&&Next.Stop;
             Color accent=AtBay?sea:stop?danger:Tint("6CE9FF");
             if(assist && (rearView||view!=1&&(inReverse||lift>.52f)) && Abs(car.Speed)<6 && parked==0) Predict();
-            if(view==1&&!rearView && Abs(head)<18)cockpit.Readouts(cam,ui,car,GearName,models[model]);
             Pin(distance,stop,accent);
             if(damage>0)
             {
@@ -87,8 +86,11 @@ namespace Kiyi
                 ui.Box(W/2-325,H-80,650,45,Alpha(ink,.80f),22);
                 ui.Label("WASD  Sür    •    Boşluk  Fren    •    C  Kamera    •    V  Kokpit    •    R  Tekrar    •    Esc  Menü",W/2,H-58,17,white,Regular,1);
             }
-            Radar(142,TouchControls?277:H-143,accent);
-            Dial(W-143,TouchControls?236:H-139);
+            if(view!=1||rearView||TouchControls||Abs(head)>22)
+            {
+                Radar(142,TouchControls?277:H-143,accent);
+                Dial(W-143,TouchControls?236:H-139);
+            }
             if(TouchControls)
             {
                 void Pad(float x,float y,float w,string text,Action a)
@@ -121,7 +123,7 @@ namespace Kiyi
             bool outside=!front||pos.x<90||pos.x>W-90||pos.y>H-122;
             if(outside)
             {
-                pos=P(dir>0?W-90:90,H*.51f);
+                pos=P(dir>0?W-90:90,H*(view==1&&!rearView?.397f:.51f));
             }
             pos.y=Clamp(pos.y,202,H-181);
             float x=pos.x,y=pos.y+4*Sin(Time.unscaledTime*4);

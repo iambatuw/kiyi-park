@@ -12,7 +12,7 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160;
         InputActionMap inputs;
@@ -87,6 +87,26 @@ namespace Kiyi
             }
         }
 
+        void UpdateLook()
+        {
+            var mouse=Mouse.current;
+            var stick=Gamepad.current?.rightStick.ReadValue()??Vector2.zero;
+            if(mouse!=null&&mouse.rightButton.isPressed)
+            {
+                var delta=mouse.delta.ReadValue();
+                lookYaw=Clamp(lookYaw+delta.x*.18f,-79,100);
+                lookPitch=Clamp(lookPitch-delta.y*.14f,-12,33);
+            }
+            else
+            {
+                lookYaw=nextCar.IsPressed()?55:prevCar.IsPressed()?-48:stick.x*74;
+                lookPitch=-stick.y*12;
+            }
+            float ease=1-Exp(-Time.unscaledDeltaTime*14);
+            head=Lerp(head,lookYaw,ease);
+            pitchOffset=Lerp(pitchOffset,lookPitch,ease);
+        }
+
         void ReadInput()
         {
             bool Held(Action a)=>ui.Held((int)a);
@@ -103,7 +123,12 @@ namespace Kiyi
                 rearView=lookBack.IsPressed()||Held(Action.Rear);
                 if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
                 if(!free && route.WasPressedThisFrame())Command((int)Action.Route);
-                if(inside.WasPressedThisFrame()){view=view==1?3:0;Command((int)Action.Camera);}
+                if(inside.WasPressedThisFrame())
+                {
+                    if(view!=1)outsideView=view;
+                    view=view==1?(outsideView+3)%4:0;
+                    Command((int)Action.Camera);
+                }
                 if(again.WasPressedThisFrame())Command((int)Action.Again);
                 if(horn.WasPressedThisFrame())Command((int)Action.Horn);
             }
@@ -112,11 +137,17 @@ namespace Kiyi
                 if(page==Page.Paused)Command((int)Action.Resume);
                 else if(page==Page.Pass)Command((int)Action.Next);
                 else if(page==Page.Fail)Command((int)Action.Again);
-                else if(page==Page.Home||page==Page.Map||page==Page.Garage)Command((int)Action.Play);
+                else if(page==Page.Home||page==Page.Map||page==Page.Garage||page==Page.Inspect)Command((int)Action.Play);
                 else Command((int)Action.Close);
+            }
+            else if(page==Page.Inspect)
+            {
+                if(inside.WasPressedThisFrame()||garage.WasPressedThisFrame())Command((int)Action.Garage);
+                else if(cameraButton.WasPressedThisFrame())Command((int)Action.NextCar);
             }
             else if(page==Page.Home||page==Page.Garage)
             {
+                if(inside.WasPressedThisFrame())Command((int)Action.Inspect);
                 if(prevCar.WasPressedThisFrame())Command((int)Action.PreviousCar);
                 if(nextCar.WasPressedThisFrame())Command((int)Action.NextCar);
                 if(garage.WasPressedThisFrame())Command((int)(page==Page.Garage?Action.Home:Action.Garage));
@@ -148,22 +179,28 @@ namespace Kiyi
             }
             switch(action)
             {
-                case Action.Play:StartLesson(level);break;
+                case Action.Play:
+                    bool fromCabin=page==Page.Inspect;
+                    StartLesson(level);
+                    if(fromCabin)view=1;
+                    break;
                 case Action.Free:StartLesson(-1);break;
                 case Action.Map:Go(Page.Map);break;
                 case Action.Garage:Go(Page.Garage);break;
+                case Action.Inspect:Go(Page.Inspect);break;
                 case Action.Pause:Go(Page.Paused);break;
                 case Action.Resume:Go(Page.Drive);break;
                 case Action.Help:Go(Page.Controls);break;
                 case Action.Settings:Go(Page.Settings);break;
                 case Action.Quit:Go(Page.Quit);break;
-                case Action.Close:Go(page==Page.Settings||page==Page.Controls?back:Page.Home);break;
+                case Action.Close:Go(page==Page.Settings||page==Page.Controls?back:page==Page.Inspect?Page.Garage:Page.Home);break;
                 case Action.Home:level=unlocked;Go(Page.Home);break;
                 case Action.Again:StartLesson(free?-1:level);break;
                 case Action.Next:if(level+1<Exams.Length)StartLesson(level+1);else Go(Page.Map);break;
                 case Action.Camera:
-                    view=(view+1)%4; snap=true;head=0;
-                    Flash(view==0?"Otomatik kamera":view==1?"Kokpit    •    Q / E  Yanlara bak    •    B  Geri bak":
+                    view=(view+1)%4; snap=true;head=pitchOffset=lookYaw=lookPitch=0;
+                    if(view!=1)outsideView=view;
+                    Flash(view==0?"Otomatik kamera":view==1?"Kokpit    •    Q / E  veya sağ fare ile bak    •    B  Geri bak":
                         view==2?"Park kamerası":"Takip kamerası",2.4f);
                     break;
                 case Action.PreviousCar:case Action.NextCar:

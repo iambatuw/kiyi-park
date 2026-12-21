@@ -31,6 +31,7 @@ namespace Kiyi
             {
                 case Page.Home:Home();break;
                 case Page.Garage:Garage();break;
+                case Page.Inspect:Inspect();break;
                 case Page.Map:Map();break;
                 case Page.Drive:Instruments();break;
                 case Page.Pass:case Page.Fail:Results();break;
@@ -86,7 +87,7 @@ namespace Kiyi
                     ui.Tri(P(x+9,y-10),P(x+3,y+3),P(x-3,y-3),c);
                     ui.Tri(P(x-9,y+10),P(x-3,y-3),P(x+3,y+3),Alpha(c,.6f));break;
                 case Action.Pause:L(-6,-11,-6,11,6);L(6,-11,6,11,6);break;
-                case Action.Camera:
+                case Action.Inspect:case Action.Camera:
                     ui.Box(x-15,y-10,30,22,c,4);ui.Box(x-7,y-14,14,8,c,2);ui.Disc(x,y+1,7,ink);ui.Disc(x,y+1,4.5f,c);break;
                 case Action.Again:ui.Arc(x,y,14,-60,316,3.4f,c);ui.Tri(P(x+1,y-20),P(x-8,y-13),P(x+1,y-6),c);break;
                 case Action.Quit:case Action.Exit:
@@ -201,9 +202,25 @@ namespace Kiyi
             }
             Button(x,y+695,409,70,"Sürüşe başla",Action.Play,true,true);
             float mid=W*.68f;
-            ui.Box(mid-153,H-101,306,53,glass,27);
-            Chevron(mid-126,H-75,10,-1,sea);Chevron(mid+126,H-75,10,1,sea);
-            ui.Label("Döndürmek için sürükle",mid,H-75,19,white,Regular,1);
+            ui.Box(mid-299,H-101,306,53,glass,27);
+            Chevron(mid-272,H-75,10,-1,sea);Chevron(mid-20,H-75,10,1,sea);
+            ui.Label("Döndürmek için sürükle",mid-146,H-75,19,white,Regular,1);
+            Button(mid+27,H-104,246,56,"V   Kokpit",Action.Inspect,false,true);
+        }
+
+        void Inspect()
+        {
+            BackButton(40,32);
+            Tool(220,58,Action.Sun);
+            float cx=W/2;
+            ui.Box(cx-166,23,332,70,glass,36);
+            Tool(cx-125,58,Action.PreviousCar,50);Tool(cx+125,58,Action.NextCar,50);
+            ui.Label(models[model],cx,49,31,white,Italic,1);
+            for(int i=0;i<3;i++)ui.Box(cx-27+20*i,73,14,4,i==model?gold:line,2);
+            Button(W-298,30,256,56,"Sürüşe başla",Action.Play,true);
+            ui.Box(38,H-125,363,88,glass,19);
+            ui.Label("KOKPİT",61,H-99,19,sea);
+            ui.Label("Q / E   veya   sağ fare ile etrafa bak",61,H-65,20,white,Regular);
         }
 
         void Map()

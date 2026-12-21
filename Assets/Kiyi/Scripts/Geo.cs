@@ -127,8 +127,39 @@ namespace Kiyi
             uv[i]=Vector2.zero; uv[i+1]=Vector2.right; uv[i+2]=Vector2.one; uv[i+3]=Vector2.up;
         }
 
-        public void Screen(Vector3 center,float width,float height)
+        public void SmoothQuad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,
+            Vector3 na,Vector3 nb,Vector3 nc,Vector3 nd,Color color)
         {
+            int i=points.Count;
+            Vertex(a,na,color); Vertex(b,nb,color); Vertex(c,nc,color); Vertex(d,nd,color);
+            faces.Add(i);faces.Add(i+1);faces.Add(i+2);
+            faces.Add(i);faces.Add(i+2);faces.Add(i+3);
+        }
+
+        public void Screen(Vector3 center,float width,float height, float radius=0)
+        {
+            if(radius>0)
+            {
+                // Mirror glass has a curved perimeter, with a continuous planar projection.
+                Vector2 Point(int j)
+                {
+                    j%=36;
+                    int q=j/9;
+                    float a=(q+(j%9)/8f)*Mathf.PI*.5f;
+                    return new Vector2((q==1||q==2?-1:1)*(.5f*width-radius)+Mathf.Cos(a)*radius,
+                        (q>=2?-1:1)*(.5f*height-radius)+Mathf.Sin(a)*radius);
+                }
+                for(int j=0;j<36;j++)
+                {
+                    int k=uv.Count;
+                    var a=Point(j); var b=Point(j+1);
+                    Tri(center,center+(Vector3)b,center+(Vector3)a,Color.white);
+                    uv[k]=Vector2.one*.5f;
+                    uv[k+1]=uv[k]+new Vector2(b.x/width,b.y/height);
+                    uv[k+2]=uv[k]+new Vector2(a.x/width,a.y/height);
+                }
+                return;
+            }
             int i=uv.Count;
             var w=Vector3.right*width*.5f;
             var h=Vector3.up*height*.5f;

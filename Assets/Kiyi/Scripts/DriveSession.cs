@@ -8,7 +8,7 @@ namespace Kiyi
 {
     public sealed partial class KiyiGame
     {
-        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit }
+        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect }
         Page page, back;
         int level, unlocked, gate, hits, stars, view, tourCount;
         readonly int[] records=new int[Exams.Length];
@@ -19,7 +19,8 @@ namespace Kiyi
         string hint;
         Traffic traffic;
         Cockpit cockpit;
-        float head;
+        float head, pitchOffset, lookYaw, lookPitch;
+        int outsideView;
         bool rearView;
         CoastAudio audioBus;
         readonly List<Footprint> solids=new List<Footprint>();
@@ -86,6 +87,7 @@ namespace Kiyi
                 if(cockpit!=null)cockpit.Active=false;
                 if(hero!=null)hero.Root.gameObject.SetActive(true);
                 showroomAngle=0;
+                head=pitchOffset=lookYaw=lookPitch=0;
                 goal.gameObject.SetActive(false);
                 marker.gameObject.SetActive(false);
                 stopMarker.gameObject.SetActive(false);
@@ -112,7 +114,7 @@ namespace Kiyi
             traffic.Reset(car.Body);
             elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=0;
             gate=hits=stars=view=tourCount=0;
-            bumped=inReverse=rearView=false; head=0;snap=true;
+            bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
             Go(Page.Drive);
             InstructorTrail();
             MarkRoute();
@@ -322,15 +324,25 @@ namespace Kiyi
             }
         }
 
+        void PreviewInterior()
+        {
+            car=Cruise;
+            shadow.SetPositionAndRotation(car.Position.Ground(),Quaternion.Euler(0,car.Yaw,0));
+            if(cockpit==null)cockpit=new Cockpit(transform,model,Geo.C(City.Paints[color]));
+            cockpit.Active=true; hero.Root.gameObject.SetActive(false);
+            UpdateLook();
+            cockpit.Follow(car,cam,head,pitchOffset,false,Lesson.Bay.Center,"P",4,true);
+        }
+
         void DriveView()
         {
             if(view==1 && !rearView)
             {
-                if(cockpit==null) cockpit=new Cockpit(transform,city.Paint,model,Geo.C(City.Paints[color]));
+                shadow.SetPositionAndRotation(car.Position.Ground(),Quaternion.Euler(0,car.Yaw,0));
+                if(cockpit==null) cockpit=new Cockpit(transform,model,Geo.C(City.Paints[color]));
                 cockpit.Active=true; hero.Root.gameObject.SetActive(false);
-                float targetHead=nextCar.IsPressed()?57:prevCar.IsPressed()?-57:0;
-                head=Lerp(head,targetHead,1-Exp(-Time.unscaledDeltaTime*14));
-                cockpit.Follow(car,cam,head,inReverse);
+                if(page==Page.Drive)UpdateLook();
+                cockpit.Follow(car,cam,head,pitchOffset,inReverse,Destination,GearName,bestDistance,AtBay);
                 return;
             }
             if(cockpit!=null)cockpit.Active=false;

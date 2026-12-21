@@ -110,6 +110,7 @@ namespace Kiyi
                 coast.Step(Time.deltaTime);
             }
             if(InWorld) DriveView();
+            else if(page==Page.Inspect)PreviewInterior();
             else Showroom();
             Draw();
         }

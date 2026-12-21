@@ -6,9 +6,10 @@ using static UnityEngine.Mathf;
 
 namespace Kiyi
 {
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class City
     {
-        public readonly Material Paint;
+        public readonly Material Paint, Shade;
         public readonly Transform Root;
         readonly Geo g = new Geo();
         readonly System.Random rng = new System.Random(423);
@@ -22,6 +23,7 @@ namespace Kiyi
             Root=new GameObject("Kıyı • Şehir").transform;
             Root.SetParent(parent,false);
             Paint=new Material(Resources.Load<Shader>("Sunlit")){name="Akdeniz • Güneş"};
+            Shade=new Material(Resources.Load<Shader>("Contact"));
             Road();
             Blocks();
             Props();
@@ -32,7 +34,7 @@ namespace Kiyi
 
         void Road()
         {
-            g.Panel(0,0,0,162,140,C("526074",.02f));
+            g.Panel(0,0,0,162,140,C("46536B",.02f));
             foreach(var block in Curriculum.Islands)
             {
                 var s=new Vector3(block.HalfW*2,.36f,block.HalfL*2);
@@ -229,10 +231,10 @@ namespace Kiyi
                 var car=SportsCar.Create(Root,Paint,n%3,C(Paints[(n*5+3)%8]),0,false);
                 car.Root.SetPositionAndRotation(b.Center.Ground(),Quaternion.Euler(0,b.Yaw,0));
                 g.At(b.Center.Ground(.019f),b.Yaw);
-                g.Panel(0,0,0,1.95f,4.3f,C("303748"));
+                g.Panel(0,0,0,2.6f,5.1f,C("303748"));
                 n++;
             }
-            g.Bake(Root,"Park gölgeleri",Paint,false);
+            g.Bake(Root,"Park gölgeleri",Shade,false);
         }
     }
 }

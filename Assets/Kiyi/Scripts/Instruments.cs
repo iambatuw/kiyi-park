@@ -1,0 +1,182 @@
+using UnityEngine;
+using static Kiyi.Curriculum;
+using static Kiyi.Driving;
+using static Kiyi.Dashboard;
+using static UnityEngine.Mathf;
+
+namespace Kiyi
+{
+    public sealed partial class KiyiGame
+    {
+        void Instruments()
+        {
+            float distance=Vector2.Distance(Destination,car.Position);
+            bool stop=!AtBay&&Next.Stop;
+            Color accent=AtBay?sea:stop?danger:Tint("6CE9FF");
+            if(assist && (inReverse||lift>.52f) && Abs(car.Speed)<6 && parked==0) Predict();
+            Pin(distance,stop,accent);
+            if(damage>0)
+            {
+                var c=Alpha(danger,damage*.7f);
+                ui.Fade(0,0,W,121,c,Alpha(c,0),true);ui.Fade(0,H-121,W,121,Alpha(c,0),c,true);
+            }
+            ui.Box(28,28,337,112,glass,18);
+            ui.Label(free?"SERBEST SÜRÜŞ":$"SINAV  {level+1:00} / 08",50,55,18,sea);
+            ui.Label(free?"Kordon":Lesson.Name,50,91,32,white);
+            ui.Label(free?$"{tourCount} park":$"{elapsed:0.0} sn",342,55,19,soft,Bold,2);
+            if(free)ui.Label("Şehir turu",50,122,16,soft,Regular);
+            else
+            {
+                ui.Label("TEMAS",50,122,15,soft);
+                for(int i=0;i<3;i++)ui.Box(117+31*i,118,25,8,i<hits?danger:line,4);
+                ui.Label($"Hedef {Lesson.Par:0} sn",342,121,16,gold,Regular,2);
+            }
+            Tool(W-61,56,Action.Pause);Tool(W-128,56,Action.Camera);
+            if(TouchControls)Tool(W-195,56,Action.Horn);
+            if(AtBay && distance<8.7f)
+            {
+                var b=Lesson.Bay;
+                float error=Error(car.Yaw,b.Yaw,Lesson.Directed&&!free);
+                bool inside=b.Contains(car.Body);
+                string text=error>9?(error>120?"Ters yön":$"Hizala   {error:0}°"):!inside?"Çizgilerin içine gir":
+                    Abs(car.Speed)>=.12f?"Fren yap":"Konumunu koru";
+                ui.Box(W/2-165,28,330,72,glass,18);
+                ui.Label(text,W/2,55,24,white,Bold,1);
+                ui.Box(W/2-138,79,276,6,line,3);
+                if(parked>.002f)ui.Box(W/2-138,79,276*Clamp01(parked/1.15f),6,sea,3);
+            }
+            else if(stop && distance<Next.Radius)
+            {
+                ui.Box(W/2-160,28,320,70,glass,17);
+                ui.Label(held>0?"Bekle…":"DUR  •  Fren yap",W/2,57,25,danger,Bold,1);
+                ui.Box(W/2-132,78,264*Clamp01(held/.76f),6,danger,3);
+            }
+            if(assist&&bestDistance<1.46f)
+            {
+                ui.Box(W/2-83,H-160,166,49,glass,22);
+                ui.Label($"{bestDistance:0.00} m",W/2,H-136,23,bestDistance<.5f?danger:gold,Bold,1);
+            }
+            if(hintTimer>0 && (!AtBay||distance>8||damage>0))
+            {
+                float w=Min(840,hint.Length*11.9f+84);
+                ui.Box((W-w)/2,H-103,w,55,glass,26);
+                ui.Label(hint,W/2,H-76,22,damage>0?danger:white,Regular,1);
+            }
+            else if(!TouchControls)
+            {
+                ui.Box(W/2-325,H-80,650,45,Alpha(ink,.80f),22);
+                ui.Label("WASD  Sür     •     Boşluk  Fren     •     C  Kamera     •     R  Tekrar     •     Esc  Menü",W/2,H-58,18,white,Regular,1);
+            }
+            Radar(142,TouchControls?277:H-143,accent);
+            Dial(W-143,TouchControls?236:H-139);
+            if(TouchControls)
+            {
+                void Pad(float x,float y,float w,string text,Action a)
+                {
+                    bool hot=ui.Target(new Rect(x,y,w,103),(int)a);
+                    ui.Box(x,y,w,103,hot?gold:glass,24);
+                    if(text==null)Chevron(x+w*.5f,y+52,26,a==Action.Left?-1:1,hot?ink:white,7);
+                    else ui.Label(text,x+w*.5f,y+52,23,hot?ink:white,Bold,1);
+                }
+                Pad(27,H-135,108,null,Action.Left);Pad(147,H-135,108,null,Action.Right);
+                Pad(W-358,H-135,101,"FREN",Action.Brake);Pad(W-245,H-135,103,"GERİ",Action.Reverse);
+                Pad(W-130,H-135,103,"GAZ",Action.Gas);
+                Tool(W-260,56,Action.Again);
+            }
+        }
+
+        Vector2 Project(Vector2 p,float y,out bool visible)
+        {
+            var q=cam.WorldToViewportPoint(p.Ground(y));
+            visible=q.z>cam.nearClipPlane;
+            return P(q.x*W,(1-q.y)*H);
+        }
+
+        void Pin(float distance,bool stop,Color accent)
+        {
+            if(AtBay&&distance<5.8f || !AtBay&&distance<2.3f)return;
+            Vector2 pos=Project(Destination,1.85f,out bool front);
+            var relative=Destination-car.Position;
+            float dir=DeltaAngle(angle,Atan2(relative.x,relative.y)*Rad2Deg);
+            bool outside=!front||pos.x<90||pos.x>W-90||pos.y>H-122;
+            if(outside)
+            {
+                pos=P(dir>0?90:W-90,H*.51f);
+                pos.x=dir>0?W-90:90;
+            }
+            pos.y=Clamp(pos.y,202,H-181);
+            float x=pos.x,y=pos.y+4*Sin(Time.unscaledTime*4);
+            ui.Box(x-59,y-70,118,77,glass,18);
+            if(!outside)ui.Tri(P(x-14,y+5),P(x,y+23),P(x+14,y+5),accent);
+            else Chevron(x+(dir>0?65:-65),y-28,13,dir>0?1:-1,accent);
+            ui.Label(AtBay?"PARK":stop?"DUR":$"KAPI {gate+1}/{Lesson.Route.Length}",x,y-47,21,accent,Bold,1);
+            ui.Label($"{CeilToInt(distance)} m",x,y-16,23,white,Bold,1);
+        }
+
+        void Dial(float x,float y)
+        {
+            float speed=Abs(car.Speed)*3.6f;
+            ui.Disc(x,y,106,glass,54);
+            ui.Arc(x,y,98,144,252,8,line,57);
+            if(speed>.1f)ui.Arc(x,y,98,144,252*Clamp01(speed/55),8,inReverse?danger:gold,50);
+            for(int i=0;i<13;i++)
+            {
+                float a=(144+21*i)*Deg2Rad;
+                ui.Line(x+Cos(a)*80,y+Sin(a)*80,x+Cos(a)*87,y+Sin(a)*87,2.5f,soft);
+            }
+            ui.Label(RoundToInt(speed).ToString("00"),x,y-17,76,white,Italic,1);
+            ui.Label("km/sa",x,y+30,19,soft,Regular,1);
+            ui.Box(x-23,y+50,46,37,inReverse?danger:gold,10);
+            ui.Label(handbrake?"P":inReverse?"R":"D",x,y+68,25,ink,Bold,1);
+        }
+
+        void Radar(float x,float y,Color accent)
+        {
+            ui.Box(x-110,y-110,220,220,glass,23);
+            Vector2 Pt(Vector2 pt)=>P(x+pt.x*1.55f,y-pt.y*1.55f);
+            for(int i=-1;i<=1;i++)
+            {
+                ui.Box(x-93,y+85.25f*i-8,186,16,Alpha(soft,.22f),4);
+                ui.Box(x+85.25f*i-8,y-93,16,186,Alpha(soft,.22f),4);
+            }
+            ui.Box(x+8,y-62,45,53,Alpha(soft,.13f),3);
+            ui.Box(x-56,y-37,46,29,Alpha(soft,.13f),3);
+            ui.Box(x+9,y+9,21,66,Alpha(soft,.13f),3);
+            ui.Box(x-75,y+66,67,11,Alpha(soft,.13f),3);
+            foreach(var bot in traffic.Cars)
+            {
+                var b=Pt(bot.Body.Center);ui.Disc(b.x,b.y,2,soft,8);
+            }
+            var target=Pt(Destination); var pos=Pt(car.Position);
+            ui.Line(pos,target,2.4f,Alpha(accent,.63f));
+            ui.Disc(target.x,target.y,7+Sin(Time.unscaledTime*4),accent);
+            ui.Disc(target.x,target.y,3,ink);
+            var f=Ahead(car.Yaw); f.y*=-1; var r=new Vector2(-f.y,f.x);
+            ui.Tri(pos+f*12,pos-f*7+r*8,pos-f*7-r*8,ink);
+            ui.Tri(pos+f*10,pos-f*5+r*6,pos-f*5-r*6,gold);
+        }
+
+        // Project the same steering geometry used by the live motor, including the rear offset.
+        void Predict()
+        {
+            Vehicle next=car;
+            next.Speed=inReverse?-3:3;
+            int side=inReverse?-1:1;
+            for(int i=0;i<14;i++)
+            {
+                var a=next.Body;
+                next.Step(next.Speed>0?3/15.25f:-3/4.4f,car.Steering/38f,false,.132f);
+                var b=next.Body;
+                bool hit=Blocked(b);
+                var c=hit?danger:i<4?gold:sea;
+                for(int k=-1;k<=1;k+=2)
+                {
+                    var p=Project(a.Corner(k,side),.065f,out bool v);
+                    var q=Project(b.Corner(k,side),.065f,out bool v2);
+                    if(v&&v2)ui.Line(p,Vector2.Lerp(p,q,.76f),4.8f,Alpha(c,.92f));
+                }
+                if(hit)break;
+            }
+        }
+    }
+}

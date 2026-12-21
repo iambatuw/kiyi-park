@@ -6,11 +6,13 @@ using UnityEngine.Rendering;
 namespace Kiyi
 {
     // All positions are in metres. One batch per block keeps frustum culling useful.
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class Geo
     {
         readonly List<Vector3> points = new List<Vector3>();
         readonly List<Vector3> normals = new List<Vector3>();
         readonly List<Color32> colors = new List<Color32>();
+        readonly List<Vector2> uv = new List<Vector2>();
         readonly List<int> faces = new List<int>();
         static readonly Dictionary<string, Color> palette = new Dictionary<string, Color>();
         Vector3 offset;
@@ -40,6 +42,7 @@ namespace Kiyi
             points.Add(offset + axes * p);
             normals.Add(axes * n);
             colors.Add(c);
+            uv.Add(Vector2.zero);
         }
 
         public void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color color)
@@ -118,7 +121,11 @@ namespace Kiyi
         }
 
         public void Panel(float x,float y,float z,float width,float depth,Color color)
-            => Face(new Vector3(x,y,z),Vector3.right*width*.5f,Vector3.back*depth*.5f,color);
+        {
+            int i=uv.Count;
+            Face(new Vector3(x,y,z),Vector3.right*width*.5f,Vector3.back*depth*.5f,color);
+            uv[i]=Vector2.zero; uv[i+1]=Vector2.right; uv[i+2]=Vector2.one; uv[i+3]=Vector2.up;
+        }
 
         public void Line(Vector3 a, Vector3 b, float width, Color color)
         {
@@ -131,7 +138,7 @@ namespace Kiyi
             var go=new GameObject(label);
             go.transform.SetParent(parent,false);
             var mesh=new Mesh {name=label,indexFormat=points.Count>65534 ? IndexFormat.UInt32: IndexFormat.UInt16};
-            mesh.SetVertices(points); mesh.SetNormals(normals); mesh.SetColors(colors);
+            mesh.SetVertices(points); mesh.SetNormals(normals); mesh.SetColors(colors); mesh.SetUVs(0,uv);
             if(twoSided)
             {
                 int count=faces.Count;
@@ -145,7 +152,7 @@ namespace Kiyi
             mr.shadowCastingMode=shadow?ShadowCastingMode.On:ShadowCastingMode.Off;
             mr.lightProbeUsage=LightProbeUsage.Off;
             mr.reflectionProbeUsage=ReflectionProbeUsage.Off;
-            points.Clear(); normals.Clear(); colors.Clear(); faces.Clear(); At();
+            points.Clear(); normals.Clear(); colors.Clear(); faces.Clear(); uv.Clear(); At();
             return go;
         }
     }

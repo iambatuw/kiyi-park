@@ -29,6 +29,7 @@ namespace Kiyi
         }
     }
 
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class Curriculum
     {
         public static Footprint Slot(float x,float z,float yaw=0,float width=3.6f,float length=6)

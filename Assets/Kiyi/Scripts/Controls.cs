@@ -1,0 +1,180 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+using static UnityEngine.Mathf;
+using static Kiyi.Curriculum;
+
+namespace Kiyi
+{
+    public sealed partial class KiyiGame
+    {
+        Dashboard ui;
+        enum Action
+        {
+            None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
+            PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
+            Left,Right,Gas,Reverse,Brake,Touch
+        }
+        const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160;
+        InputActionMap inputs;
+        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu;
+        float throttle,turn,analogThrottle,analogTurn;
+        bool handbrake,heldBrake;
+        public bool TouchControls {get;set;}=Application.isMobilePlatform;
+
+        InputAction Button(string name,string key,string pad)
+        {
+            var a=inputs.AddAction(name,InputActionType.Button,"<Keyboard>/"+key);
+            a.AddBinding("<Gamepad>/"+pad);
+            return a;
+        }
+        void BuildInput()
+        {
+            inputs=new InputActionMap("Kıyı Park");
+            accel=inputs.AddAction("Gaz",InputActionType.Value);
+            accel.AddCompositeBinding("1DAxis").With("Positive","<Keyboard>/w").With("Negative","<Keyboard>/s")
+                .With("Positive","<Keyboard>/upArrow").With("Negative","<Keyboard>/downArrow");
+            accel.AddCompositeBinding("1DAxis").With("Positive","<Gamepad>/rightTrigger").With("Negative","<Gamepad>/leftTrigger");
+            steering=inputs.AddAction("Direksiyon",InputActionType.Value);
+            steering.AddCompositeBinding("1DAxis").With("Positive","<Keyboard>/d").With("Negative","<Keyboard>/a")
+                .With("Positive","<Keyboard>/rightArrow").With("Negative","<Keyboard>/leftArrow");
+            steering.AddBinding("<Gamepad>/leftStick/x");
+            space=Button("Fren","space","buttonSouth");
+            cameraButton=Button("Kamera","c","rightShoulder");
+            cancel=Button("Menü","escape","start");
+            cancel.AddBinding("<Gamepad>/buttonEast");
+            submit=Button("Seç","enter","buttonSouth");
+            again=Button("Tekrar","r","buttonNorth");
+            horn=Button("Korna","h","buttonWest");
+            prevCar=Button("Önceki","q","dpad/left");
+            nextCar=Button("Sonraki","e","dpad/right");
+            garage=Button("Garaj","g","leftShoulder");
+            menu=Button("Sınavlar","tab","select");
+        }
+
+        void OnEnable()
+        {
+            if(inputs==null)return;
+            accel.performed+=Gas;accel.canceled+=Gas;
+            steering.performed+=Steer;steering.canceled+=Steer;
+            space.performed+=Brake; space.canceled+=Brake;
+            inputs.Enable();
+        }
+        void OnDisable()
+        {
+            if(inputs==null)return;
+            inputs.Disable();
+            accel.performed-=Gas;accel.canceled-=Gas;
+            steering.performed-=Steer;steering.canceled-=Steer;
+            space.performed-=Brake;space.canceled-=Brake;
+        }
+        void OnDestroy()=>inputs?.Dispose();
+        void Gas(InputAction.CallbackContext e)=>analogThrottle=e.ReadValue<float>();
+        void Steer(InputAction.CallbackContext e)=>analogTurn=e.ReadValue<float>();
+        void Brake(InputAction.CallbackContext e)=>heldBrake=e.ReadValueAsButton();
+        void OnApplicationFocus(bool focus)
+        {
+            if(!focus && ui!=null)
+            {
+                ui.Cancel();
+                if(page==Page.Drive && !Application.isEditor) Go(Page.Paused);
+            }
+        }
+
+        void ReadInput()
+        {
+            bool Held(Action a)=>ui.Held((int)a);
+            throttle=Held(Action.Gas)?1:Held(Action.Reverse)?-1:analogThrottle;
+            turn=Held(Action.Left)?-1:Held(Action.Right)?1:analogTurn;
+            handbrake=heldBrake||Held(Action.Brake);
+            int id=ui.Take();
+            if(id>0) Command(id);
+            else if(cancel.WasPressedThisFrame())
+                Command((int)(page==Page.Drive?Action.Pause:page==Page.Paused?Action.Resume:
+                    page==Page.Home?Action.Quit:Action.Close));
+            else if(page==Page.Drive)
+            {
+                if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
+                if(again.WasPressedThisFrame())Command((int)Action.Again);
+                if(horn.WasPressedThisFrame())Command((int)Action.Horn);
+            }
+            else if(submit.WasPressedThisFrame())
+            {
+                if(page==Page.Paused)Command((int)Action.Resume);
+                else if(page==Page.Pass)Command((int)Action.Next);
+                else if(page==Page.Fail)Command((int)Action.Again);
+                else if(page==Page.Home||page==Page.Map||page==Page.Garage)Command((int)Action.Play);
+                else Command((int)Action.Close);
+            }
+            else if(page==Page.Home||page==Page.Garage)
+            {
+                if(prevCar.WasPressedThisFrame())Command((int)Action.PreviousCar);
+                if(nextCar.WasPressedThisFrame())Command((int)Action.NextCar);
+                if(garage.WasPressedThisFrame())Command((int)(page==Page.Garage?Action.Home:Action.Garage));
+                if(menu.WasPressedThisFrame())Command((int)Action.Map);
+            }
+            else if(page==Page.Map)
+            {
+                if(prevCar.WasPressedThisFrame())level=Max(0,level-1);
+                if(nextCar.WasPressedThisFrame())level=Min(unlocked,level+1);
+            }
+        }
+
+        void Command(int id)
+        {
+            var action=(Action)id;
+            if(action==Action.Horn){audioBus.Cue("horn");return;}
+            audioBus.Cue("tap");
+            if(id>=LevelBase&&id<LevelBase+Exams.Length)
+            {
+                if(id-LevelBase<=unlocked)StartLesson(id-LevelBase);
+                return;
+            }
+            if(id>=PaintBase)
+            {
+                if(id>=ModelBase) model=id-ModelBase;
+                else if(id>=LiveryBase) skin=id-LiveryBase;
+                else color=id-PaintBase;
+                SaveOptions();RefreshCar();return;
+            }
+            switch(action)
+            {
+                case Action.Play:StartLesson(level);break;
+                case Action.Free:StartLesson(-1);break;
+                case Action.Map:Go(Page.Map);break;
+                case Action.Garage:Go(Page.Garage);break;
+                case Action.Pause:Go(Page.Paused);break;
+                case Action.Resume:Go(Page.Drive);break;
+                case Action.Help:Go(Page.Controls);break;
+                case Action.Settings:Go(Page.Settings);break;
+                case Action.Quit:Go(Page.Quit);break;
+                case Action.Close:Go(page==Page.Settings||page==Page.Controls?back:Page.Home);break;
+                case Action.Home:level=unlocked;Go(Page.Home);break;
+                case Action.Again:StartLesson(free?-1:level);break;
+                case Action.Next:if(level+1<Exams.Length)StartLesson(level+1);else Go(Page.Map);break;
+                case Action.Camera:
+                    view=(view+1)%3;
+                    Flash(view==0?"Otomatik kamera":view==1?"Takip kamerası":"Park kamerası",1.7f);
+                    break;
+                case Action.PreviousCar:case Action.NextCar:
+                    model=(model+(action==Action.NextCar?1:2))%3; SaveOptions();RefreshCar();break;
+                case Action.Sun:dusk=1-dusk;LightRig();SaveOptions();break;
+                case Action.Sound:soundOff=!soundOff;SaveOptions();break;
+                case Action.Guide:assist=!assist;SaveOptions();break;
+                case Action.MusicLess:case Action.MusicMore:
+                    music=Clamp01(Round(music*10+(action==Action.MusicMore?1:-1))/10);
+                    soundOff=false;SaveOptions();break;
+                case Action.EffectLess:case Action.EffectMore:
+                    effects=Clamp01(Round(effects*10+(action==Action.EffectMore?1:-1))/10);
+                    soundOff=false;SaveOptions();break;
+                case Action.Touch:TouchControls=!TouchControls;break;
+                case Action.Exit:
+#if UNITY_EDITOR
+                    UnityEditor.EditorApplication.isPlaying=false;
+#else
+                    Application.Quit();
+#endif
+                    break;
+            }
+        }
+    }
+}

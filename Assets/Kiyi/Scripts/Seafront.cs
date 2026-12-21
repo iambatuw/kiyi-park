@@ -191,7 +191,7 @@ namespace Kiyi
                 float a=i*PI*2/44;
                 g.At(Cos(a)*158,-6,Sin(a)*149);
                 float s=rnd.Next(32,66);
-                g.Ball(zero,V(s*1.87f,s*(i%4==0?1.42f:1),s*1.65f),C(i%3==0?"579695":i%3==1?"509CAD":"4C95AB"),9,6);
+                g.Ball(zero,V(s*1.67f,s*(i%4==0?.94f:.66f),s*1.45f),C(i%3==0?"579695":i%3==1?"509CAD":"4C95AB"),9,6);
             }
             for(int i=0;i<30;i++)
             {

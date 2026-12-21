@@ -7,6 +7,7 @@ using V = UnityEngine.Vector3;
 namespace Kiyi
 {
     /// <summary>Car artwork in metres. Origin on the road, bonnet towards local +Z.</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public sealed class SportsCar
     {
         public readonly Transform Root;
@@ -89,7 +90,12 @@ namespace Kiyi
                 var caliper = Child(pivot, "Kaliper", gear.caliper, finish);
                 var rim = Child(pivot, "Jant", gear.wheel, finish);
                 wheels[i] = rim;
-                if (left) caliper.localRotation = rim.localRotation = Left;
+                if (left)
+                {
+                    rim.localRotation = Left;
+                    // Keep the fixed brake behind the hub on both sides.
+                    caliper.localRotation = Quaternion.AngleAxis(180f, Z);
+                }
             }
         }
 
@@ -210,18 +216,18 @@ namespace Kiyi
             new Shape(1.295f, -1.31f, .346f, 1.088f, -1.52f, .233f, -.828f, 1.256f, .754f, .57f,
                 new Station(-End, .899f, .877f, .799f),
                 new Station(-1.78f, .939f, .896f, .850f),
-                new Station(-1.31f, .95f, .875f, .875f),
+                new Station(-1.31f, .939f, .875f, .875f),
                 new Station(-.85f, .914f, .834f, .811f),
                 new Station(-.12f, .877f, .799f, .727f),
                 new Station(.67f, .903f, .775f, .752f),
-                new Station(1.28f, .947f, .731f, .807f),
+                new Station(1.28f, .939f, .731f, .807f),
                 new Station(1.65f, .932f, .673f, .751f),
                 new Station(1.99f, .883f, .598f, .591f),
                 new Station(End, .846f, .536f, .519f)),
             new Shape(1.316f, -1.292f, .337f, .718f, -1.532f, .075f, -.903f, 1.341f, .777f, .617f,
                 new Station(-End, .875f, .92f, .853f),
                 new Station(-1.86f, .905f, .921f, .881f),
-                new Station(-1.31f, .948f, .916f, .893f),
+                new Station(-1.31f, .942f, .916f, .893f),
                 new Station(-.6f, .905f, .885f, .839f),
                 new Station(.415f, .896f, .862f, .814f),
                 new Station(1.3f, .941f, .845f, .822f),
@@ -230,10 +236,10 @@ namespace Kiyi
             new Shape(1.36f, -1.352f, .337f, .925f, -2.045f, .241f, -1.559f, 1.512f, .786f, .64f,
                 new Station(-End, .858f, .998f, .942f),
                 new Station(-1.85f, .915f, .976f, .922f),
-                new Station(-1.36f, .949f, .957f, .915f),
+                new Station(-1.36f, .937f, .957f, .915f),
                 new Station(-.61f, .902f, .916f, .866f),
                 new Station(.63f, .90f, .892f, .826f),
-                new Station(1.34f, .95f, .873f, .842f),
+                new Station(1.34f, .936f, .873f, .842f),
                 new Station(1.88f, .912f, .805f, .759f),
                 new Station(End, .858f, .747f, .667f))
         };

@@ -5,6 +5,7 @@ using Random = System.Random;
 namespace Kiyi
 {
     /// <summary>Street-facing buildings, with their entrance on the local +Z side.</summary>
+    [Unity.Scripting.LifecycleManagement.NoAutoStaticsCleanup]
     public static class Architecture
     {
         // Sun-washed stucco, dark painted woodwork, and bands of reflected sky.

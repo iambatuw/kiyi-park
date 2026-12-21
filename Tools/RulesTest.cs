@@ -52,6 +52,26 @@ public static class RulesTest
         for(int i=0;i<2500;i++) car.Step(1,0,false,.01f);
         Check(car.Speed>12 && car.Speed<=15.3f,"road speed");
         Check(Stars(1,60,0)==3 && Stars(45,60,1)==2 && Stars(61,60,1)==1 && Stars(20,60,3)==0,"scoring");
+        foreach(var lesson in Curriculum.Exams)
+        {
+            var b=lesson.Bay;
+            var parked=new Vehicle(b.Center.x,b.Center.y,b.Yaw);
+            Check(InPosition(parked,b,lesson.Directed),lesson.Name+" target");
+            bool clearStart=true,clearFinish=true;
+            foreach(var obstacle in Curriculum.Solids())
+            {
+                clearStart&=!lesson.Start.Body.Touches(obstacle,.1f);
+                clearFinish&=!parked.Body.Touches(obstacle,.1f);
+            }
+            Check(clearStart,lesson.Name+" free spawn");
+            Check(clearFinish,lesson.Name+" free bay");
+            foreach(var gate in lesson.Route)
+            {
+                bool clear=true;
+                foreach(var obstacle in Curriculum.Solids()) clear&=obstacle.Distance(gate.Point)>1;
+                Check(clear,lesson.Name+" gate");
+            }
+        }
         Console.WriteLine("Passed "+n+" rules.");
     }
 }

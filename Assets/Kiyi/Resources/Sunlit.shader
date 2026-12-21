@@ -41,6 +41,15 @@ Shader "Kiyi/Sunlit"
                 half direct=saturate(dot(n,sun.direction)*.96+.04)*shade;
                 half3 irradiance=ambient+sun.color*direct;
                 half3 col=i.color.rgb*irradiance;
+                if(abs(i.ws.y)<.002 && i.n.y>.99)
+                {
+                    float2 grid = floor(i.ws.xz*63);
+                    float3 p = frac(grid.xyx*.1031);
+                    p+=dot(p,p.yzx+33.33);
+                    float grain = frac((p.x+p.y)*p.z)-.5;
+                    float bands = .018*cos(i.ws.x*.87)+.016*sin(i.ws.z*.76);
+                    col*=1+grain*.153*saturate(1-dist*.034)+bands;
+                }
                 half gloss=i.color.a;
                 half fresnel=pow(1-saturate(dot(n,v)),3);
                 half3 r=reflect(-v,n);
@@ -52,7 +61,8 @@ Shader "Kiyi/Sunlit"
                 col+=.022*fresnel*sky;
                 // A little contact darkening helps small details meet the roadway.
                 col*=lerp(.79,1,smoothstep(.01,.68,i.ws.y)+step(i.ws.y,.038)*(1-smoothstep(.01,.68,i.ws.y)));
-                col=lerp(col,_CoastHaze.rgb,smoothstep(24,206,dist)*.89);
+                if(i.color.a>.999) col+=i.color.rgb*1.8;
+                col=lerp(col,_CoastHaze.rgb,smoothstep(35,230,dist)*.80);
                 return half4(col,1);
             }
             ENDHLSL

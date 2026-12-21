@@ -52,15 +52,16 @@ namespace Kiyi
             LightRig();
             city=new City(transform);
             var g=new Geo();
-            g.Panel(0,.021f,0,1.96f,4.32f,C("243347"));
-            shadow=g.Bake(transform,"Araç altı",city.Paint,false).transform;
+            g.Panel(0,.022f,0,2.61f,5.08f,C("243347"));
+            shadow=g.Bake(transform,"Araç altı",city.Shade,false).transform;
+            SetUpGame();
             RefreshCar();
             Showroom();
         }
 
         void LightRig()
         {
-            sun.transform.rotation=Quaternion.Euler(Lerp(49,23,dusk),Lerp(-37,-143,dusk),0);
+            sun.transform.rotation=Quaternion.Euler(Lerp(47,22,dusk),Lerp(120,204,dusk),0);
             sun.color=Color.Lerp(C("FFF1CB"),C("FFA272"),dusk);
             sun.intensity=Lerp(1.18f,1.5f,dusk);
             RenderSettings.ambientSkyColor=C("8BD7FF");
@@ -79,14 +80,16 @@ namespace Kiyi
 
         void Showroom()
         {
-            car=new Vehicle(-26.5f,-59.1f,105);
+            car=new Vehicle(-32,-55.1f,239);
             Pose(-12,false);
             var pos=car.Position.Ground();
-            var orbit=Quaternion.Euler(0,showroomAngle+Time.unscaledTime*.37f,0);
-            Vector3 offset=orbit*new Vector3(5.7f,2.03f,5.92f);
-            var rot=Quaternion.LookRotation(-offset+Vector3.up*.88f);
-            cam.transform.SetPositionAndRotation(pos+offset,rot*Quaternion.Euler(0,-12,0));
-            cam.fieldOfView=31;
+            float angle=showroomAngle+Sin(Time.unscaledTime*.22f)*4.8f;
+            var orbit=Quaternion.Euler(0,angle,0);
+            float factor=Max(1,1.68f/cam.aspect);
+            Vector3 offset=orbit*new Vector3(-7.85f*factor,1.65f+Max(0,Sin(angle*Deg2Rad))*1.6f,1.7f*factor);
+            var rot=Quaternion.LookRotation(-offset+Vector3.up*1.1f);
+            cam.transform.SetPositionAndRotation(pos+offset,rot*Quaternion.Euler(0,-Min(13,5.44f*cam.aspect),0));
+            cam.fieldOfView=34;
         }
 
         void Pose(float steer,bool brake)
@@ -98,8 +101,10 @@ namespace Kiyi
 
         void LateUpdate()
         {
-            city.Wheel.Rotate(0,0,5*Time.deltaTime);
-            Showroom();
+            if(page!=Page.Paused) city.Wheel.Rotate(0,0,5*Time.deltaTime);
+            if(InWorld) DriveView();
+            else Showroom();
+            Draw();
         }
     }
 }

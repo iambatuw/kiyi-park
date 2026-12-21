@@ -48,8 +48,8 @@ namespace Kiyi
         public Traffic(City city)
         {
             var g=new Geo();
-            g.Panel(0,.017f,0,1.92f,4.26f,Geo.C("263542"));
-            Transform shadow=g.Bake(city.Root,"Trafik gölgesi",city.Paint,false).transform;
+            g.Panel(0,.017f,0,2.6f,5.1f,Geo.C("263542"));
+            Transform shadow=g.Bake(city.Root,"Trafik gölgesi",city.Shade,false).transform;
             for(int i=0;i<Count*2;i++)
             {
                 var art=SportsCar.Create(city.Root,city.Paint,i%3,Geo.C(City.Paints[(i*5+3)%8]),0,false);

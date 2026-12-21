@@ -58,13 +58,44 @@ namespace Kiyi
         {
             public Vector2 Position;
             public float Yaw, Speed, Steering, Travel;
-            float shiftTime;
+            float shiftTime, clutch;
+            public int Gear {get;private set;}
+            public float Rpm {get;private set;}
+            public float Shift => Mathf.Clamp01(clutch/.17f);
             public Vehicle(float x,float z,float yaw)
             {
                 Position=new Vector2(x,z); Yaw=yaw;
-                Speed=Steering=Travel=shiftTime=0;
+                Speed=Steering=Travel=shiftTime=clutch=0;
+                Gear=1; Rpm=850;
             }
             public Footprint Body => new Footprint(Position,Yaw,1.92f,4.38f);
+
+            // Hysteresis between adjacent gears prevents hunting at a constant road speed.
+            void Transmission(float gas,float dt)
+            {
+                float v=Mathf.Abs(Speed)*3.6f;
+                int old=Gear;
+                if(Speed<0) Gear=-1;
+                else if(Speed>0 && Gear<1) Gear=1;
+                else if(v<.01f && Gear>1) Gear=1;
+                else if(Gear>0 && clutch<=0)
+                {
+                    float up=Gear==1?14:Gear==2?26:Gear==3?38:Gear==4?49:100;
+                    float down=Gear==5?42:Gear==4?31:Gear==3?20:Gear==2?9:0;
+                    if(v>=up) Gear++;
+                    else if(v<down) Gear--;
+                }
+                if(old>0&&Gear>old) clutch=.17f;
+                float ratio=Gear<0?211:Gear==1?283:Gear==2?166:Gear==3?119:Gear==4?94:73;
+                float load=Mathf.Clamp01(gas*Mathf.Sign(Speed))*(1-Shift);
+                Rpm=Mathf.Clamp(850+v*ratio+load*Mathf.Min(540,v*90),850,6800);
+                clutch=Mathf.Max(0,clutch-dt);
+            }
+
+            public void ContactStop()
+            {
+                Speed=clutch=shiftTime=0; Gear=Gear<0?-1:1; Rpm=850;
+            }
 
             public void Step(float gas,float turn,bool brake,float dt)
             {
@@ -85,8 +116,10 @@ namespace Kiyi
                 else
                 {
                     float accel=gas>0 ? Mathf.Lerp(3.45f,5.65f,Mathf.InverseLerp(2,7,v)) : 3.25f;
+                    if(gas>0) accel*=(1-Shift*.82f)*(Gear>=4?.78f:1);
                     Speed=Mathf.MoveTowards(Speed,gas*(gas>0?15.25f:4.4f),dt*accel);
                 }
+                Transmission(brake?0:gas,dt);
 
                 // Integrate at the rear axle to keep the rear wheels tracking in tight turns.
                 float ds=Speed*dt;

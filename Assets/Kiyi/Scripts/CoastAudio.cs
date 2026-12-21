@@ -21,7 +21,7 @@ namespace Kiyi
         float musicGain = .65f, effectsGain = .8f;
         float speed, throttle, rpm = Idle, load, speedMix, slip, drivingMix, fade, duck, shift;
         bool driving, skidding;
-        int gear;
+        float targetRpm=Idle;
 
         void Awake()
         {
@@ -82,9 +82,11 @@ namespace Kiyi
             if (isActiveAndEnabled) ApplyLevels();
         }
 
-        public void Drive(float speedKmh, float throttle, bool driving, bool skidding)
+        public void Drive(Driving.Vehicle car, float throttle, bool driving, bool skidding)
         {
-            speed = speedKmh;
+            speed = car.Speed*3.6f;
+            targetRpm=car.Rpm;
+            shift=car.Shift;
             this.throttle = Mathf.Clamp(throttle, -1f, 1f);
             this.driving = driving;
             this.skidding = skidding;
@@ -114,7 +116,6 @@ namespace Kiyi
             if (driving) UpdateMotor(dt);
             else if (drivingMix <= 0f)
             {
-                gear = 0;
                 rpm = Idle;
                 speedMix = load = slip = shift = 0f;
             }
@@ -124,21 +125,12 @@ namespace Kiyi
         void UpdateMotor(float dt)
         {
             float kmh = Mathf.Abs(speed);
-            // Separate up/down thresholds keep the engine steady near a gear change.
-            int oldGear = gear;
-            if (speed < 18f) gear = 0;
-            else if (speed > 44f) gear = 2;
-            else if ((gear == 0 && speed > 24f) || (gear == 2 && speed < 37f)) gear = 1;
-            if (gear > oldGear) shift = 1f;
-            shift = Mathf.MoveTowards(shift, 0f, 5.5f * dt);
 
             float drive = throttle * speed < 0f ? 0f : Mathf.Abs(throttle);
             load = Mathf.Lerp(load, drive * (1f - shift), 1f - Mathf.Exp(-11f * dt));
             speedMix = Mathf.MoveTowards(speedMix, Mathf.Clamp01(kmh / 55f), dt * 2f);
             slip = Mathf.MoveTowards(slip, skidding ? 1f : 0f, (skidding ? 15f : 6f) * dt);
-            float ratio = speed < 0f ? 165f : gear == 0 ? 132f : gear == 1 ? 92f : 69f;
-            float target = Idle + kmh * ratio + load * (1020f - 455f * speedMix);
-            rpm = Mathf.Lerp(rpm, Mathf.Min(5900f, target), 1f - Mathf.Exp(-9f * dt));
+            rpm = Mathf.Lerp(rpm, targetRpm, 1f - Mathf.Exp(-12f * dt));
         }
 
         void ApplyLevels()

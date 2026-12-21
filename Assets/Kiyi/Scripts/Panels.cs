@@ -50,9 +50,9 @@ namespace Kiyi
                 Row(0,"W / S    •    Yukarı / Aşağı","Gaz ve fren. Geri için S’yi basılı tut.");
                 Row(1,"A / D    •    Sol / Sağ","Direksiyonu çevir");
                 Row(2,"Boşluk","El freni");
-                Row(3,"C    •    H","Kamerayı değiştir  •  Korna");
+                Row(3,"C   •   V   •   B   •   H","Kamera  •  Kokpit  •  Geri bak  •  Korna");
                 Row(4,"R    •    Esc","Yeniden başla  •  Duraklat");
-                Row(5,"Q / E    •    G","Menüde araç değiştir  •  Garaj");
+                Row(5,"Q / E    •    G","Yanlara bak / araç değiştir  •  Garaj");
                 ui.Label("Oyun kolu   •   Sol çubuk, RT / LT, A, RB ve Menü",cx,cy+196,22,sea,Regular,1);
                 ui.Label("Üçüncü temasta sınav biter. Park ederken çizgiler içinde dur.",cx,cy+246,22,gold,Regular,1);
                 return;

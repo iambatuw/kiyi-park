@@ -13,7 +13,8 @@ namespace Kiyi
             float distance=Vector2.Distance(Destination,car.Position);
             bool stop=!AtBay&&Next.Stop;
             Color accent=AtBay?sea:stop?danger:Tint("6CE9FF");
-            if(assist && (inReverse||lift>.52f) && Abs(car.Speed)<6 && parked==0) Predict();
+            if(assist && (rearView||view!=1&&(inReverse||lift>.52f)) && Abs(car.Speed)<6 && parked==0) Predict();
+            if(view==1&&!rearView && Abs(head)<18)cockpit.Readouts(cam,ui,car,GearName,models[model]);
             Pin(distance,stop,accent);
             if(damage>0)
             {
@@ -32,7 +33,12 @@ namespace Kiyi
                 ui.Label($"Hedef {Lesson.Par:0} sn",342,121,16,gold,Regular,2);
             }
             Tool(W-61,56,Action.Pause);Tool(W-128,56,Action.Camera);
-            if(TouchControls)Tool(W-195,56,Action.Horn);
+            if(TouchControls)
+            {
+                Tool(W-195,56,Action.Horn);
+                ui.Box(W-345,30,56,52,ui.Target(new Rect(W-345,30,56,52),(int)Action.Rear)?hover:glass,16);
+                ui.Label("ARKA",W-317,56,16,white,Bold,1);
+            }
             if(AtBay && distance<8.7f)
             {
                 var b=Lesson.Bay;
@@ -62,10 +68,10 @@ namespace Kiyi
                 ui.Box((W-w)/2,H-103,w,55,glass,26);
                 ui.Label(hint,W/2,H-76,22,damage>0?danger:white,Regular,1);
             }
-            else if(!TouchControls)
+            else if(!TouchControls && view!=1)
             {
                 ui.Box(W/2-325,H-80,650,45,Alpha(ink,.80f),22);
-                ui.Label("WASD  Sür     •     Boşluk  Fren     •     C  Kamera     •     R  Tekrar     •     Esc  Menü",W/2,H-58,18,white,Regular,1);
+                ui.Label("WASD  Sür    •    Boşluk  Fren    •    C  Kamera    •    V  Kokpit    •    R  Tekrar    •    Esc  Menü",W/2,H-58,17,white,Regular,1);
             }
             Radar(142,TouchControls?277:H-143,accent);
             Dial(W-143,TouchControls?236:H-139);
@@ -97,12 +103,11 @@ namespace Kiyi
             if(AtBay&&distance<5.8f || !AtBay&&distance<2.3f)return;
             Vector2 pos=Project(Destination,1.85f,out bool front);
             var relative=Destination-car.Position;
-            float dir=DeltaAngle(angle,Atan2(relative.x,relative.y)*Rad2Deg);
+            float dir=DeltaAngle(cam.transform.eulerAngles.y,Atan2(relative.x,relative.y)*Rad2Deg);
             bool outside=!front||pos.x<90||pos.x>W-90||pos.y>H-122;
             if(outside)
             {
-                pos=P(dir>0?90:W-90,H*.51f);
-                pos.x=dir>0?W-90:90;
+                pos=P(dir>0?W-90:90,H*.51f);
             }
             pos.y=Clamp(pos.y,202,H-181);
             float x=pos.x,y=pos.y+4*Sin(Time.unscaledTime*4);
@@ -118,7 +123,7 @@ namespace Kiyi
             float speed=Abs(car.Speed)*3.6f;
             ui.Disc(x,y,106,glass,54);
             ui.Arc(x,y,98,144,252,8,line,57);
-            if(speed>.1f)ui.Arc(x,y,98,144,252*Clamp01(speed/55),8,inReverse?danger:gold,50);
+            ui.Arc(x,y,98,144,252*Clamp01(car.Rpm/6800),8,inReverse?danger:gold,50);
             for(int i=0;i<13;i++)
             {
                 float a=(144+21*i)*Deg2Rad;
@@ -127,8 +132,9 @@ namespace Kiyi
             ui.Label(RoundToInt(speed).ToString("00"),x,y-17,76,white,Italic,1);
             ui.Label("km/sa",x,y+30,19,soft,Regular,1);
             ui.Box(x-23,y+50,46,37,inReverse?danger:gold,10);
-            ui.Label(handbrake?"P":inReverse?"R":"D",x,y+68,25,ink,Bold,1);
+            ui.Label(GearName,x,y+68,23,ink,Bold,1);
         }
+        string GearName=>handbrake&&Abs(car.Speed)<.05f?"P":car.Gear<0?"R":"D"+car.Gear;
 
         void Radar(float x,float y,Color accent)
         {
@@ -161,7 +167,8 @@ namespace Kiyi
         {
             Vehicle next=car;
             next.Speed=inReverse?-3:3;
-            int side=inReverse?-1:1;
+            int side=inReverse||rearView?-1:1;
+            next.Speed=side*3;
             for(int i=0;i<14;i++)
             {
                 var a=next.Body;

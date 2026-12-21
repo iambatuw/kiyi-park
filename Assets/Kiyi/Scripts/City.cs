@@ -37,20 +37,21 @@ namespace Kiyi
             g.Panel(0,0,0,162,140,C("46536B",.02f));
             foreach(var block in Curriculum.Islands)
             {
-                var s=new Vector3(block.HalfW*2,.36f,block.HalfL*2);
-                g.Box(block.Center.Ground(-.023f),s,C("ECD2AE"));
-                g.Box(block.Center.Ground(-.28f),s+up*.86f,C("B38E78"));
-                g.Box(block.Center.Ground(.147f),new Vector3(s.x-.52f,.023f,s.z-.52f),C("F2DDBF"));
+                // One exposed face per surface. The old stacked slabs competed with the kerb
+                // for the same depth when looking along the promenade.
+                const float rim=.28f;
+                float w=block.HalfW*2,d=block.HalfL*2;
+                g.Box(block.Center.Ground(-.425f),V(w-rim*2,1.17f,d-rim*2),C("F2DDBF"));
                 for(int k=-1;k<=1;k+=2)
                 {
-                    for(float j=1;j<s.x;j+=2)
-                    {
-                        g.Box(block.Center.Ground(.11f)+V(j-block.HalfW,0,k*(block.HalfL-.13f)),
-                            V(1.964f,.162f,.26f),j%4==1?chalk:C("D1BCAC"));
-                    }
-                    for(float j=1;j<s.z;j+=2)
-                        g.Box(block.Center.Ground(.11f)+V(k*(block.HalfW-.13f),0,j-block.HalfL),
-                            V(.26f,.161f,1.96f),j%4==1?chalk:C("D1BCAC"));
+                    int nx=CeilToInt(w/2), nz=CeilToInt((d-rim*2)/2);
+                    float dx=w/nx, dz=(d-rim*2)/nz;
+                    for(int j=0;j<nx;j++)
+                        g.Box(block.Center.Ground(-.41f)+V((j+.5f)*dx-block.HalfW,0,k*(block.HalfL-rim*.5f)),
+                            V(dx,1.2f,rim),j%2==0?chalk:C("E8D4B5"));
+                    for(int j=0;j<nz;j++)
+                        g.Box(block.Center.Ground(-.41f)+V(k*(block.HalfW-rim*.5f),0,(j+.5f)*dz-block.HalfL+rim),
+                            V(rim,1.2f,dz),j%2==0?chalk:C("E8D4B5"));
                 }
             }
             g.Bake(Root,"Yollar ve kaldırımlar",Paint);
@@ -70,7 +71,7 @@ namespace Kiyi
                         for(int j=0;j<2;j++)
                         {
                             float x=k*2.88f,z2=z-k*(4.5f+18*j);
-                            g.Panel(x,.008f,z2,.26f,2.08f,chalk);
+                            g.Panel(x,.008f,z2-.06f*k,.26f,1.94f,chalk);
                             g.Tri(V(x-.82f*k,.008f,z2+.91f*k),V(x,.008f,z2+2.14f*k),V(x+.82f*k,.008f,z2+.91f*k),chalk);
                         }
                     }
@@ -87,13 +88,13 @@ namespace Kiyi
                 float w=space.HalfW,l=space.HalfL;
                 for(int j=-1;j<=1;j+=2)
                 {
-                    g.Panel(j*w,0,0,.11f,2*l,chalk);
-                    for(int k=-1;k<=1;k+=2) g.Panel(j*(w-.28f),0,k*l,.65f,.115f,chalk);
+                    g.Panel(j*w,0,0,.11f,2*l-.115f,chalk);
+                    for(int k=-1;k<=1;k+=2) g.Panel(j*(w-.27f),0,k*l,.65f,.115f,chalk);
                 }
                 // A painted P marks each allocated space.
                 Color ink=C("A1ADBA");
-                g.Panel(-.34f,0,0,.17f,1.32f,ink); g.Panel(.04f,0,.58f,.81f,.16f,ink);
-                g.Panel(.04f,0,0,.81f,.16f,ink); g.Panel(.36f,0,.29f,.16f,.62f,ink);
+                g.Panel(-.34f,0,0,.17f,1.32f,ink); g.Panel(.09f,0,.58f,.69f,.16f,ink);
+                g.Panel(.09f,0,0,.69f,.16f,ink); g.Panel(.36f,0,.29f,.15f,.42f,ink);
             }
             g.Bake(Root,"Yaya geçitleri ve park çizgileri",Paint,false);
             foreach(var p in Curriculum.Cones)

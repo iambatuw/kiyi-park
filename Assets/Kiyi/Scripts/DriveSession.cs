@@ -18,6 +18,9 @@ namespace Kiyi
         float music=.53f, effects=.8f;
         string hint;
         Traffic traffic;
+        Cockpit cockpit;
+        float head;
+        bool rearView;
         CoastAudio audioBus;
         readonly List<Footprint> solids=new List<Footprint>();
         Transform marker, goal, arrow;
@@ -76,6 +79,8 @@ namespace Kiyi
             ui.Cancel();
             if(!InWorld)
             {
+                if(cockpit!=null)cockpit.Active=false;
+                if(hero!=null)hero.Root.gameObject.SetActive(true);
                 showroomAngle=0;
                 goal.gameObject.SetActive(false);
                 marker.gameObject.SetActive(false);
@@ -101,7 +106,7 @@ namespace Kiyi
             traffic.Reset(car.Body);
             elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=0;
             gate=hits=stars=view=tourCount=0;
-            bumped=inReverse=false; snap=true;
+            bumped=inReverse=rearView=false; head=0;snap=true;
             Go(Page.Drive);
             MarkRoute();
             audioBus.Cue("start");
@@ -153,7 +158,8 @@ namespace Kiyi
             if(Blocked(car.Body))
             {
                 float speed=Abs(car.Speed), steer=car.Steering;
-                car=prev; car.Steering=steer; car.Speed=0;
+                car=prev; car.Steering=steer; car.ContactStop();
+                inReverse=car.Gear<0;
                 if(!bumped && bellCooldown<=0)
                 {
                     hits++; damage=.72f; jolt=Clamp(.03f*speed,.052f,.28f);
@@ -217,7 +223,7 @@ namespace Kiyi
             }
             if(page==Page.Garage)
                 showroomAngle+=ui.Swipe()*.28f;
-            audioBus.Drive(car.Speed*3.6f,throttle,page==Page.Drive,handbrake&&Abs(car.Speed)>3.5f);
+            audioBus.Drive(car,throttle,page==Page.Drive,handbrake&&Abs(car.Speed)>3.5f);
         }
 
         void MakeRoute()
@@ -268,10 +274,28 @@ namespace Kiyi
 
         void DriveView()
         {
+            if(view==1 && !rearView)
+            {
+                if(cockpit==null) cockpit=new Cockpit(transform,city.Paint,model,Geo.C(City.Paints[color]));
+                cockpit.Active=true; hero.Root.gameObject.SetActive(false);
+                float targetHead=nextCar.IsPressed()?57:prevCar.IsPressed()?-57:0;
+                head=Lerp(head,targetHead,1-Exp(-Time.unscaledDeltaTime*14));
+                cockpit.Follow(car,cam,head,inReverse);
+                return;
+            }
+            if(cockpit!=null)cockpit.Active=false;
+            if(!hero.Root.gameObject.activeSelf)hero.Root.gameObject.SetActive(true);
             Pose(car.Steering,handbrake||throttle*car.Speed<0);
+            if(rearView)
+            {
+                hero.Root.gameObject.SetActive(false);
+                var behind=Quaternion.Euler(0,car.Yaw+180,0);
+                cam.transform.SetPositionAndRotation(car.Position.Ground(1.09f)+behind*Vector3.forward*2.19f,behind*Quaternion.Euler(18,0,0));
+                cam.fieldOfView=75; return;
+            }
             float speed=Abs(car.Speed);
             float close=AtBay?1-InverseLerp(5,14,Vector2.Distance(car.Position,Destination)):0;
-            float target=view==2?1:view==1?0:Max(close*.87f,inReverse?.86f:0);
+            float target=view==2?1:view==3?0:Max(close*.87f,inReverse?.86f:0);
             foreach(var area in Islands)
             {
                 Vector2 backPoint=car.Position-Ahead(car.Yaw)*5.5f;
@@ -284,8 +308,8 @@ namespace Kiyi
             var center=car.Position.Ground();
             float pitch=Lerp(26,82,lift);
             var rotation=Quaternion.Euler(pitch,angle,0);
-            float distance=Lerp(9.2f+speed*.13f,13.8f,lift);
-            var pivot=center+Ahead(angle).Ground()*(Lerp(2.78f,0,lift)+speed*.06f)+Vector3.up*.41f;
+            float distance=Lerp(10.65f+speed*.13f,14.8f,lift);
+            var pivot=center+Ahead(angle).Ground()*(Lerp(2.28f,0,lift)+speed*.04f)+Vector3.up*.25f;
             var shake=new Vector3(Sin(Time.time*103),Cos(Time.time*88),0)*jolt;
             cam.transform.SetPositionAndRotation(pivot-rotation*Vector3.forward*distance+shake,rotation);
             cam.fieldOfView=Lerp(54+speed*.56f,49,lift);

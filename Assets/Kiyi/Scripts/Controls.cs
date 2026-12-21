@@ -12,11 +12,11 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch
+            Left,Right,Gas,Reverse,Brake,Touch,Rear
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160;
         InputActionMap inputs;
-        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu;
+        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside;
         float throttle,turn,analogThrottle,analogTurn;
         bool handbrake,heldBrake;
         public bool TouchControls {get;set;}=Application.isMobilePlatform;
@@ -40,6 +40,8 @@ namespace Kiyi
             steering.AddBinding("<Gamepad>/leftStick/x");
             space=Button("Fren","space","buttonSouth");
             cameraButton=Button("Kamera","c","rightShoulder");
+            lookBack=Button("Geri bak","b","leftShoulder");
+            inside=Button("Kokpit","v","rightStickPress");
             cancel=Button("Menü","escape","start");
             cancel.AddBinding("<Gamepad>/buttonEast");
             submit=Button("Seç","enter","buttonSouth");
@@ -67,7 +69,11 @@ namespace Kiyi
             steering.performed-=Steer;steering.canceled-=Steer;
             space.performed-=Brake;space.canceled-=Brake;
         }
-        void OnDestroy()=>inputs?.Dispose();
+        void OnDestroy()
+        {
+            inputs?.Dispose();
+            if(cockpit!=null && Application.isPlaying)cockpit.Dispose();
+        }
         void Gas(InputAction.CallbackContext e)=>analogThrottle=e.ReadValue<float>();
         void Steer(InputAction.CallbackContext e)=>analogTurn=e.ReadValue<float>();
         void Brake(InputAction.CallbackContext e)=>heldBrake=e.ReadValueAsButton();
@@ -93,7 +99,9 @@ namespace Kiyi
                     page==Page.Home?Action.Quit:Action.Close));
             else if(page==Page.Drive)
             {
+                rearView=lookBack.IsPressed()||Held(Action.Rear);
                 if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
+                if(inside.WasPressedThisFrame()){view=view==1?3:0;Command((int)Action.Camera);}
                 if(again.WasPressedThisFrame())Command((int)Action.Again);
                 if(horn.WasPressedThisFrame())Command((int)Action.Horn);
             }
@@ -152,8 +160,9 @@ namespace Kiyi
                 case Action.Again:StartLesson(free?-1:level);break;
                 case Action.Next:if(level+1<Exams.Length)StartLesson(level+1);else Go(Page.Map);break;
                 case Action.Camera:
-                    view=(view+1)%3;
-                    Flash(view==0?"Otomatik kamera":view==1?"Takip kamerası":"Park kamerası",1.7f);
+                    view=(view+1)%4; snap=true;head=0;
+                    Flash(view==0?"Otomatik kamera":view==1?"Kokpit    •    Q / E  Yanlara bak    •    B  Geri bak":
+                        view==2?"Park kamerası":"Takip kamerası",2.4f);
                     break;
                 case Action.PreviousCar:case Action.NextCar:
                     model=(model+(action==Action.NextCar?1:2))%3; SaveOptions();RefreshCar();break;

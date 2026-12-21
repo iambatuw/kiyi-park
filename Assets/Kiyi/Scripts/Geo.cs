@@ -127,6 +127,15 @@ namespace Kiyi
             uv[i]=Vector2.zero; uv[i+1]=Vector2.right; uv[i+2]=Vector2.one; uv[i+3]=Vector2.up;
         }
 
+        public void Screen(Vector3 center,float width,float height)
+        {
+            int i=uv.Count;
+            var w=Vector3.right*width*.5f;
+            var h=Vector3.up*height*.5f;
+            Quad(center-w-h,center-w+h,center+w+h,center+w-h,Color.white);
+            uv[i]=Vector2.zero; uv[i+1]=Vector2.up; uv[i+2]=Vector2.one; uv[i+3]=Vector2.right;
+        }
+
         public void Line(Vector3 a, Vector3 b, float width, Color color)
         {
             var s = Vector3.Cross(Vector3.up,b-a).normalized*width*.5f;

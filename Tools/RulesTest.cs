@@ -49,8 +49,48 @@ public static class RulesTest
         Check(car.Speed<0,"hold to reverse");
         for(int i=0;i<300;i++) car.Step(-1,0,false,.01f);
         Check(car.Speed>=-4.5f,"reverse cap");
-        for(int i=0;i<2500;i++) car.Step(1,0,false,.01f);
+        int seen=0, previous=0, shifts=0;
+        bool dropped=false, braking=false, badJump=false, overspeed=false;
+        Check(car.Gear==-1,"reverse gear");
+        for(int i=0;i<2500;i++)
+        {
+            float rpm=car.Rpm;
+            car.Step(1,0,false,.01f);
+            if(car.Speed<0 && car.Gear!=-1) braking=true;
+            if(car.Gear>0)
+            {
+                if(car.Gear!=previous)
+                {
+                    if(previous>0 && car.Gear!=previous+1)badJump=true;
+                    if(car.Gear>1 && car.Rpm<rpm) dropped=true;
+                    previous=car.Gear; shifts++;
+                }
+                seen|=1<<(car.Gear-1);
+            }
+            if(car.Rpm<850||car.Rpm>6800) overspeed=true;
+        }
+        Check(!braking,"braking preserves gear");
+        Check(!badJump&&seen==31&&shifts==5,"five sequential forward gears");
+        Check(dropped&&!overspeed,"shift rpm drop and limiter");
         Check(car.Speed>12 && car.Speed<=15.3f,"road speed");
+        int gear=car.Gear;
+        bool skipped=false;
+        for(int i=0;i<1000;i++)
+        {
+            car.Step(0,0,false,.01f);
+            if(car.Gear<gear-1||car.Gear>gear)skipped=true;
+            gear=car.Gear;
+        }
+        Check(!skipped&&gear==1&&car.Rpm==850,"sequential downshift and idle");
+        for(int i=0;i<900;i++) car.Step(.3f,0,false,.01f);
+        int cruising=car.Gear;
+        bool hunting=false;
+        for(int i=0;i<600;i++)
+        {
+            car.Step(.3f+.001f*(i%2),0,false,.01f);
+            if(car.Gear!=cruising)hunting=true;
+        }
+        Check(!hunting&&cruising>1,"no hunting");
         Check(Stars(1,60,0)==3 && Stars(45,60,1)==2 && Stars(61,60,1)==1 && Stars(20,60,3)==0,"scoring");
         foreach(var lesson in Curriculum.Exams)
         {

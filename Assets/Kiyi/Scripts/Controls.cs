@@ -12,11 +12,11 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160;
         InputActionMap inputs;
-        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside,route;
+        InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside,route,undo;
         float throttle,turn,analogThrottle,analogTurn;
         bool handbrake,heldBrake;
         public bool TouchControls {get;set;}=Application.isMobilePlatform;
@@ -43,6 +43,7 @@ namespace Kiyi
             lookBack=Button("Geri bak","b","leftShoulder");
             inside=Button("Kokpit","v","rightStickPress");
             route=Button("Eğitmen","f","dpad/up");
+            undo=Button("Geri sar","z","dpad/down");
             cancel=Button("Menü","escape","start");
             cancel.AddBinding("<Gamepad>/buttonEast");
             submit=Button("Seç","enter","buttonSouth");
@@ -118,7 +119,9 @@ namespace Kiyi
             else if(cancel.WasPressedThisFrame())
                 Command((int)(page==Page.Drive?Action.Pause:page==Page.Paused?Action.Resume:
                     page==Page.Home?Action.Quit:Action.Close));
-            else if(page==Page.Drive)
+            else if((page==Page.Drive||page==Page.Fail)&&undo.WasPressedThisFrame()&&CanRewind)
+                Command((int)Action.Rewind);
+            else if(page==Page.Drive&&!rewinding)
             {
                 rearView=lookBack.IsPressed()||Held(Action.Rear);
                 if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
@@ -188,15 +191,20 @@ namespace Kiyi
                 case Action.Map:Go(Page.Map);break;
                 case Action.Garage:Go(Page.Garage);break;
                 case Action.Inspect:Go(Page.Inspect);break;
+                case Action.Rewind:BeginRewind();break;
                 case Action.Pause:Go(Page.Paused);break;
                 case Action.Resume:Go(Page.Drive);break;
                 case Action.Help:Go(Page.Controls);break;
                 case Action.Settings:Go(Page.Settings);break;
                 case Action.Quit:Go(Page.Quit);break;
-                case Action.Close:Go(page==Page.Settings||page==Page.Controls?back:page==Page.Inspect?Page.Garage:Page.Home);break;
+                case Action.Close:
+                    Go(page==Page.Settings||page==Page.Controls?back:page==Page.Inspect?Page.Garage:
+                        page==Page.Report?Page.Map:Page.Home);
+                    break;
                 case Action.Home:level=unlocked;Go(Page.Home);break;
                 case Action.Again:StartLesson(free?-1:level);break;
-                case Action.Next:if(level+1<Exams.Length)StartLesson(level+1);else Go(Page.Map);break;
+                case Action.Next:if(level+1<Exams.Length)StartLesson(level+1);else Go(Page.Report);break;
+                case Action.Report:Go(Page.Report);break;
                 case Action.Camera:
                     view=(view+1)%4; snap=true;head=pitchOffset=lookYaw=lookPitch=0;
                     if(view!=1)outsideView=view;

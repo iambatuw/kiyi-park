@@ -10,6 +10,7 @@ namespace Kiyi
     {
         void Instruments()
         {
+            if(rewinding){RewindOverlay();return;}
             float distance=Vector2.Distance(Destination,car.Position);
             bool stop=!AtBay&&Next.Stop;
             Color accent=AtBay?sea:stop?danger:Tint("6CE9FF");
@@ -24,7 +25,9 @@ namespace Kiyi
             ui.Label(free?"SERBEST SÜRÜŞ":$"SINAV  {level+1:00} / 08",50,55,18,sea);
             ui.Label(free?"Kordon":Lesson.Name,50,91,32,white);
             ui.Label(free?$"{tourCount} park":$"{elapsed:0.0} sn",342,55,19,soft,Bold,2);
-            if(!free && showTrace && (level==5||level==7) && traffic.Crossing(car))
+            bool crossing=!free&&showTrace&&(level==5||level==7)&&traffic.Crossing(car);
+            if(CanRewind&&(!crossing||TouchControls))RewindButton();
+            if(crossing)
             {
                 ui.Box(28,149,337,48,glass,14);
                 ui.Disc(52,173,7,danger);
@@ -57,12 +60,15 @@ namespace Kiyi
                 var b=Lesson.Bay;
                 float error=Error(car.Yaw,b.Yaw,Lesson.Directed&&!free);
                 bool inside=b.Contains(car.Body);
-                string text=error>9?(error>120?"Ters yön":$"Hizala   {error:0}°"):!inside?"Çizgilerin içine gir":
-                    Abs(car.Speed)>=.12f?"Fren yap":"Konumunu koru";
-                ui.Box(W/2-165,28,330,72,glass,18);
-                ui.Label(text,W/2,55,24,white,Bold,1);
-                ui.Box(W/2-138,79,276,6,line,3);
-                if(parked>.002f)ui.Box(W/2-138,79,276*Clamp01(parked/1.15f),6,sea,3);
+                if(error>9)HeadingAid(b,error,distance);
+                else
+                {
+                    string text=!inside?"Çizgilerin içine gir":Abs(car.Speed)>=.12f?"Fren yap":"Konumunu koru";
+                    ui.Box(W/2-165,28,330,72,glass,18);
+                    ui.Label(text,W/2,55,24,white,Bold,1);
+                    ui.Box(W/2-138,79,276,6,line,3);
+                    if(parked>.002f)ui.Box(W/2-138,79,276*Clamp01(parked/1.15f),6,sea,3);
+                }
             }
             else if(stop && distance<Next.Radius)
             {
@@ -105,6 +111,36 @@ namespace Kiyi
                 Pad(W-130,H-135,103,"GAZ",Action.Gas);
                 Tool(W-260,56,Action.Again);
             }
+        }
+
+        void HeadingAid(Footprint bay,float error,float distance)
+        {
+            // Never hide the target orientation underneath a car parked the wrong way round.
+            float cx=W*.5f, target=bay.Yaw;
+            if((free||!Lesson.Directed)&&Abs(DeltaAngle(car.Yaw,target))>90)target+=180;
+            bool opposite=error>=120;
+            string tip=opposite&&distance<3.65f
+                ?level==2||level==6?"Cepten çık, geri viteste gir."
+                :level==5?"Ters yönden paralel park et.":"Cepten çık, önden gir."
+                :level==2||level==6?"Geri gir, burnun yola baksın.":"Sarı oku yeşil okla hizala.";
+            if(free||!Lesson.Directed)tip="Sarı oku yeşil okla hizala.";
+            float y=TouchControls?101:28;
+            ui.Box(cx-198,y,396,92,glass,20);
+            var center=P(cx-147,y+46);
+            ui.Disc(center.x,center.y,34,Alpha(soft,.13f));
+            void Direction(float angle,Color tint,float length)
+            {
+                var dir=Ahead(angle-cam.transform.eulerAngles.y);dir.y*=-1;
+                var side=P(-dir.y,dir.x);
+                var end=center+dir*length;
+                ui.Line(center,end-dir*8,5,tint);
+                ui.Tri(end,end-dir*13+side*9,end-dir*13-side*9,tint);
+            }
+            Direction(target,sea,31);
+            Direction(car.Yaw,gold,24);
+            ui.Disc(center.x,center.y,4.4f,white);
+            ui.Label(opposite?"Ters yön":$"Hizala   {error:0}°",cx-96,y+29,25,opposite?gold:white);
+            ui.Label(tip,cx-96,y+64,19,white,Regular);
         }
 
         Vector2 Project(Vector2 p,float y,out bool visible)

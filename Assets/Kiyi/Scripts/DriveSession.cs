@@ -8,7 +8,7 @@ namespace Kiyi
 {
     public sealed partial class KiyiGame
     {
-        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect }
+        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report }
         Page page, back;
         int level, unlocked, gate, hits, stars, view, tourCount;
         readonly int[] records=new int[Exams.Length];
@@ -115,6 +115,8 @@ namespace Kiyi
             elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=0;
             gate=hits=stars=view=tourCount=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
+            rewindSpent=false;
+            ClearHistory();
             Go(Page.Drive);
             InstructorTrail();
             MarkRoute();
@@ -134,6 +136,7 @@ namespace Kiyi
                 tourCount++;
                 level=(level+3)%Exams.Length;
                 parked=0;
+                ClearHistory();
                 Flash("Park tamam!  •  Yeni hedef seçildi.",3);
                 audioBus.Cue("win");
                 MarkRoute();
@@ -173,7 +176,7 @@ namespace Kiyi
                 {
                     hits++; damage=.72f; jolt=Clamp(.03f*speed,.052f,.28f);
                     audioBus.Cue("hit");
-                    Flash("Temas!  •  Ters yönde manevra yap.",2.4f);
+                    Flash(CanRewind?"Temas!  •  Z ile geri sar veya ters yönde çık.":"Temas!  •  Ters yönde manevra yap.",2.4f);
                     if(!free && hits>=3) {Go(Page.Fail);audioBus.Cue("fail");return;}
                 }
                 bellCooldown=.75f;
@@ -200,6 +203,7 @@ namespace Kiyi
                 else parked=0;
                 if(parked>=1.15f) Pass();
             }
+            SaveHistory(dt);
         }
 
         void Update()
@@ -207,7 +211,8 @@ namespace Kiyi
             if(ui==null)return;
             float dt=Min(.10f,Time.unscaledDeltaTime);
             ReadInput();
-            if(page==Page.Drive)
+            if(page==Page.Drive&&rewinding)RewindStep(dt);
+            else if(page==Page.Drive)
             {
                 damage=Max(0,damage-dt); jolt=Max(0,jolt-.72f*dt);
                 hintTimer-=dt;
@@ -233,7 +238,7 @@ namespace Kiyi
             }
             if(page==Page.Garage)
                 showroomAngle+=ui.Swipe()*.28f;
-            audioBus.Drive(car,throttle,page==Page.Drive,handbrake&&Abs(car.Speed)>3.5f);
+            audioBus.Drive(car,throttle,page==Page.Drive&&!rewinding,handbrake&&Abs(car.Speed)>3.5f);
         }
 
         void MakeRoute()

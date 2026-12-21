@@ -18,6 +18,7 @@ namespace Kiyi
         }
         public readonly List<Driver> Cars=new List<Driver>();
         const int Count=8;
+        public const int Size=2*Count;
         const float Straight=92;
         static float Radius(int lane) => lane==1?11.62f:6.37f;
         static float Section(int lane) => Straight+Radius(lane)*PI*.5f;
@@ -66,6 +67,23 @@ namespace Kiyi
                 a.Distance=(i%Count+.45f)*Section(a.Lane)*4/Count;
                 a.Speed=a.Preferred;
                 if(At(a.Distance,a.Lane).Touches(avoid,6f)) a.Distance-=a.Lane*13;
+                a.Body=At(a.Distance,a.Lane);
+                Move(a);
+            }
+        }
+
+        internal void SaveTo(Vector2[] samples)
+        {
+            for(int i=0;i<Cars.Count;i++)samples[i]=new Vector2(Cars[i].Distance,Cars[i].Speed);
+        }
+
+        internal void RestoreFrom(Vector2[] samples)
+        {
+            for(int i=0;i<Cars.Count;i++)
+            {
+                var a=Cars[i];
+                a.Distance=samples[i].x;
+                a.Speed=samples[i].y;
                 a.Body=At(a.Distance,a.Lane);
                 Move(a);
             }

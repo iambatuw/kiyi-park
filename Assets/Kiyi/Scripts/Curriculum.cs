@@ -51,7 +51,7 @@ namespace Kiyi
             new Lesson("Sahil paraleli","Geçen araçlara yol ver. İki aracın arasına paralel park et.",
                 new Vehicle(-46,-57.6f,90),Slot(-24,-46,90,3.35f,7.4f),85,true,
                 new Checkpoint(-34,-54,false,4.6f)),
-            new Lesson("Ters açı","Kavşakta dur. Çarşıya dön ve burnun yola bakacak şekilde park et.",
+            new Lesson("Ters açı","Kavşakta dur. Çarşıdaki cebe geri gir, aracın burnu yola baksın.",
                 new Vehicle(2.6f,-33,0),Slot(-30,20.5f,180),90,true,
                 new Checkpoint(2.6f,-10,true),new Checkpoint(-11,2.65f),new Checkpoint(-26,11)),
             new Lesson("Marina sınavı","DUR noktasında trafiği kontrol et. Sahil yolundan otele git.",

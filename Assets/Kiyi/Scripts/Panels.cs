@@ -39,10 +39,10 @@ namespace Kiyi
             }
             if(page==Page.Controls)
             {
-                Frame("KONTROLLER",878,702,true);
+                Frame("KONTROLLER",906,720,true);
                 void Row(int i,string input,string response)
                 {
-                    float y=cy-204+59*i;
+                    float y=cy-215+54*i;
                     ui.Box(cx-360,y-23,267,46,hover,10);
                     ui.Label(input,cx-226,y,22,white,Bold,1);
                     ui.Label(response,cx-57,y,23,white,Regular);
@@ -54,8 +54,9 @@ namespace Kiyi
                 Row(4,"R    •    Esc","Yeniden başla  •  Duraklat");
                 Row(5,"Q / E    •    G","Yanlara bak / araç değiştir  •  Garaj");
                 Row(6,"Sağ fare tuşu + sürükle","Kokpitte serbestçe etrafa bak");
-                ui.Label("Oyun kolu   •   Sol çubuk, RT / LT, A, RB ve Menü",cx,cy+220,22,sea,Regular,1);
-                ui.Label("Üçüncü temasta sınav biter. Park ederken çizgiler içinde dur.",cx,cy+270,22,gold,Regular,1);
+                Row(7,"Z    •    D-pad aşağı","4 sn geri sar. Sınavda bir hak, +5 sn.");
+                ui.Label("Oyun kolu   •   Sol çubuk, RT / LT, A, RB ve Menü",cx,cy+228,22,sea,Regular,1);
+                ui.Label("Üçüncü temasta sınav biter. Park ederken çizgiler içinde dur.",cx,cy+278,22,gold,Regular,1);
                 return;
             }
             Frame("AYARLAR",730,620,true);
@@ -103,11 +104,16 @@ namespace Kiyi
             ui.Label($"Süre   {elapsed:0.0} sn     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
             ui.Label(pass?(final?"Sekiz sınavı da geçtin. Kordon artık senin!":$"Kişisel rekor   {times[level]:0.0} sn"):"Yakın manevralarda C ile üst kameraya geç.",cx,cy+82,22,soft,Regular,1);
             Button(cx-291,cy+124,276,65,"Ana menü",Action.Home);
-            Button(cx+12,cy+124,276,65,pass?(final?"Sınavlar":"Sonraki sınav"):"Tekrar dene",pass?Action.Next:Action.Again,true);
+            Button(cx+12,cy+124,276,65,pass?(final?"Sürüş karnem":"Sonraki sınav"):"Tekrar dene",pass?Action.Next:Action.Again,true);
             if(pass)
             {
                 bool hot=ui.Target(new Rect(cx-147,cy+201,294,57),(int)Action.Again);
                 ui.Label("Yeniden başla",cx,cy+228,22,hot?white:sea,Bold,1);
+            }
+            else if(CanRewind)
+            {
+                bool hot=ui.Target(new Rect(cx-205,cy+201,410,57),(int)Action.Rewind);
+                ui.Label("Z    Geri sar ve devam et    •    +5 sn",cx,cy+228,22,hot?white:sea,Bold,1);
             }
         }
     }

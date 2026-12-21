@@ -33,6 +33,7 @@ namespace Kiyi
                 case Page.Garage:Garage();break;
                 case Page.Inspect:Inspect();break;
                 case Page.Map:Map();break;
+                case Page.Report:ReportCard();break;
                 case Page.Drive:Instruments();break;
                 case Page.Pass:case Page.Fail:Results();break;
                 default:Modal();break;
@@ -231,6 +232,7 @@ namespace Kiyi
             ui.Label("SÜRÜŞ SINAVLARI",W/2,y+122,68,white,Italic,1);
             ui.Star(W-160,69,20,gold);ui.Label($"{Total} / 24",W-126,69,26,white);
             ui.Label(unlocked==7&&records[7]>0?"Tebrikler! Kıyı Park ehliyetini aldın.":"Sonraki sınav için en az bir yıldız kazan.",W/2,y+190,24,sea,Regular,1);
+            Button(W/2-155,y+724,310,55,"Sürüş karnem",Action.Report);
             for(int i=0;i<8;i++)
             {
                 float xx=x+(i/4)*582,yy=y+244+(i%4)*119;

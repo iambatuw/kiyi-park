@@ -169,3 +169,13 @@ Packages/packages-lock.json linguist-generated
 
 # Exceptions for .asset files such as lightning pre-baking
 LightingData.asset     binary
+
+# Small game assets stay usable in source archives and clones without Git LFS.
+Assets/Kiyi/** -filter -diff -merge -text
+Assets/Kiyi/**/*.cs text eol=lf diff=csharp
+Assets/Kiyi/**/*.shader text eol=lf diff
+Assets/Kiyi/**/*.meta text eol=lf diff
+Assets/Kiyi/**/*.txt text eol=lf diff
+docs/** -filter -diff -merge -text
+docs/**/*.md text eol=lf diff
+

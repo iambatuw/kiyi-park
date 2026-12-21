@@ -1,0 +1,238 @@
+using UnityEngine;
+using static Kiyi.Geo;
+using static Kiyi.Driving;
+using static UnityEngine.Vector3;
+using static UnityEngine.Mathf;
+
+namespace Kiyi
+{
+    public sealed class City
+    {
+        public readonly Material Paint;
+        public readonly Transform Root;
+        readonly Geo g = new Geo();
+        readonly System.Random rng = new System.Random(423);
+        public readonly Transform Wheel;
+        readonly Color chalk=C("FFF8DA"), yellow=C("FFBC2D"), rail=C("25455E"), red=C("F84A42"), mint=C("3EBEAA");
+        static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
+        public static readonly string[] Paints={"FF911F","F23450","10D3C2","FFF4DE","4169FF","A650F3","27334B","D1F244"};
+
+        public City(Transform parent)
+        {
+            Root=new GameObject("Kıyı • Şehir").transform;
+            Root.SetParent(parent,false);
+            Paint=new Material(Resources.Load<Shader>("Sunlit")){name="Akdeniz • Güneş"};
+            Road();
+            Blocks();
+            Props();
+            Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
+            Wheel=FerrisWheel();
+            ParkedCars();
+        }
+
+        void Road()
+        {
+            g.Panel(0,0,0,162,140,C("526074",.02f));
+            foreach(var block in Curriculum.Islands)
+            {
+                var s=new Vector3(block.HalfW*2,.36f,block.HalfL*2);
+                g.Box(block.Center.Ground(-.023f),s,C("ECD2AE"));
+                g.Box(block.Center.Ground(-.28f),s+up*.86f,C("B38E78"));
+                g.Box(block.Center.Ground(.147f),new Vector3(s.x-.52f,.023f,s.z-.52f),C("F2DDBF"));
+                for(int k=-1;k<=1;k+=2)
+                {
+                    for(float j=1;j<s.x;j+=2)
+                    {
+                        g.Box(block.Center.Ground(.11f)+V(j-block.HalfW,0,k*(block.HalfL-.13f)),
+                            V(1.964f,.162f,.26f),j%4==1?chalk:C("D1BCAC"));
+                    }
+                    for(float j=1;j<s.z;j+=2)
+                        g.Box(block.Center.Ground(.11f)+V(k*(block.HalfW-.13f),0,j-block.HalfL),
+                            V(.26f,.161f,1.96f),j%4==1?chalk:C("D1BCAC"));
+                }
+            }
+            g.Bake(Root,"Yollar ve kaldırımlar",Paint);
+            for(int axis=0;axis<2;axis++) for(int col=-1;col<2;col++)
+            {
+                g.At(axis==0?55*col:0,0,axis==1?55*col:0,axis*90);
+                for(int row=-1;row<=0;row++)
+                {
+                    int mid=row*55;
+                    for(int p=10;p<47;p+=5) g.Panel(0,.008f,p+mid,.158f,2.44f,chalk);
+                    for(int k=-1;k<=1;k+=2)
+                    {
+                        float z=k>0?mid+45:mid+10;
+                        g.Panel(k*2.92f,.011f,z,4.9f,.31f,chalk);
+                        for(int j=-5;j<=5;j++)
+                            g.Panel(j*.93f,.009f,z+k*1.73f,.49f,2.12f,chalk);
+                        for(int j=0;j<2;j++)
+                        {
+                            float x=k*2.88f,z2=z-k*(4.5f+18*j);
+                            g.Panel(x,.008f,z2,.26f,2.08f,chalk);
+                            g.Tri(V(x-.82f*k,.008f,z2+.91f*k),V(x,.008f,z2+2.14f*k),V(x+.82f*k,.008f,z2+.91f*k),chalk);
+                        }
+                    }
+                    if(col!=0)
+                    {
+                        g.Panel(col*5.27f,.01f,mid+27.5f,.178f,42.85f,yellow);
+                        g.Panel(col*5.59f,.01f,mid+27.5f,.111f,42.85f,yellow);
+                    }
+                }
+            }
+            foreach(var space in Curriculum.Lots)
+            {
+                g.At(space.Center.Ground(.009f),space.Yaw);
+                float w=space.HalfW,l=space.HalfL;
+                for(int j=-1;j<=1;j+=2)
+                {
+                    g.Panel(j*w,0,0,.11f,2*l,chalk);
+                    for(int k=-1;k<=1;k+=2) g.Panel(j*(w-.28f),0,k*l,.65f,.115f,chalk);
+                }
+                // A painted P marks each allocated space.
+                Color ink=C("A1ADBA");
+                g.Panel(-.34f,0,0,.17f,1.32f,ink); g.Panel(.04f,0,.58f,.81f,.16f,ink);
+                g.Panel(.04f,0,0,.81f,.16f,ink); g.Panel(.36f,0,.29f,.16f,.62f,ink);
+            }
+            g.Bake(Root,"Yaya geçitleri ve park çizgileri",Paint,false);
+            foreach(var p in Curriculum.Cones)
+            {
+                g.At(p.Ground());
+                g.Box(0,.047f,0,.55f,.092f,.55f,rail);
+                for(int i=0;i<5;i++)
+                    g.Cone(up*(.09f+i*.141f),up*(.231f+i*.141f),.247f-i*.041f,.206f-i*.041f,
+                           i%2==0?C("FF601C"):chalk,10);
+            }
+            g.Bake(Root,"Eğitim konileri",Paint);
+        }
+
+        void Blocks()
+        {
+            void Row(string label,float x,float z,float yaw,float span,float depth,params int[] styles)
+            {
+                float w=span/styles.Length;
+                var along=RightOf(Ahead(yaw));
+                int count=0;
+                for(int i=0;i<styles.Length;i++)
+                {
+                    var center=new Vector2(x,z)+along*(w*(i+.5f)-span*.5f);
+                    g.At(center.Ground(.16f),yaw);
+                    int s=styles[i];
+                    int floors=s==0||s==3||s==6?rng.Next(4,7):rng.Next(2,4);
+                    Architecture.Building(g,w-.39f,depth,floors,s,rng.Next(10000));
+                    if((i+1)%3==0||i==styles.Length-1)
+                        g.Bake(Root,label+" • "+(++count),Paint);
+                }
+            }
+            Row("Kuzey caddesi",0,70,180,120,11,1,3,2,5,0,6,7,4,3,2);
+            Row("Günbatımı",-70,0,90,123,11,6,1,3,2,0,7,5,4,6,3);
+            Row("Gündoğumu",70,0,-90,123,11,2,4,0,7,3,5,2,3,6,1);
+            Row("Sürüş akademisi",41.65f,27.5f,-90,39,9,2,0,5);
+            Row("Butikler",19.5f,44.65f,180,24,6.1f,4,1);
+            Row("Çarşı",-42.55f,27.5f,90,38,8.1f,7,6,4);
+            Row("Kordon",-21,31.2f,180,26,9,1,2);
+            Row("Balıkçılar",-21,43,0,25,7,5,3);
+            Row("Yalılar",-27,-34,180,38,9.5f,3,5,0);
+            Row("Limon sokak",-27,-14.4f,0,38,10.4f,7,1,6);
+            Row("Sahil otelleri",34,-41.7f,180,24,8.9f,0,4);
+            Row("Marina caddesi",41.75f,-21,90,25,8,2,6);
+            Row("Begonvil",26.8f,-21,-90,25,8,7,1);
+        }
+
+        void Props()
+        {
+            int seed=0;
+            void Garden(float x,float z,bool palm)
+            {
+                g.At(x,.16f,z,seed*17);
+                g.Rod(zero,up*.095f,.77f,C("C9956F"),10);
+                if(palm) Seafront.Palm(g,rng.Next(47,68)*.1f,++seed);
+                else Seafront.Tree(g,rng.Next(39,54)*.1f,++seed);
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int j=-5;j<=5;j++)
+                {
+                    Garden(62.62f*side,j*11,j%2==0);
+                    if(j<5) {g.At(62*side,.16f,j*11+5.65f,-90*side);Seafront.LightPole(g,j);}
+                }
+                g.Bake(Root,"Bulvar ağaçları",Paint);
+            }
+            for(int j=-5;j<=5;j++)
+            {
+                Garden(j*11,62.7f,j%3==0);
+                Garden(j*11,-63.2f,true);
+                if(j==5) continue;
+                g.At(j*11+5.5f,.16f,-62,0);Seafront.LightPole(g,j);
+                g.At(j*11+5.5f,.16f,-65.5f,180);Seafront.Bench(g);
+                g.At(j*11+2.4f,.16f,-67.32f,0); Seafront.Canopy(g,j%2==0?red:mint);
+            }
+            g.Bake(Root,"Kordon boyu",Paint);
+            foreach(var p in new[]{V(35.5f,0,9),V(35.5f,0,22),V(35.5f,0,37),V(8,0,41),V(23,0,41),
+                V(-37,0,9),V(-37.3f,0,22),V(-8,0,25.38f),V(-22,0,25.38f),V(-8,0,-8),V(-21,0,-7.42f),
+                V(-35,0,-7.42f),V(-47,0,-7.42f),V(21,0,-8),V(21,0,-21),V(21,0,-33),V(21,0,-46),
+                V(48,0,-35),V(48,0,-20),V(48,0,-8),V(31,0,-7),V(-44,0,-41),V(-30,0,-41),V(-12,0,-41)})
+                Garden(p.x,p.z,++seed%3==0);
+            g.Bake(Root,"Sokak bahçeleri",Paint);
+            for(int i=0;i<11;i++)
+            {
+                Garden(-9.2f-i*3.45f,-24.5f,true);
+                g.At(-9.2f-i*3.45f,.19f,-24.5f);
+                g.Box(0,.33f,0,3.45f,.66f,3.7f,C("72B553"));
+            }
+            foreach(var pos in new[]{V(31,0,40.7f),V(-7,0,24.66f),V(-8,0,-41.4f),V(20.25f,0,-26)})
+            {
+                g.At(pos+up*.16f,pos.x>19&&pos.z<0?-90:180);
+                g.Rod(zero,up*3.1f,.047f,rail);
+                g.Box(0,2.57f,0,1.31f,1.31f,.1f,chalk);
+                g.Box(0,2.57f,0,1.21f,1.21f,.12f,C("246ED0"));
+                g.Box(-.24f,2.57f,.08f,.148f,.94f,.04f,chalk);
+                g.Box(.06f,2.97f,.08f,.58f,.14f,.04f,chalk);
+                g.Box(.06f,2.57f,.08f,.58f,.14f,.04f,chalk);
+                g.Box(.27f,2.77f,.08f,.16f,.4f,.04f,chalk);
+            }
+            g.Bake(Root,"Kent mobilyaları",Paint);
+        }
+
+        Transform FerrisWheel()
+        {
+            g.At(-55,10.7f,-84,22);
+            for(int k=-1;k<=1;k+=2)
+            {
+                for(int j=-1;j<=1;j+=2) g.Rod(V(j*4,-11.8f,k*3),V(0,0,k*1.85f),.38f,red);
+                g.Box(0,-10.72f,0,14,.86f,10,rail);
+            }
+            g.Bake(Root,"Dönme dolap iskelesi",Paint);
+            for(int i=0;i<16;i++)
+            {
+                float a=i*PI/8;
+                Vector3 p=V(Cos(a),Sin(a),0)*9.5f;
+                Vector3 q=V(Cos(a+PI/8),Sin(a+PI/8),0)*9.5f;
+                for(int k=-1;k<=1;k+=2)
+                {
+                    g.Rod(p+forward*k,q+forward*k,.127f,chalk);
+                    g.Rod(p+forward*k,forward*k,.068f,chalk);
+                }
+                g.Rod(p-forward,p+forward,.13f,rail);
+                g.Ball(p,V(1.83f,1.83f,2.1f),i%3==0?yellow:i%3==1?red:mint);
+            }
+            g.Rod(back*1.5f,forward*1.5f,1.3f,yellow,16);
+            Transform wheel=g.Bake(Root,"Lunapark",Paint).transform;
+            wheel.SetPositionAndRotation(V(-55,10.7f,-84),Quaternion.Euler(0,22,0));
+            return wheel;
+        }
+
+        void ParkedCars()
+        {
+            int n=0;
+            foreach(var b in Curriculum.FixedCars)
+            {
+                var car=SportsCar.Create(Root,Paint,n%3,C(Paints[(n*5+3)%8]),0,false);
+                car.Root.SetPositionAndRotation(b.Center.Ground(),Quaternion.Euler(0,b.Yaw,0));
+                g.At(b.Center.Ground(.019f),b.Yaw);
+                g.Panel(0,0,0,1.95f,4.3f,C("303748"));
+                n++;
+            }
+            g.Bake(Root,"Park gölgeleri",Paint,false);
+        }
+    }
+}

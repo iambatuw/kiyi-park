@@ -4,9 +4,9 @@
 
 **Kordon Sürüş Okulu** · Türkçe · Windows x64 · Tek oyunculu
 
-[**Windows sürümünü indir · v1.1.0**](https://github.com/iambatuw/kiyi-park/releases/download/v1.1.0/KiyiPark-Windows-x64.zip) &nbsp; · &nbsp; [Sürüm notları](https://github.com/iambatuw/kiyi-park/releases/tag/v1.1.0) &nbsp; · &nbsp; [İlk sürümün görsel raporu](https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Rapor.html)
+[**Windows sürümünü indir · v1.1.1**](https://github.com/iambatuw/kiyi-park/releases/download/v1.1.1/KiyiPark-Windows-x64.zip) &nbsp; · &nbsp; [Sürüm notları](https://github.com/iambatuw/kiyi-park/releases/tag/v1.1.1) &nbsp; · &nbsp; [İlk sürümün görsel raporu](https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Rapor.html)
 
-[![Kıyı Park ana menüsünde mavi Rota 86 ve Kordon sahili](docs/gorseller/devam.png)](https://github.com/iambatuw/kiyi-park/releases/tag/v1.1.0)
+[![Kıyı Park ana menüsünde mavi Rota 86 ve Kordon sahili](docs/gorseller/devam.png)](https://github.com/iambatuw/kiyi-park/releases/tag/v1.1.1)
 
 </div>
 
@@ -14,7 +14,7 @@ Sabah konilerin arasından geçerek başla, çarşıda geri manevra yap, gün ba
 
 ## Hemen oyna
 
-1. [KiyiPark-Windows-x64.zip](https://github.com/iambatuw/kiyi-park/releases/download/v1.1.0/KiyiPark-Windows-x64.zip) dosyasını indir. Windows’ta **Tümünü ayıkla** seçeneğini kullan.
+1. [KiyiPark-Windows-x64.zip](https://github.com/iambatuw/kiyi-park/releases/download/v1.1.1/KiyiPark-Windows-x64.zip) dosyasını indir. Windows’ta **Tümünü ayıkla** seçeneğini kullan.
 2. `KiyiPark-Windows` klasörünü açıp **KiyiPark.exe** dosyasını çalıştır. `KiyiPark_Data`, `MonoBleedingEdge` ve DLL dosyalarını EXE ile birlikte tut.
 3. **Sürüşe başla** ile ilk sınava gir. <kbd>W</kbd> ile gaz ver, <kbd>A</kbd> ve <kbd>D</kbd> ile yönlendir. Yeşil cepte <kbd>Boşluk</kbd> ile dur.
 

@@ -80,6 +80,8 @@ namespace Kiyi
         void Go(Page next)
         {
             if(next==Page.Settings||next==Page.Controls) back=page;
+            // Impact decay runs only while driving. Never carry a live shake into a menu.
+            if(next!=Page.Drive)jolt=0;
             page=next;
             ui.Cancel();
             if(!InWorld)
@@ -383,7 +385,7 @@ namespace Kiyi
             {
                 target=Max(target,1-InverseLerp(.75f,3.3f,area.Distance(backPoint)));
             }
-            float dt=Min(Time.unscaledDeltaTime,.08f);
+            float dt=page==Page.Drive?Min(Time.unscaledDeltaTime,.08f):0;
             if(snap) {angle=car.Yaw; lift=target;snap=false;}
             angle=LerpAngle(angle,car.Yaw,1-Exp(-dt*12));
             lift=Lerp(lift,target,1-Exp(-dt*6));

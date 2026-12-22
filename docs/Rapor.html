@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Kıyı Park · 1.0.0 sürüş raporu</title>
+<link rel="icon" href="../Assets/Kiyi/Icon.png">
+<style>
+@font-face{font-family:Barlow;src:url("../Assets/Kiyi/Resources/Fonts/Barlow-SemiBold.ttf")}
+@font-face{font-family:Race;src:url("../Assets/Kiyi/Resources/Fonts/BarlowCondensed-ExtraBoldItalic.ttf")}
+:root{--ink:#081929;--blue:#102940;--line:#26445e;--sea:#57efc6;--gold:#ffcb44;--off:#fff9ed;--soft:#b5cadd}
+*{box-sizing:border-box}
+body{margin:0;color:var(--off);background:var(--ink);font:17px/1.55 Barlow,system-ui,sans-serif}
+h1,h2,h3,p,figure{margin:0}
+a{color:var(--sea);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--off);outline-offset:4px}
+.wrap{max-width:1160px;margin:0 auto;padding:0 34px}
+header,nav,.row,footer,.tabs{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header,footer,.row{justify-content:space-between}
+header{padding:25px 0}
+header a.brand{font:30px Race;color:var(--off);line-height:1;display:inline-flex;align-items:center;gap:6px}
+.brand::before{content:'';background:repeating-linear-gradient(166deg,var(--gold) 0 11px,var(--ink) 11px 14px,var(--gold) 14px 17px,var(--ink) 17px 20px,var(--gold) 20px 25px);border-radius:50%;display:inline-block;width:31px;height:31px;margin-right:6px}
+nav{gap:24px;font-size:15px}
+nav a{color:var(--soft)}
+small,.label{font:14px/1.4 Barlow,system-ui;letter-spacing:2px;color:var(--sea)}
+.hero{border-radius:24px;position:relative;overflow:hidden;isolation:isolate;background:#112a3b;min-height:434px;display:flex;align-items:center;padding:46px}
+.hero::before,.hero::after{position:absolute;inset:0;z-index:-1;content:''}
+.hero::before{background:right 56%/auto 140% no-repeat url("gorseller/kiyi.png");left:36%}
+.hero::after{background:linear-gradient(90deg,#0d2540 0%,#0d2540 37%,#0d2540bd 43%,#0d254000 56%)}
+h1,h2,h3,.stat b{font-family:Race,Impact,sans-serif;font-weight:400;line-height:.97}
+h1{font-size:clamp(64px,8.3vw,103px);margin:13px 0 18px}
+h1 b,.brand b,.accent{color:var(--gold);font-weight:400}
+h2{font-size:clamp(40px,5vw,62px);margin:9px 0 18px;letter-spacing:-.6px}
+h3{font-size:32px;margin-bottom:12px}
+p,figcaption,footer{color:var(--soft)}
+p{max-width:845px}
+.hero p{max-width:395px;margin-bottom:25px}
+.cta,button{display:inline-block;padding:12px 21px;background:var(--blue);border:1px solid var(--line);border-radius:12px;font:16px Barlow,system-ui;color:var(--off);cursor:pointer}
+button[aria-pressed=true],.cta{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+button:hover,.cta:hover{border-color:var(--off);text-decoration:none}
+.cta{font-size:18px;padding:14px 23px}
+.stats,.split,.ideas{display:grid;gap:18px}
+.stats{grid-template-columns:repeat(4,minmax(0,1fr));margin:18px 0 0}
+.stat,.info{background:var(--blue);border-radius:18px;padding:24px}
+.stat b{display:block;font-size:44px;color:var(--sea)}
+.stat span{display:block;margin-top:8px;color:var(--soft);font-size:16px}
+section{scroll-margin-top:24px;margin-top:64px;padding-top:43px;border-top:1px solid var(--line)}
+figure{margin-top:23px}
+figure img,.stage,.compare,.view{border-radius:18px;display:block;width:100%}
+figcaption{font-size:15px;margin-top:10px;max-width:865px}
+.compare{--cut:43%;position:relative;overflow:hidden;background:var(--blue);line-height:0}
+.compare img{border-radius:0}
+.compare .old{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--cut)) 0 0)}
+.compare .divider{position:absolute;left:var(--cut);top:0;bottom:0;background:var(--gold);width:3px;transform:translateX(-50%)}
+.compare .divider::before{content:'‹  ›';line-height:1;letter-spacing:3px;padding:11px 9px 12px 12px;white-space:pre;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:99px;background:var(--gold);color:var(--ink);font-size:20px;box-shadow:0 4px 12px #0005}
+.compare input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}
+.compare:focus-within{outline:3px solid var(--sea);outline-offset:4px}
+.tag{position:absolute;top:16px;left:16px;padding:8px 13px;line-height:1.1;color:var(--off);background:#071b31e8;border-radius:9px;font-size:15px}
+.tag.right{right:16px;left:auto;color:var(--sea)}
+.tabs{gap:8px;margin:23px 0 14px}
+.tabs+figure{margin-top:0}
+.view{background:var(--blue);width:100%;aspect-ratio:1366/768;object-fit:contain;overflow:hidden}
+.split{grid-template-columns:1fr 1fr}
+.info{margin-top:18px}
+.info strong{color:var(--sea)}
+kbd{font:16px Barlow,sans-serif;background:var(--ink);padding:2px 7px;border-radius:5px;color:var(--off);box-shadow:0 2px var(--line)}
+.table{margin-top:22px;border:1px solid var(--line);border-radius:17px;overflow:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{font-weight:400;color:var(--soft);font-size:14px;background:var(--blue)}
+td,th{text-align:right;padding:14px 20px;white-space:nowrap}
+td:first-child,th:first-child{text-align:left}
+td+td,th+th{font-feature-settings:'tnum'}
+tr+tr td{border-top:1px solid var(--line)}
+tr.focus{background:#104046}
+td i{display:inline-block;color:var(--sea);font-style:normal;margin-right:13px}
+td:last-child{color:var(--gold)}
+.ideas{grid-template-columns:repeat(3,1fr);margin-bottom:44px}
+.ideas .info{border-top:3px solid var(--gold)}
+.ideas .info:nth-child(2){border-color:var(--sea)}
+.ideas .info:nth-child(3){border-color:#ffa497}
+footer{font-size:15px;padding:22px 0 36px;border-top:1px solid var(--line)}
+code{display:block;color:var(--off);font-size:13px;overflow-wrap:anywhere;margin-top:13px}
+@media(max-width:870px){
+ .hero{padding:33px;background:#102940}
+ .hero::before{left:10%;background-position:88% 57%}
+ .hero::after{background:linear-gradient(90deg,#0d2540 10%,#0d2540eb 42%,#0d254066)}
+ .hero p{max-width:340px;color:var(--off)}
+ .stats{grid-template-columns:1fr 1fr}
+ .ideas{grid-template-columns:1fr;gap:0}
+ .split{grid-template-columns:1fr;gap:0}
+}
+@media(max-width:570px){
+ .wrap{padding:0 17px}
+ header{padding:17px 0 19px;gap:14px}
+ nav{gap:15px;font-size:14px}
+ body{font-size:16px}
+ .hero{min-height:0;padding:25px 20px}
+ .hero::before{left:0;background-position:86% center}
+ .hero::after{background:linear-gradient(90deg,#0b2039f5,#0b20398f)}
+ .hero p{margin-bottom:18px}
+ .stat,.info{padding:17px}
+ .stat b{font-size:35px}
+ .stat span{font-size:14px}
+ .stats{gap:9px}
+ section{margin-top:33px;padding-top:28px}
+ button{padding:10px 12px;font-size:15px}
+ .tag{top:8px;left:8px;font-size:13px;padding:6px 9px}
+ .tag.right{right:8px}
+ .compare .divider::before{font-size:15px;letter-spacing:1px;padding:8px}
+ td,th{padding:10px 8px;font-size:14px}
+ td i{display:none}
+}
+@media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}.info,figure,tr{break-inside:avoid}nav,.cta{display:none}}
+</style>
+</head>
+<body id="bas">
+<div class="wrap">
+<header>
+<a class="brand" href="#bas">KIYI <b>PARK</b></a>
+<nav aria-label="Rapor bölümleri"><a href="#yon">Ters açı</a><a href="#kiyi">Kıyı</a><a href="#arac">Kokpit</a><a href="#test">Testler</a><a href="#sonra">Fikirler</a></nav>
+</header>
+<main>
+<div class="hero">
+<div><small>KORDON &nbsp; / &nbsp; SÜRÜŞ OKULU</small>
+<h1>KIYI <b>PARK</b></h1>
+<p>1.0.0 sürüş raporu &nbsp;·&nbsp; 22 Aralık 2026<br>Yön ipucu, sahil bordürü, otomatik şanzıman ve üç otomobilin iç mekânı.</p>
+<a class="cta" href="https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Windows-x64.zip">Windows x64 &nbsp; ↓ &nbsp; ZIP indir</a>
+</div></div>
+<div class="stats" aria-label="Sürüş simülasyonu sonuçları">
+<div class="stat"><b>8 / 8</b><span>Geçilen sınav</span></div>
+<div class="stat"><b>0</b><span>Parkurlarda temas</span></div>
+<div class="stat"><b>24 / 24</b><span>Testte alınan yıldız</span></div>
+<div class="stat"><b>122 m</b><span>Kontrol edilen bordür</span></div>
+</div>
+<section id="yon">
+<small>01 &nbsp; / &nbsp; SINAV 07</small>
+<h2>Çizgilerin içindeyim. Neden bitmedi?</h2>
+<p>Bu cepte otomobilin burnu yola bakmalı. Testte aracı aynı cebin ortasına iki farklı yönde yerleştirdik. Dört köşe de çizgilerin içindeyken yön yanlışsa bekleme çubuğu başlamadı. Yeni uyarı hem hedef yönü hem de yapılacak manevrayı gösteriyor.</p>
+<div class="tabs" role="group" aria-label="Park yönünü karşılaştır" data-set="park">
+<button data-image="yon" aria-pressed="true">Ters yön</button><button data-image="dogru" aria-pressed="false">Doğru yön</button>
+</div>
+<figure id="park">
+<img class="view" src="gorseller/yon.png" alt="Aracın burnu kaldırıma bakıyor. İki ok zıt yönde.">
+<figcaption aria-live="polite">Aracın burnu kaldırıma bakıyor. İki ok zıt yönde.</figcaption>
+</figure>
+<div class="split">
+<div class="info"><h3>Önce cepten çık</h3><p>Trafiği kontrol et. Cepten çıkıp yolda hizalan. Park ederken <kbd>S</kbd> tuşunu basılı tutarak geri vitese geç.</p></div>
+<div class="info"><h3>Sonra konumunu koru</h3><p>Üç kapıyı tamamla. Yola dönük şekilde en fazla 9° sapmayla hizalan. Çizgilerin içinde <strong>1,15 saniye</strong> durunca sınav tamamlanır.</p></div>
+</div>
+</section>
+<section id="kiyi">
+<small>02 &nbsp; / &nbsp; KORDON</small>
+<h2>Bordürün rengi neden titriyordu?</h2>
+<p>İki yüzey aynı yerde çiziliyordu. Kamera hareket ettikçe hangi rengin önde göründüğü değişiyordu. Kaldırım gövdesini içeri aldık ve kenar taşlarını köşelerde üst üste gelmeyecek biçimde yerleştirdik.</p>
+<figure>
+<div class="compare" id="compare">
+<img src="gorseller/sonra.png" alt="Düzeltme sonrası açık renkli bordür taşları">
+<img class="old" src="gorseller/once.png" alt="Eski kaldırım boyunca renk saçakları">
+<span class="tag">Önce</span><span class="tag right">Sonra</span><span class="divider" aria-hidden="true"></span>
+<input type="range" min="0" max="100" value="43" id="cut" aria-label="Eski kaldırımın görünen yüzdesi">
+</div>
+<figcaption>Sürgüyü hareket ettir veya ok tuşlarını kullan. Kıyı boyunca 5 ön ve 3 üst kesit ölçüldü. Her biri 122 metreyi boşluk ve üst üste binme olmadan kapladı.</figcaption>
+</figure>
+</section>
+<section id="arac">
+<small>03 &nbsp; / &nbsp; GARAJ</small>
+<h2>Üç ayrı sürücü koltuğu</h2>
+<p><kbd>V</kbd> ile kabine geç, <kbd>Q</kbd> ve <kbd>E</kbd> ile yanlara, <kbd>B</kbd> ile arkaya bak. Sağ fare tuşunu basılı tutup sürükleyerek aynaları ve konsolu incele.</p>
+<div class="tabs" role="group" aria-label="Araç ve kamera seçimi" data-set="cars">
+<button data-image="geri" aria-pressed="true">Geri görüş</button>
+<button data-image="eksen" aria-pressed="false">Eksen R</button>
+<button data-image="klasik" aria-pressed="false">Rota 86</button>
+<button data-image="cakil" aria-pressed="false">Çakıl RS</button>
+<button data-image="panel" aria-pressed="false">Orta konsol</button>
+<button data-image="garaj" aria-pressed="false">Garaj</button>
+<button data-image="eskiKabin" aria-pressed="false">İlk taslak</button>
+</div>
+<figure id="cars">
+<img class="view" src="gorseller/geri.png" alt="R’ye geçtiğinde orta ekran kameraya döner. Manevra çizgileri direksiyonla birlikte hareket eder.">
+<figcaption aria-live="polite">R’ye geçtiğinde orta ekran kameraya döner. Manevra çizgileri direksiyonla birlikte hareket eder.</figcaption></figure>
+<div class="info"><h3>Otomatik şanzıman</h3><p><kbd>W</kbd> ile hızlanırken D1’den D5’e kadar tüm vitesler sırasıyla devreye girdi. <kbd>S</kbd> önce aracı durdurdu, basılı kalınca R’ye geçti. Konsol kamerası geri viteste açıldı, ileri dönünce kapandı. Araç dururken el freni P göstergesini açtı.</p></div>
+</section>
+<section id="test">
+<small>04 &nbsp; / &nbsp; TEST KARNESİ</small>
+<h2>Sekiz sınavda sıfır temas</h2>
+<p>Unity’de 16 hareketli araçla aynı rotaları tekrarlanabilir biçimde denedik. Gaz, direksiyon ve fren komutları 0,01 saniyelik adımlarla verildi. Bunlar test sürüşleri. Kişisel skorlar testten sonra geri yüklendi.</p>
+<div class="table">
+<table aria-label="Simülasyon süreleri">
+<thead><tr><th>Sınav</th><th>Kapı</th><th>Hedef</th><th>Süre</th><th>Yıldız</th></tr></thead>
+<tbody>
+<tr><td><i>01</i>İlk durak</td><td>1/1</td><td>35 sn</td><td>11,52 sn</td><td>3 / 3</td></tr>
+<tr><td><i>02</i>Sağa yanaş</td><td>1/1</td><td>45 sn</td><td>12,22 sn</td><td>3 / 3</td></tr>
+<tr><td><i>03</i>Geri manevra</td><td>1/1</td><td>65 sn</td><td>16,21 sn</td><td>3 / 3</td></tr>
+<tr><td><i>04</i>Koni koridoru</td><td>3/3</td><td>60 sn</td><td>22,43 sn</td><td>3 / 3</td></tr>
+<tr><td><i>05</i>Çarşı çıkışı</td><td>3/3</td><td>70 sn</td><td>31,80 sn</td><td>3 / 3</td></tr>
+<tr><td><i>06</i>Sahil paraleli</td><td>1/1</td><td>85 sn</td><td>27,85 sn</td><td>3 / 3</td></tr>
+<tr class="focus"><td><i>07</i>Ters açı</td><td>3/3</td><td>90 sn</td><td>44,24 sn</td><td>3 / 3</td></tr>
+<tr><td><i>08</i>Marina sınavı</td><td>7/7</td><td>115 sn</td><td>84,80 sn</td><td>3 / 3</td></tr>
+</tbody></table></div>
+<div class="split">
+<div class="info"><h3>Kontroller</h3><p>97 sürüş ve puan kuralı, 25 sanal klavye kontrolü, 22 geri sarma kontrolü ve 7. sınava özel 9 doğrulama geçti.</p></div>
+<div class="info"><h3>Geri sarma</h3><p><kbd>Z</kbd> ile araç, trafik ve geçilen kapılar dört saniyeye kadar geri alınır. Sınavda bir hak vardır ve süreye 5 saniye eklenir. Serbest sürüşte sınır yoktur.</p></div>
+</div>
+<div class="info"><h3>Windows paketi</h3><p>Windows x64 derlemesi temiz bir kaynak kopyasında tamamlandı. Unity çıkış kodu 0, derleme hatası 0. KiyiPark.exe 575.488 bayt. 42.859.860 baytlık ZIP içindeki 196 dosyanın tamamı yerel sürümle eşleşti. Oyun açıldı. Garaj, kokpit, geri kamera, ileri vitese dönüş, park kamerası ve geri sarma ekran düğmeleriyle doğrulandı.</p><p>Klavye testleri Unity’nin sanal klavyesinde yapıldı. Windows otomasyonunda kısa tuş basışları doğrulanamadı.</p><code>SHA-256 &nbsp; faa91f6785445a6aaf424df247101cbec9bd1a2b8ade33698469ce627544345b</code></div>
+</section>
+<section id="sonra">
+<small>05 &nbsp; / &nbsp; SONRAKİ SÜRÜM İÇİN ÖNERİLER</small>
+<h2>Sırada ne olabilir?</h2>
+<div class="ideas">
+<div class="info"><h3>Katlı otopark</h3><p>Rampa, kör köşe ve dar kolon aralarında ayna kullanımı. Kordon’dan sonra yeni bir sınav alanı.</p></div>
+<div class="info"><h3>Hayalet sürüş</h3><p>Kendi en iyi turunu veya eğitmenin manevrasını yarı saydam bir araçla takip et. Geri vitese ne zaman geçeceğini gör.</p></div>
+<div class="info"><h3>Yağmurlu gece</h3><p>Islak zeminde uzayan fren mesafesi, farlar ve çalışan sileceklerle yeni park koşulları.</p></div>
+</div>
+</section>
+</main>
+<footer><span>Kıyı Park &nbsp;·&nbsp; Unity 6000.7.1f1 &nbsp;·&nbsp; Windows x64</span><a href="https://github.com/iambatuw/kiyi-park/blob/main/docs/Rapor.md">Teknik rapor ↗</a><a href="#bas">Başa dön ↑</a></footer>
+</div>
+<script>
+const shots = {
+  "yon": {
+    "url": "gorseller/yon.png",
+    "caption": "Aracın burnu kaldırıma bakıyor. İki ok zıt yönde."
+  },
+  "dogru": {
+    "url": "gorseller/dogru.png",
+    "caption": "Burun yola bakıyor. Yeşil bekleme çubuğu doluyor. Aynı açıyı görmek için test kamerası sabitlendi."
+  },
+  "geri": {
+    "url": "gorseller/geri.png",
+    "caption": "R’ye geçtiğinde orta ekran kameraya döner. Manevra çizgileri direksiyonla birlikte hareket eder."
+  },
+  "eksen": {
+    "url": "gorseller/eksen.png",
+    "caption": "Turkuaz dikişler, dijital devir yayı ve yuvarlak havalandırma kanalları."
+  },
+  "klasik": {
+    "url": "gorseller/klasik.png",
+    "caption": "Analog kadranlar, ahşap direksiyon ve kahverengi döşeme."
+  },
+  "cakil": {
+    "url": "gorseller/cakil.png",
+    "caption": "Yüksek oturma konumu, kırmızı detaylar ve yatay devir göstergesi."
+  },
+  "panel": {
+    "url": "gorseller/panel.png",
+    "caption": "Sağ fare tuşunu basılı tutup sürüklediğinde vites kolunu, sağ koltuğu ve konsolu yakından inceleyebilirsin."
+  },
+  "garaj": {
+    "url": "gorseller/garaj.png",
+    "caption": "Üç model, sekiz boya ve dört kaplama arasında toplam 96 seçim."
+  },
+  "eskiKabin": {
+    "url": "gorseller/eskiKabin.png",
+    "caption": "İlk kabin taslağı. Yeni sürümde gösterge, direksiyon, panel ve döşeme modele göre değişiyor."
+  }
+};
+const cut=document.getElementById('cut');
+function compare(){document.getElementById('compare').style.setProperty('--cut',cut.value+'%')}
+cut.oninput=compare;
+compare();
+for(const group of document.querySelectorAll('[data-set]')){
+ const view=document.getElementById(group.dataset.set);
+ const choices=group.querySelectorAll('button');
+ for(const button of choices)button.onclick=()=>{
+  const item=shots[button.dataset.image];
+  for(const choice of choices)choice.setAttribute('aria-pressed',String(button===choice));
+  const pic=view.querySelector('img');
+  pic.src=item.url;
+  pic.alt=item.caption;
+  view.querySelector('figcaption').textContent=item.caption;
+ };
+}
+</script>
+</body>
+</html>

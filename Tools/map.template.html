@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kıyı Park · Kod haritası</title>
+<style>
+@font-face{font-family:Barlow;src:url("../Assets/Kiyi/Resources/Fonts/Barlow-SemiBold.ttf")}@font-face{font-family:Race;src:url("../Assets/Kiyi/Resources/Fonts/BarlowCondensed-ExtraBoldItalic.ttf")}
+*{box-sizing:border-box}body{margin:0;background:#091625;color:#fdf9ed;font:16px Barlow,"Segoe UI",sans-serif}main{max-width:1270px;margin:auto;padding:50px 4% 32px}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+h1{font:48px Race;margin:0}h1 b{color:#ffcd49}h2{font:36px Race;margin:8px 0}small,p,.row i,footer{color:#a7c0cf}small{letter-spacing:1.8px;text-transform:uppercase}p{line-height:1.5;margin:10px 0 21px}a{color:#59eeca;text-decoration:none}a:hover{text-decoration:underline}button,input{font:inherit;color:inherit;border:1px solid #324759;border-radius:10px;background:#162b42;min-height:42px;padding:10px 14px}button{cursor:pointer}button:hover,button:focus,a:focus{outline:2px solid #55d6c6}input{min-width:280px}section{display:grid;grid-template-columns:minmax(198px,245px) minmax(370px,1fr) minmax(260px,330px);gap:18px}
+aside,article{background:#102238;border-radius:17px;padding:19px;min-width:0}
+aside{max-height:690px;overflow:auto;scrollbar-color:#2b4c63 #102238}
+aside strong{display:block;text-transform:uppercase;letter-spacing:2px;font-size:12px;color:#74e5ce;margin:22px 0 10px}aside strong:first-child{margin-top:1px}
+aside button{width:100%;margin:1px 0;text-align:left;display:flex;justify-content:space-between;align-items:center;background:transparent;border:none;min-height:34px;padding:7px 10px}
+aside button.active{background:#ffce47;color:#091625}em{font:13px monospace;opacity:.72}article{display:flex;flex-direction:column;gap:16px}article nav{padding:10px;background:#091625;border-radius:13px;justify-content:center;gap:10px}article button{display:flex;gap:12px;justify-content:space-between;align-items:center}
+article .focus{background:#1ad3b8;color:#082336;font:30px Race;border-radius:12px;padding:16px;text-align:center}
+article div{color:#a3c6dc;text-align:center}article span{color:#7ae1d7}
+.row{border-bottom:1px solid #314155;font-size:15px;padding:9px 0;white-space:normal;overflow-wrap:anywhere;gap:2px}.row b{max-width:85%}.row i{font:13px monospace}footer{font-size:14px;padding:20px 0}#info{font-size:16px}
+@media(max-width:925px){section{grid-template-columns:1fr 1.7fr}#detail{grid-column:1/-1}}@media(max-width:630px){section{display:block}aside{max-height:260px}article{margin:12px 0}h1{font-size:39px}}
+</style>
+<main>
+<header><div><small>GRAPHIFY &nbsp; / &nbsp; ÇEVRİMDIŞI</small><h1>KIYI <b>PARK</b> &nbsp; Kod haritası</h1></div><input id="q" type="search" placeholder="Dosya veya metot ara" aria-label="Dosya veya metot ara"></header>
+<p id="info"></p>
+<section><aside id="files"></aside><article id="viz"></article><aside id="detail"></aside></section>
+<footer><div>Sayılar, iki dosya arasında çıkarılan statik bağlantıları gösterir. Çalışma zamanı çağrı sayısını ölçmez.</div><a href="Rapor.md">Test raporu ↗</a></footer>
+</main>
+<script>
+const data=/*INSERT*/null;
+const $=id=>document.getElementById(id);
+let chosen='DriveSession';
+const element=(parent,tag,value,cls='')=>{
+ const e=document.createElement(tag); e.textContent=value;e.className=cls;parent.appendChild(e);return e
+};
+const choose=k=>{chosen=k;$('q').value='';show();$('detail').scrollTop=0};
+function link(parent,k,count){
+ const el=element(parent,'button',k,chosen===k?'active':'');el.onclick=()=>choose(k);
+ element(el,'em',count);return el
+}
+function files(){
+ const sub=$('q').value.trim().toLowerCase();$('files').replaceChildren();
+ for(const [group,keys] of Object.entries(data.groups)){
+  const subset=keys.filter(k=>(k+'.cs '+(data.methods[k]||[]).map(x=>x[1]).join(' ')).toLowerCase().includes(sub));
+  if(!subset.length)continue;
+  element($('files'),'strong',group);
+  for(const k of subset)link($('files'),k,data.lines[k]);
+ }
+ if(!$('files').childElementCount)element($('files'),'p','Eşleşme bulunamadı.');
+}
+function show(){
+ files();
+ const panel=$('viz');panel.replaceChildren();
+ function branch(index){
+  const list=data.relations.filter(e=>e[index]===chosen);
+  const box=element(panel,'nav','');
+  if(!list.length)element(box,'p','Dosyalar arasında bağlantı bulunamadı.');
+  for(const e of list)link(box,e[1-index],e[2]);
+ }
+ branch(1);element(panel,'div','↓   Bu dosyayı kullananlar   ↓');
+ element(panel,'div',chosen+'.cs','focus');element(panel,'div','↓   Bu dosyanın kullandıkları   ↓');branch(0);
+ const side=$('detail');side.replaceChildren();
+ element(side,'small',data.lines[chosen]+' SATIR');
+ element(side,'h2',chosen);
+ const open=element(side,'a','C# kaynağını aç ↗');open.href='../Assets/Kiyi/Scripts/'+chosen+'.cs';
+ element(side,'strong','Metotlar');
+ const methods=data.methods[chosen]||[];
+ if(!methods.length)element(side,'p','Bu dosya için ayrı bir metot bulunamadı.');
+ for(const [ln,label] of methods){
+   const row=element(side,'div','','row');element(row,'b',label.split('.').pop());element(row,'i','L'+ln);
+ }
+}
+$('q').oninput=files;
+$('info').textContent=Object.keys(data.lines).length+' betik   ·   '+data.nodes+' kod öğesi   ·   '+data.edges+' bağlantı. Ayrıntılar için bir dosya seç.';
+show();
+</script></html>

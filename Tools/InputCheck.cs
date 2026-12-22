@@ -68,6 +68,36 @@ try{
   Check("Release",(float)Get("throttle")==0&&(float)Get("turn")==0&&!(bool)Get("handbrake"));
   Tap(UnityEngine.InputSystem.Key.R);
   Check("Restart",(int)Get("level")==before&&(float)Get("elapsed")==0);
+  g.StartLesson(-1);
+  Tap(UnityEngine.InputSystem.Key.V);
+  var step=(System.Action<float>)System.Delegate.CreateDelegate(typeof(System.Action<float>),g,tp.GetMethod("Simulate",flags));
+  Kiyi.Driving.Vehicle Car()=>(Kiyi.Driving.Vehicle)Get("car");
+  string Gear()=>(string)tp.GetProperty("GearName",flags).GetValue(g);
+  bool ReverseCamera(){
+    Call("LateUpdate");
+    return g.GetComponentsInChildren<Camera>(true).Any(c=>c.name.StartsWith("Geri görüş")&&c.isActiveAndEnabled&&c.targetTexture&&c.targetTexture.IsCreated());
+  }
+  var gears=new System.Collections.Generic.List<string>{Gear()};
+  Keys(UnityEngine.InputSystem.Key.W);
+  for(int i=0;i<520&&Car().Gear<5;i++){
+    step(.01f);
+    if(gears.Last()!=Gear())gears.Add(Gear());
+  }
+  Check("W shifts through D1-D5 in traffic",string.Join(",",gears)=="D1,D2,D3,D4,D5"&&(int)Get("hits")==0);
+  Check("Backup camera off in drive",!ReverseCamera());
+  Keys(UnityEngine.InputSystem.Key.S);
+  for(int i=0;i<180&&Car().Speed>0;i++)step(.01f);
+  Check("S brakes to rest before shifting",Car().Speed==0&&Gear()=="D1");
+  for(int i=0;i<45;i++)step(.01f);
+  Check("Held S engages R",Car().Speed<0&&Gear()=="R");
+  Check("Live reverse feed in cockpit",ReverseCamera());
+  Keys(UnityEngine.InputSystem.Key.Space);
+  for(int i=0;i<20;i++)step(.01f);
+  Check("Handbrake at rest shows P",Gear()=="P"&&Car().Speed==0);
+  Keys(UnityEngine.InputSystem.Key.W);
+  for(int i=0;i<30;i++)step(.01f);
+  Check("W restores D1 and closes backup feed",Car().Speed>0&&Gear()=="D1"&&!ReverseCamera());
+  Keys();
 }
 finally{
   UnityEngine.InputSystem.InputSystem.RemoveDevice(device);

@@ -1,0 +1,42 @@
+KIYI PARK    /    Kordon Sürüş Okulu
+Windows x64    •    1.0.0
+
+Arşivi klasöre çıkar. KiyiPark.exe dosyasını, KiyiPark_Data klasörünü ve diğer
+dosyaları bir arada tut. Oyunu KiyiPark.exe ile aç. Unity kurulu olması gerekmez.
+
+İlk sınavda turkuaz okları izle. Yeşil park çizgilerinin içinde tamamen dur.
+Üçüncü ayrı temasta sınav biter. Geçmek için en az bir yıldız gerekir.
+Her parkurda en iyi süren ve yıldızların bu bilgisayara kaydedilir.
+
+W / S veya yukarı / aşağı     Gaz ve fren. Geri gitmek için S’yi basılı tut.
+A / D veya sol / sağ          Direksiyon
+Boşluk                        El freni
+C                             Dört kamera modu
+V                             Kokpit ve son dış görünüm arasında geçiş
+Q / E                         Kokpitte yanlara bak, menüde araç değiştir
+Sağ fare tuşu + sürükle       Kokpitte serbest bakış
+B                             Basılı tutarak geriye bak
+Z                             En fazla dört saniye geri sar
+F                             Sınavdaki eğitmen oklarını aç veya kapat
+H                             Korna
+R                             Yeniden başla
+Esc                           Duraklat veya geri dön
+G / Tab                       Ana menüden garajı veya sınavları aç
+Enter                         Başlat, sürdür veya sonraki sınava geç
+
+Vitesler hızla birlikte D1–D5 arasında otomatik değişir. S ile önce fren yaparsın.
+Araç durduktan sonra S’yi tutmaya devam edince R devreye girer. İleri gitmek için
+W’yi basılı tut. Dururken el frenini çektiğinde göstergede P görünür.
+
+Turkuaz iz ileri, sarı iz geri sürüşü gösterir. Çift sarı çizgide yön değiştir.
+Kırmızı DUR alanında kısa süre bekle. Park cebinde sarı ok aracın burnudur.
+Yeşil ok hedef yöndür. 3. ve 7. sınavda geri gir, aracın burnu yola baksın.
+“Ters yön” yazarsa cepten çık ve geri viteste yerleş. “Konumunu koru”
+yazdığında çizgilerin içinde 1,15 saniye hareketsiz kal.
+Geri vites sırasında kokpitteki orta ekranda kamera ve manevra çizgileri açılır.
+
+Z ile geri sarma sınav başına bir kez kullanılabilir. Süreye beş saniye eklenir.
+Serbest sürüşte geri sarma sınırsızdır. Karneye Sınavlar ekranından ulaşabilirsin.
+
+Yazı tipleri Barlow ve Barlow Condensed. SIL OFL 1.1 lisansları Lisanslar klasöründe.
+Kaynak kodu ve geliştirme raporu   https://github.com/iambatuw/kiyi-park

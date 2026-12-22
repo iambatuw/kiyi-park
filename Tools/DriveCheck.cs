@@ -9,9 +9,11 @@ var tp=g.GetType();
 object Get(string name)=>tp.GetField(name,flags).GetValue(g);
 void Set(string name,object v)=>tp.GetField(name,flags).SetValue(g,v);
 void Call(string name,params object[] args)=>tp.GetMethod(name,flags).Invoke(g,args);
+if(Get("page").ToString()!="Home")throw new System.Exception("Start from Home");
 var records=(int[])Get("records");var times=(float[])Get("times");
 int unlocked=(int)Get("unlocked"),orig=(int)Get("level");
 var report=new System.Collections.Generic.List<string>();
+bool passed=true;
 var data=Kiyi.Curriculum.Exams;
 
 var oldRecords=(int[])records.Clone();var oldTimes=(float[])times.Clone();
@@ -77,7 +79,9 @@ for(int n=0;n<8;n++)
  for(int i=0;i<140&&state()=="Drive";i++)Tick(0,0,true);
  }
  catch(System.Exception e){issue=e.Message;}
- report.Add(data[n].Name+"  "+state()+" "+Get("gate")+"/"+data[n].Route.Length+" stars="+Get("stars")+" hits="+Get("hits")+" sec="+((float)Get("elapsed")).ToString("0.00")+" traffic="+near.ToString("0.00")+" "+issue);
+ passed&=issue.Length==0 && state()=="Pass" && (int)Get("gate")==data[n].Route.Length
+     && (int)Get("stars")==3 && (int)Get("hits")==0;
+ report.Add((data[n].Name+"  "+state()+" "+Get("gate")+"/"+data[n].Route.Length+" stars="+Get("stars")+" hits="+Get("hits")+" sec="+((float)Get("elapsed")).ToString("0.00")+" traffic="+near.ToString("0.00")+" "+issue).TrimEnd());
 }
 }
 finally{
@@ -90,4 +94,6 @@ finally{
  Set("unlocked",unlocked);Set("level",orig);Set("handbrake",false);Set("throttle",0f);Set("turn",0f);
  Call("Go",System.Enum.Parse(tp.GetNestedType("Page",System.Reflection.BindingFlags.NonPublic),"Home"));
 }
+if(report.Count!=8||!passed)
+    throw new System.Exception(string.Join("\n",report));
 return report;

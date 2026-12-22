@@ -178,4 +178,12 @@ Assets/Kiyi/**/*.meta text eol=lf diff
 Assets/Kiyi/**/*.txt text eol=lf diff
 docs/** -filter -diff -merge -text
 docs/**/*.md text eol=lf diff
+docs/*.html text eol=lf diff
+Tools/*.cs text eol=lf diff=csharp
+Tools/*.py text eol=lf diff=python
+Tools/*.ps1 text eol=lf diff
+Tools/*.html text eol=lf diff
+Tools/*.txt text eol=lf diff
+README.md text eol=lf diff
+Packages/*.json text eol=lf
 

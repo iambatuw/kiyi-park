@@ -4,9 +4,9 @@
 
 **Kordon Sürüş Okulu** · Türkçe · Windows x64 · Tek oyunculu
 
-[**Windows sürümünü indir · v1.0.0**](https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Windows-x64.zip) &nbsp; · &nbsp; [Sürüm notları](https://github.com/iambatuw/kiyi-park/releases/tag/v1.0.0) &nbsp; · &nbsp; [Görsel raporu indir](https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Rapor.html)
+[**Windows sürümünü indir · v1.1.0**](https://github.com/iambatuw/kiyi-park/releases/download/v1.1.0/KiyiPark-Windows-x64.zip) &nbsp; · &nbsp; [Sürüm notları](https://github.com/iambatuw/kiyi-park/releases/tag/v1.1.0) &nbsp; · &nbsp; [İlk sürümün görsel raporu](https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Rapor.html)
 
-[![Kıyı Park ana menüsünde turuncu Eksen R ve Kordon sahili](docs/gorseller/kiyi.png)](https://github.com/iambatuw/kiyi-park/releases/tag/v1.0.0)
+[![Kıyı Park ana menüsünde mavi Rota 86 ve Kordon sahili](docs/gorseller/devam.png)](https://github.com/iambatuw/kiyi-park/releases/tag/v1.1.0)
 
 </div>
 
@@ -14,9 +14,24 @@ Sabah konilerin arasından geçerek başla, çarşıda geri manevra yap, gün ba
 
 ## Hemen oyna
 
-1. [KiyiPark-Windows-x64.zip](https://github.com/iambatuw/kiyi-park/releases/download/v1.0.0/KiyiPark-Windows-x64.zip) dosyasını indir. Windows’ta **Tümünü ayıkla** seçeneğini kullan.
+1. [KiyiPark-Windows-x64.zip](https://github.com/iambatuw/kiyi-park/releases/download/v1.1.0/KiyiPark-Windows-x64.zip) dosyasını indir. Windows’ta **Tümünü ayıkla** seçeneğini kullan.
 2. `KiyiPark-Windows` klasörünü açıp **KiyiPark.exe** dosyasını çalıştır. `KiyiPark_Data`, `MonoBleedingEdge` ve DLL dosyalarını EXE ile birlikte tut.
 3. **Sürüşe başla** ile ilk sınava gir. <kbd>W</kbd> ile gaz ver, <kbd>A</kbd> ve <kbd>D</kbd> ile yönlendir. Yeşil cepte <kbd>Boşluk</kbd> ile dur.
+
+## Parktan sonraki adım
+
+İlk parkı tamamladığında süre durur. Yıldızlarını ve rekorunu görür, sıradaki manevrayı okuyabilirsin. **2. seviyeye geç** düğmesiyle *Sağa yanaş* başlar. Sekizinci seviyede aynı düğme sürüş karneni açar.
+
+![İlk parkın ardından Sağa yanaş önizlemesi ve seviye seçenekleri](docs/gorseller/seviye.png)
+
+| Park tamamlandığında | Seçim |
+|---|---|
+| <kbd>Enter</kbd> | Sıradaki seviyeye geç |
+| <kbd>R</kbd> | Aynı seviyeyi tekrar dene |
+| <kbd>Tab</kbd> | Seviyeleri aç |
+| <kbd>Esc</kbd> | Ana menüye dön. **Devam et** ile açtığın son seviyeye git |
+
+Serbest sürüşte de oyun her parkın ardından seçimini bekler. <kbd>Enter</kbd> ile aynı araçla sıradaki cebe devam edersin. Bu modda sınav yıldızı kazanılmaz.
 
 Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve araç seçimi bilgisayarında saklanır. Unity editörü ve Windows sürümü kendi kayıtlarını kullanır.
 
@@ -42,7 +57,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 - **Rotayı izle.** Mavi kapılardan sırayla geç. Kırmızı DUR bölgesinde yaklaşık bir saniye bekle ve trafiği kontrol et. Eğitmenin turkuaz okları ileri, sarı okları geri manevrayı gösterir. Çift sarı çizgide yön değiştir.
 - **Aracı hizala.** Dört köşe de çizgilerin içinde kalsın. Yön istenen sınavlarda sarı araç okunu yeşil hedef okuyla hizala. “Konumunu koru” yazınca **1,15 saniye** hareketsiz bekle.
 - **Puanını koru.** Bir yıldız sonraki sınavı açar. Her ayrı temas ve hedef süreyi aşmak birer yıldız götürür. Üçüncü temasta sınav biter. Kullanmadığın geri sarma hakkını sonuç ekranında da kullanabilirsin. [Üç yıldızlı bir park örneğini gör.](docs/gorseller/sonuc.png)
-- **Karnene bak.** Sınavlar ekranında her parkur için en iyi süreni ve yıldızlarını gör. Sekiz sınavın hepsini üç yıldızla bitirerek **Park Ustası** ol.
+- **Karnene bak.** Seviyeler ekranında her parkur için en iyi süreni ve yıldızlarını gör. Sekiz sınavın hepsini üç yıldızla bitirerek **Park Ustası** ol.
 
 ### 7. sınav · Ters açı
 
@@ -82,7 +97,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 | <kbd>Z</kbd> | En fazla 4 saniye geri sar. Sınav başına bir kez ve +5 sn, serbest sürüşte sınırsız |
 | <kbd>F</kbd> / <kbd>H</kbd> | Eğitmen izini aç veya kapat / korna |
 | <kbd>R</kbd> / <kbd>Esc</kbd> | Yeniden başlat / mola ver veya geri dön |
-| <kbd>G</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd> | Garaj / sınavlar / başla veya devam et |
+| <kbd>G</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd> | Garaj / seviyeler / başla veya devam et |
 
 Kumandada sol çubuk yön verir. RT gaz, LT fren ve geri vites, alt yüz tuşu el frenidir. Sağ omuz kamera, sol omuz geriye bakış, sağ çubuğa basmak kokpit, yön pedi aşağı geri sarmadır. Ayarlarda ekrandaki sürüş düğmelerini de açabilirsin.
 
@@ -105,7 +120,7 @@ unity build . --target StandaloneWindows64 --output Builds/Windows/KiyiPark.exe
 
 Paketleme betiği, `Builds/Distribution` içine oyunu, kullanım kılavuzunu ve lisansları alır. ZIP ve SHA-256 dosyası üretir. Mevcut paketi korumak için bir sonraki derlemede `-OutputPath` ile boş bir hedef seçebilirsin.
 
-[Sürüş testleri ve sonuçları](docs/Rapor.md) · [Oyuncu kılavuzu](Tools/Oyna.txt) · [Çevrimdışı görsel rapor](docs/Rapor.html) · [Kod haritası](docs/kod-haritasi.html)
+[Seviye geçiş testi](Tools/LevelCheck.cs) · [İlk sürümün sürüş testleri ve sonuçları](docs/Rapor.md) · [Oyuncu kılavuzu](Tools/Oyna.txt) · [Çevrimdışı görsel rapor](docs/Rapor.html) · [Kod haritası](docs/kod-haritasi.html)
 
 HTML dosyalarını etkileşimli kullanmak için kaynak klasöründeki `docs` dizininden tarayıcıyla aç. Harita 27 oyun betiğinde metot aramayı ve bağlantılar arasında gezinmeyi destekler.
 

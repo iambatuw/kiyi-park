@@ -1,11 +1,13 @@
 KIYI PARK    /    Kordon Sürüş Okulu
-Windows x64    •    1.0.0
+Windows x64    •    1.1.0
 
 Arşivi klasöre çıkar. KiyiPark.exe dosyasını, KiyiPark_Data klasörünü ve diğer
 dosyaları bir arada tut. Oyunu KiyiPark.exe ile aç. Unity kurulu olması gerekmez.
 
 İlk sınavda turkuaz okları izle. Yeşil park çizgilerinin içinde tamamen dur.
 Üçüncü ayrı temasta sınav biter. Geçmek için en az bir yıldız gerekir.
+Parktan sonra Enter ile sonraki seviyeye geç, R ile tekrarla veya Tab ile seviyeleri aç.
+Serbest sürüşte Enter seni aynı araçla sıradaki park cebine yönlendirir.
 Her parkurda en iyi süren ve yıldızların bu bilgisayara kaydedilir.
 
 W / S veya yukarı / aşağı     Gaz ve fren. Geri gitmek için S’yi basılı tut.
@@ -36,7 +38,7 @@ yazdığında çizgilerin içinde 1,15 saniye hareketsiz kal.
 Geri vites sırasında kokpitteki orta ekranda kamera ve manevra çizgileri açılır.
 
 Z ile geri sarma sınav başına bir kez kullanılabilir. Süreye beş saniye eklenir.
-Serbest sürüşte geri sarma sınırsızdır. Karneye Sınavlar ekranından ulaşabilirsin.
+Serbest sürüşte geri sarma sınırsızdır. Karneye Seviyeler ekranından ulaşabilirsin.
 
 Yazı tipleri Barlow ve Barlow Condensed. SIL OFL 1.1 lisansları Lisanslar klasöründe.
 Kaynak kodu ve geliştirme raporu   https://github.com/iambatuw/kiyi-park

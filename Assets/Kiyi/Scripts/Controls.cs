@@ -143,6 +143,11 @@ namespace Kiyi
                 else if(page==Page.Home||page==Page.Map||page==Page.Garage||page==Page.Inspect)Command((int)Action.Play);
                 else Command((int)Action.Close);
             }
+            else if(page==Page.Pass)
+            {
+                if(menu.WasPressedThisFrame())Command((int)Action.Map);
+                else if(!free&&again.WasPressedThisFrame())Command((int)Action.Again);
+            }
             else if(page==Page.Inspect)
             {
                 if(inside.WasPressedThisFrame()||garage.WasPressedThisFrame())Command((int)Action.Garage);
@@ -188,7 +193,9 @@ namespace Kiyi
                     if(fromCabin)view=1;
                     break;
                 case Action.Free:StartLesson(-1);break;
-                case Action.Map:Go(Page.Map);break;
+                case Action.Map:
+                    if(page==Page.Pass)level=free?unlocked:Min(level+1,unlocked);
+                    Go(Page.Map);break;
                 case Action.Garage:Go(Page.Garage);break;
                 case Action.Inspect:Go(Page.Inspect);break;
                 case Action.Rewind:BeginRewind();break;
@@ -198,12 +205,13 @@ namespace Kiyi
                 case Action.Settings:Go(Page.Settings);break;
                 case Action.Quit:Go(Page.Quit);break;
                 case Action.Close:
+                    if(page==Page.Pass||page==Page.Fail)level=unlocked;
                     Go(page==Page.Settings||page==Page.Controls?back:page==Page.Inspect?Page.Garage:
                         page==Page.Report?Page.Map:Page.Home);
                     break;
                 case Action.Home:level=unlocked;Go(Page.Home);break;
                 case Action.Again:StartLesson(free?-1:level);break;
-                case Action.Next:if(level+1<Exams.Length)StartLesson(level+1);else Go(Page.Report);break;
+                case Action.Next:Advance();break;
                 case Action.Report:Go(Page.Report);break;
                 case Action.Camera:
                     view=(view+1)%4; snap=true;head=pitchOffset=lookYaw=lookPitch=0;

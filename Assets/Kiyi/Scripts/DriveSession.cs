@@ -134,12 +134,8 @@ namespace Kiyi
             if(free)
             {
                 tourCount++;
-                level=(level+3)%Exams.Length;
-                parked=0;
-                ClearHistory();
-                Flash("Park tamam!  •  Yeni hedef seçildi.",3);
                 audioBus.Cue("win");
-                MarkRoute();
+                Go(Page.Pass);
                 return;
             }
             stars=Stars(elapsed,Lesson.Par,hits);
@@ -151,6 +147,25 @@ namespace Kiyi
             unlocked=Max(unlocked,Min(level+1,Exams.Length-1));
             audioBus.Cue(level==Exams.Length-1?"unlock":"win");
             Go(Page.Pass);
+        }
+
+        int NextLevel => (level+1)%Exams.Length;
+
+        void Advance()
+        {
+            if(page!=Page.Pass)return;
+            if(!free)
+            {
+                if(NextLevel==0)Go(Page.Report);
+                else StartLesson(NextLevel);
+                return;
+            }
+            level=NextLevel;
+            parked=0;
+            ClearHistory();
+            Go(Page.Drive);
+            MarkRoute();
+            Flash($"Sıradaki cep  •  {Lesson.Name}",3);
         }
 
         bool Blocked(Footprint body,float margin=0)

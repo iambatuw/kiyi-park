@@ -60,7 +60,7 @@ namespace Kiyi
             void L(float x1,float y1,float x2,float y2,float w=3.4f)=>ui.Line(x+x1,y+y1,x+x2,y+y2,w,c);
             switch(a)
             {
-                case Action.Play:case Action.Resume:
+                case Action.Play:case Action.Next:case Action.Resume:
                     ui.Tri(P(x-8,y-13),P(x+13,y),P(x-8,y+13),c);break;
                 case Action.Sound:case Action.Horn:
                     ui.Box(x-15,y-5,7,10,c,1);
@@ -121,7 +121,7 @@ namespace Kiyi
             {
                 Icon(x+37,y+h/2,a,primary?ink:sea);
                 ui.Label(label,x+73,y+h/2,primary?31:26,fg,Bold);
-                Chevron(x+w-32+(hot?4:0),y+h/2,10,1,primary?ink:soft,3.3f);
+                if(w>=280)Chevron(x+w-32+(hot?4:0),y+h/2,10,1,primary?ink:soft,3.3f);
             }
             else ui.Label(label,x+w/2,y+h/2,primary?26:23,fg,Bold,1);
         }
@@ -154,11 +154,11 @@ namespace Kiyi
                 float l=x+260+32*i;
                 ui.Quad(P(l,y+226),P(l+20,y+226),P(l+40,y+156),P(l+20,y+156),i==2?gold:Alpha(gold,.65f-.15f*i));
             }
-            ui.Label($"SINAV  {level+1:00}    /    {Exams.Length:00}",x+3,y+409,19,sea);
+            ui.Label($"SEVİYE  {level+1:00}    /    {Exams.Length:00}",x+3,y+409,19,sea);
             ui.Star(x+309,y+409,12.5f,gold);
             ui.Label($"{Total} / 24",x+331,y+408,20,white);
-            Button(x,y+437,400,75,records[level]>0?"Tekrar sür":"Sürüşe başla",Action.Play,true,true);
-            Button(x,y+528,400,59,"Sınavlar",Action.Map,false,true);
+            Button(x,y+437,400,75,records[level]>0?"Tekrar sür":level>0?"Devam et":"Sürüşe başla",Action.Play,true,true);
+            Button(x,y+528,400,59,"Seviyeler",Action.Map,false,true);
             Button(x,y+600,400,59,"Garaj",Action.Garage,false,true);
             Button(x,y+672,400,59,"Serbest sürüş",Action.Free,false,true);
             bool exit=ui.Target(new Rect(x,H-66,145,51),(int)Action.Quit);
@@ -229,7 +229,7 @@ namespace Kiyi
             ui.Box(0,0,W,H,Alpha(ink,.81f));
             BackButton(57,44);
             float x=W/2-571,y=Top;
-            ui.Label("SÜRÜŞ SINAVLARI",W/2,y+122,68,white,Italic,1);
+            ui.Label("SEVİYELER",W/2,y+122,68,white,Italic,1);
             ui.Star(W-160,69,20,gold);ui.Label($"{Total} / 24",W-126,69,26,white);
             ui.Label(unlocked==7&&records[7]>0?"Tebrikler! Kıyı Park ehliyetini aldın.":"Sonraki sınav için en az bir yıldız kazan.",W/2,y+190,24,sea,Regular,1);
             Button(W/2-155,y+724,310,55,"Sürüş karnem",Action.Report);

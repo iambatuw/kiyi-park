@@ -87,34 +87,57 @@ namespace Kiyi
         void Results()
         {
             float cx=W/2,cy=H/2;
-            bool pass=page==Page.Pass, final=level==Exams.Length-1 && pass;
-            if(pass)
-                for(int i=0;i<62;i++)
+            if(page==Page.Fail)
+            {
+                Frame("SINAV BİTTİ",700,558,false);
+                ui.Label($"SEVİYE {level+1:00}    •    {Lesson.Name}",cx,cy-150,25,danger,Bold,1);
+                ui.Label("Üç temas yaptın. Biraz daha yavaş dene.",cx,cy-64,26,white,Regular,1);
+                ui.Label($"Süre   {elapsed:0.0} sn     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
+                ui.Label("Yakın manevralarda C ile üst kameraya geç.",cx,cy+82,22,soft,Regular,1);
+                Button(cx-291,cy+124,276,65,"Ana menü",Action.Home);
+                Button(cx+12,cy+124,276,65,"Tekrar dene",Action.Again,true);
+                if(CanRewind)
                 {
-                    float t=Repeat(Time.unscaledTime*(.14f+i%5*.025f)+i*.827f,1);
-                    float x=W*Repeat(.618f*i+.05f*Sin(t*8+i),1);
-                    ui.Line(x,t*H,x+Sin(15*t+i)*10,t*H+12,6,i%3==0?sea:i%3==1?gold:danger);
+                    bool hot=ui.Target(new Rect(cx-205,cy+201,410,57),(int)Action.Rewind);
+                    ui.Label("Z    Geri sar ve devam et    •    +5 sn",cx,cy+228,22,hot?white:sea,Bold,1);
                 }
-            Frame(pass?final?"EHLİYET SENİN!":"PARK TAMAM!":"SINAV BİTTİ",700,558,false);
-            Color accent=pass?sea:danger;
-            ui.Label($"SINAV {level+1:00}    •    {Lesson.Name}",cx,cy-150,25,accent,Bold,1);
-            if(pass)
-                for(int i=0;i<3;i++)ui.Star(cx+(i-1)*109,cy-55+(i==1?-12:0),i==1?64:48,i<stars?gold:line);
-            else ui.Label("Üç temas yaptın. Biraz daha yavaş dene.",cx,cy-64,26,white,Regular,1);
-            ui.Label($"Süre   {elapsed:0.0} sn     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
-            ui.Label(pass?(final?"Sekiz sınavı da geçtin. Kordon artık senin!":$"Kişisel rekor   {times[level]:0.0} sn"):"Yakın manevralarda C ile üst kameraya geç.",cx,cy+82,22,soft,Regular,1);
-            Button(cx-291,cy+124,276,65,"Ana menü",Action.Home);
-            Button(cx+12,cy+124,276,65,pass?(final?"Sürüş karnem":"Sonraki sınav"):"Tekrar dene",pass?Action.Next:Action.Again,true);
-            if(pass)
-            {
-                bool hot=ui.Target(new Rect(cx-147,cy+201,294,57),(int)Action.Again);
-                ui.Label("Yeniden başla",cx,cy+228,22,hot?white:sea,Bold,1);
+                return;
             }
-            else if(CanRewind)
+
+            bool final=!free&&NextLevel==0;
+            var next=Exams[NextLevel];
+            ui.Box(0,0,W,H,Alpha(ink,.56f));
+            for(int i=0;i<68;i++)
             {
-                bool hot=ui.Target(new Rect(cx-205,cy+201,410,57),(int)Action.Rewind);
-                ui.Label("Z    Geri sar ve devam et    •    +5 sn",cx,cy+228,22,hot?white:sea,Bold,1);
+                float t=Repeat(Time.unscaledTime*(.14f+i%5*.025f)+i*.827f,1);
+                float x=W*Repeat(.618f*i+.05f*Sin(t*8+i),1);
+                ui.Line(x,t*H,x+Sin(15*t+i)*10,t*H+12,6,i%3==0?sea:i%3==1?gold:danger);
             }
+            ui.Box(cx-424,cy-334,848,684,Alpha(ink,.48f),30);
+            ui.Box(cx-424,cy-342,848,684,Tint("10243C"),30);
+            ui.Label(free?$"SERBEST SÜRÜŞ    /    {tourCount}. PARK":$"SEVİYE  {level+1:00} / {Exams.Length:00}    •    {Lesson.Name}",cx,cy-295,22,sea,Bold,1);
+            ui.Label(final?"EHLİYET SENİN!":"PARK TAMAM!",cx,cy-235,64,white,Italic,1);
+            if(free)
+                ui.Label(Lesson.Name,cx,cy-146,40,gold,Italic,1);
+            else
+                for(int i=0;i<3;i++)ui.Star(cx+(i-1)*90,cy-144+(i==1?-8:0),i==1?46:35,i<stars?gold:line);
+            ui.Label(free?$"Tur süresi   {elapsed:0.0} sn     /     Temas   {hits}":
+                $"Süre   {elapsed:0.0} sn      /      Hedef   {Lesson.Par:0} sn      /      Temas   {hits}      /      Rekor   {times[level]:0.0} sn",
+                cx,cy-66,22,white,Regular,1);
+            if(!free)
+                for(int i=0;i<Exams.Length;i++)
+                    ui.Box(cx-372+i*93,cy-29,87,7,records[i]>0?sea:i==NextLevel?gold:line,3);
+            ui.Box(cx-375,cy-2,750,138,hover,18);
+            ui.Label(final?"SÜRÜŞ OKULU":free?"SIRADAKİ CEP":$"SIRADAKİ SEVİYE    /    {NextLevel+1:00}",cx,cy+25,18,sea,Bold,1);
+            ui.Label(final?$"{Total} / {Exams.Length*3} yıldız":next.Name,cx,cy+63,36,white,Italic,1);
+            ui.Label(final?"Tüm seviyeleri geçtin. Sürelerini karnende inceleyebilirsin.":
+                free?"Şehir turuna kaldığın yerden devam et.":next.Hint,cx,cy+106,21,white,Regular,1);
+            Button(cx-375,cy+154,750,74,final?"Sürüş karnem":free?"Sıradaki cebe git":$"{NextLevel+1}. seviyeye geç",Action.Next,true,true);
+            ui.Label("ENTER",cx+274,cy+191,18,ink,Bold,1);
+            float width=free?364:236;
+            if(!free)Button(cx-375,cy+248,width,58,"Tekrar dene",Action.Again,false,true);
+            Button(free?cx-375:cx-118,cy+248,width,58,"Seviyeler",Action.Map,false,true);
+            Button(cx+375-width,cy+248,width,58,"Ana menü",Action.Home,false,true);
         }
     }
 }

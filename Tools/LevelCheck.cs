@@ -1,0 +1,53 @@
+// Run from Home in Play Mode. Restore the original player profile even on failure.
+var g=UnityEngine.Object.FindAnyObjectByType<Kiyi.KiyiGame>();
+if(!g||!UnityEngine.Application.isPlaying)throw new System.Exception("Not playing");
+var flags=(System.Reflection.BindingFlags)52;
+var tp=g.GetType();
+object Get(string name)=>tp.GetField(name,flags).GetValue(g);
+void Set(string name,object v)=>tp.GetField(name,flags).SetValue(g,v);
+void Call(string name,params object[] args)=>tp.GetMethod(name,flags).Invoke(g,args);
+string Page()=>Get("page").ToString();
+if(Page()!="Home")throw new System.Exception("Start from Home");
+int oldLevel=(int)Get("level"),oldUnlocked=(int)Get("unlocked");
+int[] stars=(int[])Get("records");float[] times=(float[])Get("times");
+var exams=Kiyi.Curriculum.Exams;
+var previous=(int[])stars.Clone();var best=(float[])times.Clone();
+var saved=Enumerable.Range(0,exams.Length).Select(i=>new {s=PlayerPrefs.GetInt("KP.stars."+i,-1),t=PlayerPrefs.GetFloat("KP.best."+i,-1)}).ToArray();
+var log=new System.Collections.Generic.List<string>();
+void Check(bool ok,string label){if(!ok)throw new System.Exception(label+" failed. "+string.Join(" / ",log));log.Add(label);}
+void Click(string name)=>Call("Command",(int)System.Enum.Parse(tp.GetNestedType("Action",System.Reflection.BindingFlags.NonPublic),name));
+string Park(int n){
+    var b=exams[n].Bay;
+    Set("gate",exams[n].Route.Length);Call("MarkRoute");
+    Set("car",new Kiyi.Driving.Vehicle(b.Center.x,b.Center.y,b.Yaw));
+    Set("throttle",0f);Set("turn",0f);Set("handbrake",false);
+    for(int i=0;i<120&&Page()=="Drive";i++)Call("Simulate",.01f);
+    Call("LateUpdate");
+    return string.Join(" | ",((Kiyi.Dashboard)Get("ui")).GetComponentsInChildren<UnityEngine.UI.Text>().Where(x=>x.enabled).Select(x=>x.text));
+}
+try{
+    System.Array.Clear(stars,0,stars.Length);System.Array.Clear(times,0,times.Length);Set("unlocked",0);
+    g.StartLesson(5);Check((int)Get("level")==0,"Locked stages inaccessible");
+    for(int n=0;n<exams.Length;n++){
+        var hud=Park(n);
+        int next=System.Math.Min(n+1,exams.Length-1);
+        Check(Page()=="Pass"&&(int)Get("level")==n&&(int)Get("unlocked")==next&&stars[n]>0,"Park "+(n+1)+" waits for selection");
+        if(n==0)log.Add(hud);
+        if(n==0){Click("Again");Check((int)Get("level")==0&&Page()=="Drive","Retry");Park(0);Click("Map");Check(Page()=="Map"&&(int)Get("level")==1,"Map selects next");g.StartLesson(0);Park(0);}
+        Check(next==n?hud.Contains("Sürüş karnem"):hud.Contains(exams[next].Name)&&hud.Contains(exams[next].Hint),"Preview or diploma");
+        Click("Next");
+        Check(next==n?Page()=="Report":Page()=="Drive"&&(int)Get("level")==next&&(int)Get("gate")==0&&(float)Get("elapsed")==0,"Advance");
+    }
+    g.StartLesson(-1);
+    Park(0);Check(Page()=="Pass"&&(int)Get("level")==0,"Free drive waits");
+    Click("Next");Check(Page()=="Drive"&&(int)Get("level")==1&&(int)Get("tourCount")==1,"Free drive follows order");
+}finally{
+    for(int i=0;i<stars.Length;i++){
+        if(saved[i].s<0)PlayerPrefs.DeleteKey("KP.stars."+i);else PlayerPrefs.SetInt("KP.stars."+i,saved[i].s);
+        if(saved[i].t<0)PlayerPrefs.DeleteKey("KP.best."+i);else PlayerPrefs.SetFloat("KP.best."+i,saved[i].t);
+        stars[i]=previous[i];times[i]=best[i];
+    }
+    PlayerPrefs.Save();Set("free",false);Set("unlocked",oldUnlocked);Set("level",oldLevel);
+    Call("Go",System.Enum.Parse(tp.GetNestedType("Page",System.Reflection.BindingFlags.NonPublic),"Home"));
+}
+return log;

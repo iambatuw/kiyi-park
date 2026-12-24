@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 using static Kiyi.Driving;
@@ -21,6 +22,28 @@ namespace Kiyi
         Vehicle car;
         int model, color, skin;
         float showroomAngle;
+
+        // The player must not rely on a serialized script reference to a partial class.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void RegisterStartup()
+        {
+            SceneManager.sceneLoaded -= StartCity;
+            SceneManager.sceneLoaded += StartCity;
+        }
+
+        static void StartCity(Scene scene, LoadSceneMode mode)
+        {
+            if(scene.path!="Assets/Kiyi/KiyiPark.unity")return;
+            foreach(var root in scene.GetRootGameObjects())
+            {
+                if(root.name!="Kıyı Park")continue;
+                if(!root.TryGetComponent<KiyiGame>(out _))root.AddComponent<KiyiGame>();
+                return;
+            }
+            var host=new GameObject("Kıyı Park");
+            SceneManager.MoveGameObjectToScene(host,scene);
+            host.AddComponent<KiyiGame>();
+        }
 
         void Awake()
         {
@@ -59,6 +82,7 @@ namespace Kiyi
             SetUpGame();
             RefreshCar();
             Showroom();
+            Debug.Log($"Kiyi Park {Application.version} ready: {traffic.Cars.Count} traffic cars, {Curriculum.Exams.Length} levels.");
         }
 
         void LightRig()

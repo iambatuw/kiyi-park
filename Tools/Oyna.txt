@@ -1,5 +1,5 @@
 KIYI PARK    /    Kordon Sürüş Okulu
-Windows x64    •    1.1.1
+Windows x64    •    1.1.2
 
 Arşivi klasöre çıkar. KiyiPark.exe dosyasını, KiyiPark_Data klasörünü ve diğer
 dosyaları bir arada tut. Oyunu KiyiPark.exe ile aç. Unity kurulu olması gerekmez.

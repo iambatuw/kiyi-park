@@ -28,6 +28,7 @@ namespace Kiyi
             Paint=new Material(Resources.Load<Shader>("Sunlit")){name="Akdeniz • Güneş"};
             Shade=new Material(Resources.Load<Shader>("Contact"));
             Road();
+            RoadDetails();
             Blocks();
             Props();
             (hourHand,minuteHand,clockLight)=ClockSquare();
@@ -158,6 +159,48 @@ namespace Kiyi
             Letter(-.122f,new Vector2(0,0),new Vector2(0,.24f),new Vector2(.113f,.24f),new Vector2(.15f,.203f),
                 new Vector2(.15f,.154f),new Vector2(.11f,.119f),new Vector2(0,.119f));
             Letter(-.122f,new Vector2(.058f,.119f),new Vector2(.166f,0));
+        }
+
+        void RoadDetails()
+        {
+            var seam=C("333C4C",.025f);
+            var asphalt=C("434B59",.024f);
+            var iron=C("57606B",.10f);
+
+            void UtilityCover(float x,float z,float yaw)
+            {
+                g.At(x,.0025f,z,yaw);
+                g.Panel(0,0,0,2.31f,1.49f,seam);
+                g.Panel(.018f,.0008f,-.011f,2.25f,1.44f,asphalt);
+                g.Rod(V(.4f,.0014f,-.12f),V(.4f,.0043f,-.12f),.395f,seam,24);
+                g.Rod(V(.4f,.004f,-.12f),V(.4f,.0056f,-.12f),.35f,iron,24);
+                for(int j=-1;j<=1;j++)
+                    g.Panel(.4f,.0059f,-.12f+j*.112f,.43f,.018f,seam);
+                for(int side=-1;side<=1;side+=2)
+                    g.Panel(.4f+side*.23f,.006f,-.12f,.044f,.12f,seam);
+            }
+
+            UtilityCover(-36.3f,-56.9f,3);
+            UtilityCover(16.4f,3.92f,0);
+            UtilityCover(-3.74f,28.4f,93);
+            UtilityCover(54.15f,39.9f,88);
+
+            void Drain(float x,float z,float yaw)
+            {
+                g.At(x,.004f,z,yaw);
+                g.Panel(0,0,0,.87f,.36f,asphalt);
+                g.Panel(0,.001f,0,.79f,.29f,iron);
+                for(int slot=-3;slot<=3;slot++)
+                    g.Panel(slot*.1f,.002f,0,.049f,.211f,seam);
+            }
+
+            Drain(29.7f,60.73f,0);
+            Drain(50.3f,60.73f,0);
+            Drain(60.72f,12.8f,90);
+            Drain(60.72f,31.2f,90);
+            Drain(12.4f,-60.73f,180);
+            Drain(-34.2f,-60.73f,180);
+            g.Bake(Root,"Yol kapakları ve yağmur ızgaraları",Paint,false);
         }
 
         void Blocks()

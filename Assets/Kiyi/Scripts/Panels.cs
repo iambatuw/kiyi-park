@@ -29,12 +29,32 @@ namespace Kiyi
             }
             if(page==Page.Paused)
             {
-                Frame("MOLA",540,581,false);
-                Button(cx-212,cy-151,424,72,"Devam et",Action.Resume,true,true);
-                Button(cx-212,cy-63,424,61,"Yeniden başla",Action.Again,false,true);
-                Button(cx-212,cy+12,424,61,"Kontroller",Action.Help,false,true);
-                Button(cx-212,cy+87,424,61,"Ayarlar",Action.Settings,false,true);
-                Button(cx-212,cy+162,424,61,"Ana menü",Action.Home,false,true);
+                Frame("MOLA",540,free?656:581,false);
+                float start=cy-(free?188:151);
+                Button(cx-212,start,424,72,"Devam et",Action.Resume,true,true);
+                Button(cx-212,start+88,424,61,"Yeniden başla",Action.Again,false,true);
+                if(free)Button(cx-212,start+163,424,61,"Park durakları",Action.TourStops,false,true);
+                float controls=start+(free?238:163);
+                Button(cx-212,controls,424,61,"Kontroller",Action.Help,false,true);
+                Button(cx-212,controls+75,424,61,"Ayarlar",Action.Settings,false,true);
+                Button(cx-212,controls+150,424,61,"Ana menü",Action.Home,false,true);
+                return;
+            }
+            if(page==Page.TourStops)
+            {
+                Frame("PARK DURAKLARI",906,620,true);
+                int rows=(TourStopCount+1)/2;
+                for(int i=0;i<TourStopCount;i++)
+                {
+                    float x=cx-405+i/rows*416,y=cy-178+i%rows*59;
+                    bool current=i==tourStop;
+                    bool hot=ui.Target(new Rect(x,y,394,47),TourStopBase+i)||tourChoice==i;
+                    ui.Box(x,y,394,47,hot?gold:current?hover:Alpha(soft,.11f),10);
+                    ui.Label((i+1).ToString("00"),x+16,y+24,17,hot?ink:sea);
+                    ui.Label(TourStop(i).Name,x+57,y+24,22,hot?ink:white);
+                    if(current)ui.Disc(x+369,y+24,4,hot?ink:sea);
+                }
+                ui.Label("Q / E veya yön pedi ile seç. Enter ile hedefle.",cx,cy+204,19,soft,Regular,1);
                 return;
             }
             if(page==Page.Controls)

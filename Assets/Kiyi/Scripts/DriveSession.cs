@@ -8,7 +8,7 @@ namespace Kiyi
 {
     public sealed partial class KiyiGame
     {
-        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report }
+        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report, TourStops }
         Page page, back;
         int level, unlocked, gate, hits, stars, view, tourCount, tourStop;
         readonly int[] records=new int[Exams.Length];
@@ -33,7 +33,7 @@ namespace Kiyi
         int NextTourStop => (tourStop+1)%TourStopCount;
         bool AtBay => free || gate==Lesson.Route.Length;
         bool InWorld => page==Page.Drive||page==Page.Paused||page==Page.Pass||page==Page.Fail||
-            ((page==Page.Controls||page==Page.Settings)&&back==Page.Paused);
+            ((page==Page.Controls||page==Page.Settings)&&back==Page.Paused)||page==Page.TourStops;
         Checkpoint Next => Lesson.Route[gate];
         Vector2 Destination => AtBay ? TargetBay.Center:Next.Point;
         int Total { get {int score=0; foreach(int n in records)score+=n;return score;} }
@@ -81,7 +81,7 @@ namespace Kiyi
 
         void Go(Page next)
         {
-            if(next==Page.Settings||next==Page.Controls) back=page;
+            if(next==Page.Settings||next==Page.Controls||next==Page.TourStops) back=page;
             // Impact decay runs only while driving. Never carry a live shake into a menu.
             if(next!=Page.Drive)jolt=0;
             page=next;
@@ -164,7 +164,17 @@ namespace Kiyi
                 else StartLesson(NextLevel);
                 return;
             }
-            tourStop=NextTourStop;
+            SelectTourStop(NextTourStop);
+        }
+
+        void SelectTourStop(int index)
+        {
+            if(index==tourStop)
+            {
+                Go(Page.Drive);
+                return;
+            }
+            tourStop=index;
             parked=0;
             ClearHistory();
             Go(Page.Drive);

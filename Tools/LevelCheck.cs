@@ -50,6 +50,18 @@ try{
         Check(Page()=="Drive"&&(int)Get("tourStop")==next&&(int)Get("tourCount")==n+1&&
             (int)Get("level")==lastExam,"Free drive follows order without changing the exam");
     }
+    var position=((Kiyi.Driving.Vehicle)Get("car")).Position;
+    var elapsed=(float)Get("elapsed");
+    Click("TourStops");
+    Check(Page()=="TourStops","Tour picker opens during free drive");
+    Click("Close");
+    Check(Page()=="Drive"&&(int)Get("tourStop")==0,"Closing the picker keeps the current bay");
+    Click("TourStops");
+    int tourBase=(int)tp.GetField("TourStopBase",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).GetRawConstantValue();
+    Call("Command",tourBase+stops-1);
+    Check(Page()=="Drive"&&(int)Get("tourStop")==stops-1&&(int)Get("tourCount")==stops&&
+        ((Kiyi.Driving.Vehicle)Get("car")).Position==position&&(float)Get("elapsed")==elapsed,
+        "Choosing a bay changes only the destination");
 }finally{
     for(int i=0;i<stars.Length;i++){
         if(saved[i].s<0)PlayerPrefs.DeleteKey("KP.stars."+i);else PlayerPrefs.SetInt("KP.stars."+i,saved[i].s);

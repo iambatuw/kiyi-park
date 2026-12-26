@@ -12,12 +12,13 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops
         }
-        const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160;
+        const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160,TourStopBase=180;
         InputActionMap inputs;
         InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside,route,undo;
         float throttle,turn,analogThrottle,analogTurn;
+        int tourChoice;
         bool handbrake,heldBrake;
         public bool TouchControls {get;set;}=Application.isMobilePlatform;
 
@@ -121,6 +122,8 @@ namespace Kiyi
                     page==Page.Home?Action.Quit:Action.Close));
             else if((page==Page.Drive||page==Page.Fail)&&undo.WasPressedThisFrame()&&CanRewind)
                 Command((int)Action.Rewind);
+            else if(page==Page.Drive&&free&&!rewinding&&menu.WasPressedThisFrame())
+                Command((int)Action.TourStops);
             else if(page==Page.Drive&&!rewinding)
             {
                 rearView=lookBack.IsPressed()||Held(Action.Rear);
@@ -134,6 +137,15 @@ namespace Kiyi
                 }
                 if(again.WasPressedThisFrame())Command((int)Action.Again);
                 if(horn.WasPressedThisFrame())Command((int)Action.Horn);
+            }
+            else if(page==Page.TourStops)
+            {
+                if(menu.WasPressedThisFrame())Command((int)Action.Close);
+                else if(submit.WasPressedThisFrame())Command(TourStopBase+tourChoice);
+                else if(prevCar.WasPressedThisFrame()||route.WasPressedThisFrame())
+                    tourChoice=(tourChoice+TourStopCount-1)%TourStopCount;
+                else if(nextCar.WasPressedThisFrame()||undo.WasPressedThisFrame())
+                    tourChoice=(tourChoice+1)%TourStopCount;
             }
             else if(submit.WasPressedThisFrame())
             {
@@ -173,6 +185,11 @@ namespace Kiyi
             var action=(Action)id;
             if(action==Action.Horn){audioBus.Cue("horn");return;}
             audioBus.Cue("tap");
+            if(id>=TourStopBase)
+            {
+                if(page==Page.TourStops && id-TourStopBase<TourStopCount)SelectTourStop(id-TourStopBase);
+                return;
+            }
             if(id>=LevelBase&&id<LevelBase+Exams.Length)
             {
                 if(id-LevelBase<=unlocked)StartLesson(id-LevelBase);
@@ -201,12 +218,19 @@ namespace Kiyi
                 case Action.Rewind:BeginRewind();break;
                 case Action.Pause:Go(Page.Paused);break;
                 case Action.Resume:Go(Page.Drive);break;
+                case Action.TourStops:
+                    if(free&&(page==Page.Drive||page==Page.Paused))
+                    {
+                        tourChoice=tourStop;
+                        Go(Page.TourStops);
+                    }
+                    break;
                 case Action.Help:Go(Page.Controls);break;
                 case Action.Settings:Go(Page.Settings);break;
                 case Action.Quit:Go(Page.Quit);break;
                 case Action.Close:
                     if(page==Page.Pass||page==Page.Fail)level=unlocked;
-                    Go(page==Page.Settings||page==Page.Controls?back:page==Page.Inspect?Page.Garage:
+                    Go(page==Page.Settings||page==Page.Controls||page==Page.TourStops?back:page==Page.Inspect?Page.Garage:
                         page==Page.Report?Page.Map:Page.Home);
                     break;
                 case Action.Home:level=unlocked;Go(Page.Home);break;

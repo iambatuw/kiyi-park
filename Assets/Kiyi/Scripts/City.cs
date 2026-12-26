@@ -14,6 +14,9 @@ namespace Kiyi
         readonly Geo g = new Geo();
         readonly System.Random rng = new System.Random(423);
         public readonly Transform Wheel;
+        readonly Transform hourHand,minuteHand;
+        readonly GameObject clockLight;
+        float clockMinutes;
         readonly Color chalk=C("FFF8DA"), yellow=C("FFBC2D"), rail=C("25455E"), red=C("F84A42"), mint=C("3EBEAA");
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
         public static readonly string[] Paints={"FF911F","F23450","10D3C2","FFF4DE","4169FF","A650F3","27334B","D1F244"};
@@ -27,7 +30,7 @@ namespace Kiyi
             Road();
             Blocks();
             Props();
-            ClockSquare();
+            (hourHand,minuteHand,clockLight)=ClockSquare();
             FishMarket();
             Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
             Wheel=FerrisWheel();
@@ -245,7 +248,7 @@ namespace Kiyi
             g.Bake(Root,"Kent mobilyaları",Paint);
         }
 
-        void ClockSquare()
+        (Transform Hour,Transform Minute,GameObject Light) ClockSquare()
         {
             Color sandstone=C("D6B28F"), limestone=C("EFE0C4"), copper=C("387E79"), ink=C("253649");
             g.At(40,.19f,65.75f);
@@ -268,9 +271,7 @@ namespace Kiyi
                 Vector3 dir=V(Sin(a),Cos(a),0);
                 g.Rod(dial+back*.041f+dir*(i%3==0?.308f:.354f),dial+back*.041f+dir*.403f,.016f,ink,6);
             }
-            g.Rod(dial+back*.055f,dial+V(.161f,.152f,-.055f),.036f,ink,8);
-            g.Rod(dial+back*.066f,dial+V(-.215f,.264f,-.066f),.024f,ink,8);
-            g.Rod(dial+back*.047f,dial+back*.072f,.057f,copper,10);
+            g.Rod(dial+back*.061f,dial+back*.097f,.057f,copper,10);
             foreach(float x in new[]{36f,44f})
             {
                 g.At(x,.19f,65.52f);
@@ -278,6 +279,38 @@ namespace Kiyi
                 g.Box(0,.48f,0,1.65f,.09f,.78f,limestone);
             }
             g.Bake(Root,"Saat Kulesi Meydanı",Paint);
+
+            Vector3 clockCenter=V(40,.19f+dial.y,65.75f+dial.z);
+            g.Rod(back*.051f,back*.052f,.455f,C("F9D598",1),32);
+            for(int i=0;i<12;i++)
+            {
+                float a=i*PI/6;
+                var tick=V(Sin(a),Cos(a),0);
+                var faceDepth=back*.056f;
+                g.Rod(faceDepth+tick*(i%3==0?.3f:.355f),faceDepth+tick*.402f,.015f,ink,6);
+            }
+            var face=g.Bake(Root,"Saat aydınlatması",Paint,false);
+            face.transform.localPosition=clockCenter;
+            face.SetActive(false);
+
+            Transform Hand(string name,float length,float radius,float depth)
+            {
+                g.Rod(down*.035f,up*length,radius,ink,8);
+                var hand=g.Bake(Root,name,Paint,false).transform;
+                hand.localPosition=clockCenter+back*depth;
+                return hand;
+            }
+            return (Hand("Akrep",.25f,.028f,.064f),Hand("Yelkovan",.363f,.018f,.076f),face);
+        }
+
+        public void TickClock(float evening,float seconds)
+        {
+            bool dusk=evening>.5f;
+            clockMinutes=Repeat(clockMinutes+seconds/20,720);
+            float minutes=(dusk?1115:725)+clockMinutes;
+            hourHand.localRotation=Quaternion.Euler(0,0,-Repeat(minutes,720)*.5f);
+            minuteHand.localRotation=Quaternion.Euler(0,0,-Repeat(minutes,60)*6);
+            if(clockLight.activeSelf!=dusk)clockLight.SetActive(dusk);
         }
 
         void FishMarket()

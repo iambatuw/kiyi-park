@@ -129,11 +129,13 @@ namespace Kiyi
 
         void LateUpdate()
         {
-            if(!InWorld||page==Page.Drive)
+            bool animateCity=!InWorld||page==Page.Drive;
+            if(animateCity)
             {
                 city.Wheel.Rotate(0,0,5*Time.deltaTime);
                 coast.Step(Time.deltaTime);
             }
+            city.TickClock(dusk,animateCity?Time.deltaTime:0);
             if(InWorld) DriveView();
             else if(page==Page.Inspect)PreviewInterior();
             else Showroom();

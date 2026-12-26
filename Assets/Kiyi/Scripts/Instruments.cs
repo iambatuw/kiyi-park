@@ -25,7 +25,7 @@ namespace Kiyi
             ui.Box(28,28,337,112,glass,18);
             ui.Label(free?"SERBEST SÜRÜŞ":$"SINAV  {level+1:00} / 08",50,55,18,sea);
             ui.Label(free?"Kordon":Lesson.Name,50,91,32,white);
-            ui.Label(free?$"{tourCount} park":$"{elapsed:0.0} sn",342,55,19,soft,Bold,2);
+            ui.Label(free?$"{tourCount} park":FormatSeconds(elapsed),342,55,19,soft,Bold,2);
             bool crossing=!free&&showTrace&&(level==5||level==7)&&traffic.Crossing(car);
             if(CanRewind&&(!crossing||TouchControls))RewindButton();
             if(crossing)
@@ -37,7 +37,7 @@ namespace Kiyi
             if(free)
             {
                 ui.Label(TourStop(tourStop).Name,50,122,16,soft,Regular);
-                ui.Label($"{elapsed-tourLegStart:0.0} sn",342,121,16,soft,Regular,2);
+                ui.Label(FormatSeconds(elapsed-tourLegStart),342,121,16,soft,Regular,2);
             }
             else
             {
@@ -92,7 +92,7 @@ namespace Kiyi
             if(assist&&bestDistance<1.46f)
             {
                 ui.Box(W/2-83,H-160,166,49,glass,22);
-                ui.Label($"{bestDistance:0.00} m",W/2,H-136,23,bestDistance<.5f?danger:gold,Bold,1);
+                ui.Label(FormatMetres(bestDistance),W/2,H-136,23,bestDistance<.5f?danger:gold,Bold,1);
             }
             if(hintTimer>0 && (!AtBay||distance>8||damage>0))
             {

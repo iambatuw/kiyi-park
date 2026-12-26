@@ -123,7 +123,7 @@ namespace Kiyi
                 Frame("SINAV BİTTİ",700,558,false);
                 ui.Label($"SEVİYE {level+1:00}    •    {Lesson.Name}",cx,cy-150,25,danger,Bold,1);
                 ui.Label("Üç temas yaptın. Biraz daha yavaş dene.",cx,cy-64,26,white,Regular,1);
-                ui.Label($"Süre   {elapsed:0.0} sn     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
+                ui.Label($"Süre   {FormatSeconds(elapsed)}     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
                 ui.Label("Yakın manevralarda C ile üst kameraya geç.",cx,cy+82,22,soft,Regular,1);
                 Button(cx-291,cy+124,276,65,"Ana menü",Action.Home);
                 Button(cx+12,cy+124,276,65,"Tekrar dene",Action.Again,true);
@@ -154,7 +154,7 @@ namespace Kiyi
                 ui.Label(TourStop(tourStop).Name,cx,cy-146,40,gold,Italic,1);
                 int legHits=hits-tourLegHits;
                 string contact=legHits==0?"Temassız":$"{legHits} temas";
-                ui.Label($"Bu durak    {elapsed-tourLegStart:0.0} sn    •    {contact}",cx,cy-103,20,
+                ui.Label($"Bu durak    {FormatSeconds(elapsed-tourLegStart)}    •    {contact}",cx,cy-103,20,
                     legHits==0?sea:soft,Regular,1);
             }
             else
@@ -162,12 +162,12 @@ namespace Kiyi
                 for(int i=0;i<3;i++)ui.Star(cx+(i-1)*90,cy-144+(i==1?-8:0),i==1?46:35,i<stars?gold:line);
                 bool late=elapsed>Lesson.Par;
                 string feedback=hits==0
-                    ? late?$"Temassız park. Hedefi {elapsed-Lesson.Par:0.0} sn aştın.":"Temassız park. Hedef süreyi tutturdun."
+                    ? late?$"Temassız park. Hedefi {FormatSeconds(elapsed-Lesson.Par)} aştın.":"Temassız park. Hedef süreyi tutturdun."
                     : late?"Temas ettin ve hedef süreyi aştın.":"Hedef süreyi tutturdun. Bir sonraki denemede temastan kaçın.";
                 ui.Label(feedback,cx,cy-103,20,hits==0&&!late?sea:soft,Regular,1);
             }
-            ui.Label(free?$"Tur süresi   {elapsed:0.0} sn     /     Temas   {hits}":
-                $"Süre   {elapsed:0.0} sn      /      Hedef   {Lesson.Par:0} sn      /      Temas   {hits}      /      Rekor   {times[level]:0.0} sn",
+            ui.Label(free?$"Tur süresi   {FormatSeconds(elapsed)}     /     Temas   {hits}":
+                $"Süre   {FormatSeconds(elapsed)}      /      Hedef   {Lesson.Par:0} sn      /      Temas   {hits}      /      Rekor   {FormatSeconds(times[level])}",
                 cx,cy-66,22,white,Regular,1);
             if(!free)
                 for(int i=0;i<Exams.Length;i++)

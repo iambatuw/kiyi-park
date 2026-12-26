@@ -243,7 +243,7 @@ namespace Kiyi
                 ui.Box(xx+20,yy+19,62,62,open?Alpha(main,.13f):line,15);
                 ui.Label((i+1).ToString("00"),xx+51,yy+50,34,main,Italic,1);
                 ui.Label(Exams[i].Name,xx+108,yy+35,28,main);
-                ui.Label(!open?"Kilitli":records[i]==0?$"Hedef  {Exams[i].Par:0} sn":$"En iyi  {times[i]:0.0} sn",xx+109,yy+71,19,soft,Regular);
+                ui.Label(!open?"Kilitli":records[i]==0?$"Hedef  {Exams[i].Par:0} sn":$"En iyi  {FormatSeconds(times[i])}",xx+109,yy+71,19,soft,Regular);
                 if(open)
                 {
                     for(int j=0;j<3;j++)ui.Star(xx+414+32*j,yy+50,15,j<records[i]?gold:line);

@@ -44,7 +44,7 @@ namespace Kiyi
             ui.Label($"{Total} / 24",x+171,y+347,39,white,Italic);
             ui.Label($"{perfect} / 8",x+302,y+347,39,white,Italic);
             ui.Line(x+44,y+391,x+398,y+391,2,Alpha(soft,.22f));
-            string best=done==0?"Henüz kayıt yok":$"En iyi sürelerin toplamı    {seconds:0.0} sn";
+            string best=done==0?"Henüz kayıt yok":$"En iyi sürelerin toplamı    {FormatSeconds(seconds)}";
             ui.Label(best,x+44,y+434,21,soft,Regular);
             float left=x+491;
             ui.Label("SINAV",left,y+43,17,soft);
@@ -58,7 +58,7 @@ namespace Kiyi
                 if(hot)ui.Box(left-13,yy-22,537,44,hover,10);
                 ui.Label((i+1).ToString("00"),left,yy,20,open?sea:soft);
                 ui.Label(Exams[i].Name,left+49,yy,22,open?white:soft);
-                ui.Label(times[i]>0?$"{times[i]:0.0} sn":"—",left+338,yy,21,soft,Regular,2);
+                ui.Label(times[i]>0?FormatSeconds(times[i]):"—",left+338,yy,21,soft,Regular,2);
                 for(int j=0;j<3;j++)ui.Star(left+390+36*j,yy,12,j<records[i]?gold:line);
                 if(open)Chevron(left+506,yy,8,1,hot?gold:soft,3);
             }

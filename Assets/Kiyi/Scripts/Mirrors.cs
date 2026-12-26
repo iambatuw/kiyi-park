@@ -98,7 +98,7 @@ namespace Kiyi
             }
             d.Box(18,18,proximity<1.5f?213:93,53,shade,12);
             d.Disc(43,44,8,red);
-            d.Label(proximity<1.5f?$"R    {proximity:0.00} m":"R",63,44,36,ice,Dashboard.Bold);
+            d.Label(proximity<1.5f?$"R    {Dashboard.FormatMetres(proximity)}":"R",63,44,36,ice,Dashboard.Bold);
         }
     }
 }

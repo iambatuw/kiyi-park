@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.EventSystems;
@@ -22,6 +23,10 @@ namespace Kiyi
         public float W=>rectTransform.rect.width;
         public float H=>rectTransform.rect.height;
         public const int Regular=0, Bold=1, Condensed=2, Italic=3;
+        static readonly CultureInfo Turkish=CultureInfo.GetCultureInfo("tr-TR");
+
+        public static string FormatSeconds(float seconds)=>seconds.ToString("0.0",Turkish)+" sn";
+        public static string FormatMetres(float metres)=>metres.ToString("0.00",Turkish)+" m";
 
         public static Dashboard Create(Transform root)
         {

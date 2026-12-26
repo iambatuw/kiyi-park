@@ -139,6 +139,17 @@ namespace Kiyi
         public static bool InPosition(Vehicle car,Footprint bay,bool directed) =>
             Mathf.Abs(car.Speed)<.12f && Error(car.Yaw,bay.Yaw,directed)<=9 && bay.Contains(car.Body);
 
+        public static float ParkingClearance(Footprint car,Footprint obstacle,bool reversing,float nearest)
+        {
+            if(obstacle.Distance(car.Center)>nearest+Mathf.Sqrt(car.HalfW*car.HalfW+car.HalfL*car.HalfL))
+                return nearest;
+
+            int bumper=reversing?-1:1;
+            for(int i=-1;i<=1;i++)
+                nearest=Mathf.Min(nearest,obstacle.Distance(car.Corner(i,bumper)));
+            return nearest;
+        }
+
         public static int Stars(float seconds,float par,int hits) =>
             hits>=3?0:Mathf.Max(1,3-hits-(seconds>par?1:0));
     }

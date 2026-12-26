@@ -23,6 +23,11 @@ public static class RulesTest
         Check(car.Body.Touches(new Footprint(new Vector2(8,15.17f),0,2,2)),"nose");
         Check(car.Body.Touches(new Footprint(new Vector2(9.98f,12),45,2,2)),"rotated overlap");
         Check(!car.Body.Touches(new Footprint(new Vector2(12,12),45,2,2)),"rotated miss");
+        var bumperCar=new Vehicle(0,0,90).Body;
+        var approaching=new Vehicle(-4.9f,0,90).Body;
+        Check(Math.Abs(ParkingClearance(bumperCar,approaching,true,4)-.52f)<.001f,"reverse sensor sees car behind");
+        Check(ParkingClearance(bumperCar,approaching,false,4)==4,"front sensor ignores car behind");
+        Check(ParkingClearance(bumperCar,approaching,true,.3f)==.3f,"sensor keeps nearer obstacle");
         Check(InPosition(car,bay,true),"correct orientation");
         Check(!InPosition(new Vehicle(8,12,180),bay,true),"wrong orientation");
         Check(InPosition(new Vehicle(8,12,179),bay,false),"two-way");

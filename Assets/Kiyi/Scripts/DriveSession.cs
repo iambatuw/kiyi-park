@@ -238,13 +238,11 @@ namespace Kiyi
                 bestDistance=4;
                 if(assist && (inReverse||AtBay) && Abs(car.Speed)<5.4f)
                 {
+                    var body=car.Body;
                     foreach(var b in solids)
-                    {
-                        if(b.Distance(car.Position)>6) continue;
-                        var f=car.Body;
-                        for(int i=-1;i<=1;i++)
-                            bestDistance=Min(bestDistance,b.Distance(f.Corner(i,inReverse?-1:1)));
-                    }
+                        bestDistance=ParkingClearance(body,b,inReverse,bestDistance);
+                    foreach(var bot in traffic.Cars)
+                        bestDistance=ParkingClearance(body,bot.Body,inReverse,bestDistance);
                     cueTimer-=dt;
                     if(bestDistance<1.46f&&cueTimer<=0 && Abs(car.Speed)>.09f)
                     {

@@ -65,11 +65,12 @@ def cylinder(name, center, radius, depth, material=None, axle=False, vertices=24
     return obj
 
 
-def bodywork(paint):
+def bodywork(paint, stations=None):
     # Each station specifies longitudinal position, half-width and deck height.
-    stations = [(-2.02, .725, .77), (-1.93, .774, .82), (-1.24, .788, .85),
-                (-.61, .788, .875), (.28, .786, .865), (.76, .77, .835),
-                (1.24, .767, .812), (1.93, .75, .759), (2.01, .716, .712)]
+    if stations is None:
+        stations = [(-2.02, .725, .77), (-1.93, .774, .82), (-1.24, .788, .85),
+                    (-.61, .788, .875), (.28, .786, .865), (.76, .77, .835),
+                    (1.24, .767, .812), (1.93, .75, .759), (2.01, .716, .712)]
     vertices = []
     for z, width, deck in stations:
         profile = [(-.84, .255), (-.97, .39), (-1, deck - .12), (-.92, deck - .032),
@@ -100,12 +101,15 @@ def bodywork(paint):
         bpy.data.objects.remove(cutter, do_unlink=True)
 
 
-def cabin(paint, glass, trim):
-    lower = [(-.69, -.99, .84), (.69, -.99, .84), (.69, .69, .85), (-.69, .69, .85)]
-    upper = [(-.59, -.65, 1.31), (.59, -.65, 1.31), (.58, .31, 1.31), (-.58, .31, 1.31)]
+def cabin(paint, glass, trim, lower=None, upper=None, roof_height=1.375):
+    vent_windows = lower is None
+    if lower is None:
+        lower = [(-.69, -.99, .84), (.69, -.99, .84), (.69, .69, .85), (-.69, .69, .85)]
+    if upper is None:
+        upper = [(-.59, -.65, 1.31), (.59, -.65, 1.31), (.58, .31, 1.31), (-.58, .31, 1.31)]
     vertices = [position(*point) for point in lower + upper]
     mesh('Camlar', vertices, [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], glass)
-    mesh('Tavan', [position(*p) for p in upper] + [position(x * .98, z * .96, 1.375)
+    mesh('Tavan', [position(*p) for p in upper] + [position(x * .98, z * .96, roof_height)
                                                  for x, z, _ in upper],
          [(0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0), (7, 6, 5, 4)], paint)
     for low, high in zip(lower, upper):
@@ -116,8 +120,9 @@ def cabin(paint, glass, trim):
         obj.name = 'Cam direği'
         obj.rotation_euler = (b-a).to_track_quat('Z', 'Y').to_euler()
         obj.data.materials.append(paint)
-    for side in (-1, 1):
-        solid('Kelebek camı çıtası', (.03, .022, .42), (side*.649, .17, 1.074), trim, .005)
+    if vent_windows:
+        for side in (-1, 1):
+            solid('Kelebek camı çıtası', (.03, .022, .42), (side*.649, .17, 1.074), trim, .005)
 
 
 def make_car():
@@ -186,7 +191,7 @@ def render_preview(path):
     bpy.ops.render.render(write_still=True)
 
 
-def export_car(objects, path):
+def export_car(objects, path, name='Anadol A1'):
     bpy.ops.object.select_all(action='DESELECT')
     for obj in objects:
         layer = obj.data.color_attributes.new(name='Color', type='BYTE_COLOR', domain='CORNER')
@@ -198,7 +203,7 @@ def export_car(objects, path):
     bpy.context.view_layer.objects.active = objects[0]
     bpy.ops.object.join()
     car = bpy.context.object
-    car.name = 'Anadol A1'
+    car.name = name
     bpy.context.scene.cursor.location = (0, 0, 0)
     bpy.ops.object.origin_set(type='ORIGIN_CURSOR')
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)

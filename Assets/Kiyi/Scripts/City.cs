@@ -354,13 +354,16 @@ namespace Kiyi
         {
             int n=0;
             var anadol=Resources.Load<GameObject>("AnadolA1");
+            var sahin=Resources.Load<GameObject>("Sahin");
             foreach(var b in Curriculum.FixedCars)
             {
+                var classic=b.Center==new Vector2(-26,20.5f)?anadol:
+                    b.Center==new Vector2(22,36.5f)?sahin:null;
                 Transform car;
-                if(anadol && b.Center==new Vector2(-26,20.5f))
+                if(classic)
                 {
-                    car=Object.Instantiate(anadol,Root).transform;
-                    car.name="Anadol A1";
+                    car=Object.Instantiate(classic,Root).transform;
+                    car.name=classic==anadol?"Anadol A1":"Tofaş Şahin";
                     foreach(var renderer in car.GetComponentsInChildren<MeshRenderer>())
                         renderer.sharedMaterial=Paint;
                 }

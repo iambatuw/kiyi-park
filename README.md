@@ -134,4 +134,4 @@ HTML dosyalarını etkileşimli kullanmak için kaynak klasöründeki `docs` diz
 
 Şehir ve sürülebilir otomobillerin üç boyutlu geometrisi bu proje için C# ile üretildi. Özgün müzik *Meltem* ve ses efektleri yerel olarak sentezlendi. [Barlow](Assets/Kiyi/Resources/Fonts/barlow-license.txt) ve [Barlow Condensed](Assets/Kiyi/Resources/Fonts/barlowcondensed-license.txt) yazı tipleri SIL Open Font License 1.1 kapsamındadır.
 
-Balıkçılar Sokağı’nda park hâlindeki Anadol A1, gerçek otomobilden esinlenen özgün bir Blender modeli. Model [üretim betiği](Tools/MakeAnadol.py) ile yeniden çıkarılabilir.
+Balıkçılar Sokağı’nda bir Anadol A1, kuzeydeki park ceplerinde de bir Tofaş Şahin görebilirsin. Gerçek otomobillerden esinlenen bu özgün Blender modelleri [Anadol](Tools/MakeAnadol.py) ve [Şahin](Tools/MakeSahin.py) üretim betikleriyle yeniden çıkarılabilir.

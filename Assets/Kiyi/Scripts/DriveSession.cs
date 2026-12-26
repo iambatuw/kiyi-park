@@ -14,8 +14,9 @@ namespace Kiyi
         int tourLegHits;
         readonly int[] records=new int[Exams.Length];
         readonly float[] times=new float[Exams.Length];
+        readonly HashSet<int> tourVisited=new HashSet<int>();
         bool free, assist=true, bumped, snap, inReverse, soundOff;
-        bool motionEffects=true, newBest;
+        bool motionEffects=true, newBest, tourJustCompleted;
         Indicator indicator;
         float indicatorClock;
         bool indicatorCanCancel;
@@ -130,6 +131,8 @@ namespace Kiyi
             gate=hits=stars=view=tourCount=tourStop=tourLegHits=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
             newBest=false;
+            tourVisited.Clear();
+            tourJustCompleted=false;
             SetIndicator(Indicator.Off);
             rewindSpent=false;
             ClearHistory();
@@ -167,7 +170,8 @@ namespace Kiyi
             if(free)
             {
                 tourCount++;
-                audioBus.Cue("win");
+                tourJustCompleted=tourVisited.Add(tourStop)&&tourVisited.Count==TourStopCount;
+                audioBus.Cue(tourJustCompleted?"unlock":"win");
                 Go(Page.Pass);
                 return;
             }

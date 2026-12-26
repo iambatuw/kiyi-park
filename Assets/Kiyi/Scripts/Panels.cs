@@ -43,6 +43,7 @@ namespace Kiyi
             if(page==Page.TourStops)
             {
                 Frame("PARK DURAKLARI",906,620,true);
+                ui.Label($"{tourVisited.Count} / {TourStopCount} durakta park ettin",cx,cy-198,18,sea,Regular,1);
                 int rows=(TourStopCount+1)/2;
                 float spacing=Min(59,350f/rows),height=spacing-11;
                 for(int i=0;i<TourStopCount;i++)
@@ -54,6 +55,12 @@ namespace Kiyi
                     ui.Box(x,y,394,height,hot?gold:current?hover:Alpha(soft,.11f),10);
                     ui.Label((i+1).ToString("00"),x+16,middle,17,hot?ink:sea);
                     ui.Label(TourStop(i).Name,x+57,middle,22,hot?ink:white);
+                    if(tourVisited.Contains(i))
+                    {
+                        Color check=hot?ink:sea;
+                        ui.Line(P(x+333,middle),P(x+339,middle+5),2.6f,check);
+                        ui.Line(P(x+339,middle+5),P(x+348,middle-5),2.6f,check);
+                    }
                     if(current)ui.Disc(x+369,middle,4,hot?ink:sea);
                 }
                 ui.Label("Q / E veya yön pedi ile seç. Enter ile hedefle.",cx,cy+204,19,soft,Regular,1);
@@ -141,7 +148,7 @@ namespace Kiyi
             ui.Box(cx-424,cy-342,848,684,Tint("10243C"),30);
             ui.Label(free?$"SERBEST SÜRÜŞ    /    {tourCount}. PARK":$"SEVİYE  {level+1:00} / {Exams.Length:00}    •    {Lesson.Name}",cx,cy-295,22,sea,Bold,1);
             if(!free&&newBest)ui.Label("YENİ REKOR",cx+389,cy-295,16,gold,Bold,2);
-            ui.Label(final?"EHLİYET SENİN!":"PARK TAMAM!",cx,cy-235,64,white,Italic,1);
+            ui.Label(final?"EHLİYET SENİN!":free&&tourJustCompleted?"TUR TAMAM!":"PARK TAMAM!",cx,cy-235,64,white,Italic,1);
             if(free)
             {
                 ui.Label(TourStop(tourStop).Name,cx,cy-146,40,gold,Italic,1);
@@ -169,7 +176,7 @@ namespace Kiyi
             ui.Label(final?"SÜRÜŞ OKULU":free?"SIRADAKİ CEP":$"SIRADAKİ SEVİYE    /    {NextLevel+1:00}",cx,cy+25,18,sea,Bold,1);
             ui.Label(final?$"{Total} / {Exams.Length*3} yıldız":free?TourStop(NextTourStop).Name:next.Name,cx,cy+63,36,white,Italic,1);
             ui.Label(final?"Tüm seviyeleri geçtin. Sürelerini karnende inceleyebilirsin.":
-                free?"Şehir turuna kaldığın yerden devam et.":next.Hint,cx,cy+106,21,white,Regular,1);
+                free?$"{tourVisited.Count} / {TourStopCount} durakta park ettin.":next.Hint,cx,cy+106,21,white,Regular,1);
             Button(cx-375,cy+154,750,74,final?"Sürüş karnem":free?"Sıradaki cebe git":$"{NextLevel+1}. seviyeye geç",Action.Next,true,true);
             ui.Label("ENTER",cx+274,cy+191,18,ink,Bold,1);
             float width=free?364:236;

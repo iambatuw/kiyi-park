@@ -19,7 +19,8 @@ void Check(bool ok,string label){if(!ok)throw new System.Exception(label+" faile
 void Click(string name)=>Call("Command",(int)System.Enum.Parse(tp.GetNestedType("Action",System.Reflection.BindingFlags.NonPublic),name));
 string Park(int n){
     var b=(Kiyi.Driving.Footprint)targetBay.GetValue(g);
-    Set("gate",exams[n].Route.Length);Call("MarkRoute");
+    if(!(bool)Get("free"))Set("gate",exams[n].Route.Length);
+    Call("MarkRoute");
     Set("car",new Kiyi.Driving.Vehicle(b.Center.x,b.Center.y,b.Yaw));
     Set("throttle",0f);Set("turn",0f);Set("handbrake",false);
     for(int i=0;i<120&&Page()=="Drive";i++)Call("Simulate",.01f);
@@ -46,6 +47,8 @@ try{
         int next=(n+1)%stops;
         var hud=Park(0);
         Check(Page()=="Pass"&&(int)Get("tourStop")==n&&hud.Contains(Kiyi.Curriculum.TourStop(next).Name),"Free drive waits and previews the next bay");
+        Check(hud.Contains($"{n+1} / {stops} durakta park ettin")&&(hud.Contains("TUR TAMAM!")== (n==stops-1)),
+            "Tour progress counts each bay and celebrates the final new stop");
         Click("Next");
         Check(Page()=="Drive"&&(int)Get("tourStop")==next&&(int)Get("tourCount")==n+1&&
             (int)Get("level")==lastExam,"Free drive follows order without changing the exam");
@@ -62,6 +65,9 @@ try{
     Check(Page()=="Drive"&&(int)Get("tourStop")==stops-1&&(int)Get("tourCount")==stops&&
         ((Kiyi.Driving.Vehicle)Get("car")).Position==position&&(float)Get("elapsed")==elapsed,
         "Choosing a bay changes only the destination");
+    var repeatHud=Park(0);
+    Check(repeatHud.Contains($"{stops} / {stops} durakta park ettin")&&!repeatHud.Contains("TUR TAMAM!"),
+        "Parking again at a visited bay does not award a second tour completion");
 }finally{
     for(int i=0;i<stars.Length;i++){
         if(saved[i].s<0)PlayerPrefs.DeleteKey("KP.stars."+i);else PlayerPrefs.SetInt("KP.stars."+i,saved[i].s);

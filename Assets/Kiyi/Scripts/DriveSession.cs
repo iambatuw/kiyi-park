@@ -448,8 +448,12 @@ namespace Kiyi
             lift=Lerp(lift,target,1-Exp(-dt*6));
             var center=car.Position.Ground();
             float pitch=Lerp(26,82,lift);
-            var rotation=Quaternion.Euler(pitch,angle,0);
+            bool photoView=page==Page.Photo;
+            float orbitPitch=photoView?Clamp(pitch+photoPitch,11,85):pitch;
+            float orbitYaw=photoView?angle+photoYaw:angle;
+            var rotation=Quaternion.Euler(orbitPitch,orbitYaw,0);
             float distance=Lerp(10.65f+speed*.13f,15.2f,lift);
+            if(photoView)distance*=photoRadius;
             var pivot=center+Ahead(angle).Ground()*(Lerp(2.28f,0,lift)+speed*.04f)+Vector3.up*.25f;
             if(AtBay)
             {

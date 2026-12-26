@@ -21,6 +21,7 @@ namespace Kiyi
         InputAction signalLeft,signalRight,hazards,photo;
         float throttle,turn,analogThrottle,analogTurn;
         int tourChoice;
+        float photoYaw,photoPitch,photoRadius;
         bool handbrake,heldBrake;
         public bool TouchControls {get;set;}=Application.isMobilePlatform;
 
@@ -124,11 +125,28 @@ namespace Kiyi
             if(page==Page.Photo)
             {
                 if(photo.WasPressedThisFrame()||cancel.WasPressedThisFrame())Go(Page.Drive);
-                else if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
+                else
+                {
+                    if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
+                    var mouse=Mouse.current;
+                    if(mouse!=null&&view!=1)
+                    {
+                        if(mouse.rightButton.isPressed)
+                        {
+                            Vector2 delta=mouse.delta.ReadValue();
+                            photoYaw=Repeat(photoYaw+delta.x*.24f,360);
+                            photoPitch=Clamp(photoPitch-delta.y*.19f,-60,60);
+                        }
+                        photoRadius=Clamp(photoRadius-mouse.scroll.ReadValue().y*.001f,.55f,1.65f);
+                    }
+                }
                 return;
             }
             if(page==Page.Drive&&!rewinding&&photo.WasPressedThisFrame())
             {
+                photoYaw=photoPitch=0;
+                photoRadius=1;
+                rearView=false;
                 Go(Page.Photo);
                 return;
             }

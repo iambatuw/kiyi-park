@@ -53,7 +53,7 @@ namespace Kiyi
             Transform shadow=g.Bake(city.Root,"Trafik gölgesi",city.Shade,false).transform;
             for(int i=0;i<Count*2;i++)
             {
-                var art=SportsCar.Create(city.Root,city.Paint,i%3,Geo.C(City.Paints[(i*5+3)%8]),0,false);
+                var art=SportsCar.Create(city.Root,city.Paint,i%3,Geo.C(City.Paints[(i*5+3)%8]),0,false,liveTraffic:true);
                 Cars.Add(new Driver { Art=art,Lane=i<Count?1:-1,Preferred=5.9f+(i*3%4)*.45f,
                     Shadow=i==0?shadow:Object.Instantiate(shadow,city.Root) });
             }
@@ -68,6 +68,7 @@ namespace Kiyi
                 a.Speed=a.Preferred;
                 if(At(a.Distance,a.Lane).Touches(avoid,6f)) a.Distance-=a.Lane*13;
                 a.Body=At(a.Distance,a.Lane);
+                a.Art.SetBrakeLights(false);
                 Move(a);
             }
         }
@@ -85,6 +86,7 @@ namespace Kiyi
                 a.Distance=samples[i].x;
                 a.Speed=samples[i].y;
                 a.Body=At(a.Distance,a.Lane);
+                a.Art.SetBrakeLights(a.Speed<=.1f);
                 Move(a);
             }
         }
@@ -122,11 +124,13 @@ namespace Kiyi
                         break;
                     }
                 }
+                float previousSpeed=a.Speed;
                 a.Speed=MoveTowards(a.Speed,limit,(limit>a.Speed?2.2f:11.3f)*dt);
                 float next=Repeat(a.Distance+dt*a.Lane*a.Speed,length);
                 var candidate=At(next,a.Lane);
                 if(candidate.Touches(player,.05f) || candidate.Touches(front.Body,.5f)) a.Speed=0;
                 else {a.Distance=next;a.Body=candidate;}
+                a.Art.SetBrakeLights(a.Speed<=.1f||previousSpeed-a.Speed>dt*1.4f);
                 Move(a);
             }
         }

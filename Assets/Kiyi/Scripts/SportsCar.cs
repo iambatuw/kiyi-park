@@ -33,6 +33,7 @@ namespace Kiyi
         }
 
         static readonly RunningGear[] Gear = new RunningGear[3];
+        static readonly Mesh[] TrafficBrakes = new Mesh[3];
         static readonly Dictionary<int, Shell> Shells = new Dictionary<int, Shell>();
         static readonly List<int> Recent = new List<int>();
         static readonly string[] Names = { "Eksen R", "Rota 86", "Çakıl RS" };
@@ -50,13 +51,13 @@ namespace Kiyi
         }
 
         public static SportsCar Create(Transform parent, Material finish, int model, Color paint,
-                                       int livery, bool detailed)
+                                       int livery, bool detailed, bool liveTraffic = false)
         {
             return new SportsCar(parent, finish, Mathf.Clamp(model, 0, 2), paint,
-                                 Mathf.Clamp(livery, 0, 3), detailed);
+                                 Mathf.Clamp(livery, 0, 3), detailed, liveTraffic);
         }
 
-        SportsCar(Transform parent, Material finish, int model, C paint, int livery, bool detailed)
+        SportsCar(Transform parent, Material finish, int model, C paint, int livery, bool detailed, bool liveTraffic)
         {
             Root = Child(parent, Names[model]);
             int key = (paint.r << 16) | (paint.g << 8) | paint.b | (model << 24)
@@ -72,7 +73,17 @@ namespace Kiyi
                     Gear[model] = maker.MakeGear();
             }
             body = Child(Root, "Gövde", shell.mesh, finish);
-            if (!detailed) return;
+            if (!detailed)
+            {
+                if (liveTraffic)
+                {
+                    if (TrafficBrakes[model] == null)
+                        TrafficBrakes[model] = new Coachwork(model,paint,livery,false).MakeBrakeLights();
+                    stops = Child(body,"Fren",TrafficBrakes[model],finish).gameObject;
+                    stops.SetActive(false);
+                }
+                return;
+            }
             KeepRecent(key, shell, body);
 
             var gear = Gear[model];
@@ -149,11 +160,16 @@ namespace Kiyi
             body.localRotation = tilt;
             V centre = Y * .36f;
             body.localPosition = centre - tilt * centre;
-            if (stops.activeSelf != braking) stops.SetActive(braking);
+            SetBrakeLights(braking);
             if (reversing.activeSelf != reverse) reversing.SetActive(reverse);
             bool left = (lit & Indicator.Left)!=0, right = (lit & Indicator.Right)!=0;
             if (signalLeft.activeSelf != left) signalLeft.SetActive(left);
             if (signalRight.activeSelf != right) signalRight.SetActive(right);
+        }
+
+        public void SetBrakeLights(bool braking)
+        {
+            if (stops && stops.activeSelf != braking) stops.SetActive(braking);
         }
 
         static float L(float a, float b, float t) => a + (b - a) * t;
@@ -449,22 +465,27 @@ namespace Kiyi
             {
                 var rim = new Geometry();
                 var brakes = new Geometry();
-                var stop = new Geometry();
                 var reverse = new Geometry();
                 var left = new Geometry();
                 var right = new Geometry();
                 Wheel(rim);
                 Caliper(brakes);
-                RearLights(stop, true);
                 ReverseLights(reverse, true);
                 IndicatorLenses(left,-1,true);
                 IndicatorLenses(right,1,true);
                 return new RunningGear
                 {
                     wheel = rim.Bake("Jant ve lastik"), caliper = brakes.Bake("Kaliper"),
-                    stops = stop.Bake("Fren lambası"), reversing = reverse.Bake("Geri lambası"),
+                    stops = MakeBrakeLights(), reversing = reverse.Bake("Geri lambası"),
                     signalLeft = left.Bake("Sol sinyal lambası"), signalRight = right.Bake("Sağ sinyal lambası")
                 };
+            }
+
+            public Mesh MakeBrakeLights()
+            {
+                var lamps=new Geometry();
+                RearLights(lamps,true);
+                return lamps.Bake("Fren lambası");
             }
 
             // Corners of the front and rear fascias wrap onto the wings.

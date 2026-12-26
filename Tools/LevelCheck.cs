@@ -3,6 +3,7 @@ var g=UnityEngine.Object.FindAnyObjectByType<Kiyi.KiyiGame>();
 if(!g||!UnityEngine.Application.isPlaying)throw new System.Exception("Not playing");
 var flags=(System.Reflection.BindingFlags)52;
 var tp=g.GetType();
+var targetBay=tp.GetProperty("TargetBay",flags);
 object Get(string name)=>tp.GetField(name,flags).GetValue(g);
 void Set(string name,object v)=>tp.GetField(name,flags).SetValue(g,v);
 void Call(string name,params object[] args)=>tp.GetMethod(name,flags).Invoke(g,args);
@@ -17,7 +18,7 @@ var log=new System.Collections.Generic.List<string>();
 void Check(bool ok,string label){if(!ok)throw new System.Exception(label+" failed. "+string.Join(" / ",log));log.Add(label);}
 void Click(string name)=>Call("Command",(int)System.Enum.Parse(tp.GetNestedType("Action",System.Reflection.BindingFlags.NonPublic),name));
 string Park(int n){
-    var b=exams[n].Bay;
+    var b=(Kiyi.Driving.Footprint)targetBay.GetValue(g);
     Set("gate",exams[n].Route.Length);Call("MarkRoute");
     Set("car",new Kiyi.Driving.Vehicle(b.Center.x,b.Center.y,b.Yaw));
     Set("throttle",0f);Set("turn",0f);Set("handbrake",false);
@@ -39,8 +40,16 @@ try{
         Check(next==n?Page()=="Report":Page()=="Drive"&&(int)Get("level")==next&&(int)Get("gate")==0&&(float)Get("elapsed")==0,"Advance");
     }
     g.StartLesson(-1);
-    Park(0);Check(Page()=="Pass"&&(int)Get("level")==0,"Free drive waits");
-    Click("Next");Check(Page()=="Drive"&&(int)Get("level")==1&&(int)Get("tourCount")==1,"Free drive follows order");
+    int lastExam=(int)Get("level");
+    int stops=Kiyi.Curriculum.TourStopCount;
+    for(int n=0;n<stops;n++){
+        int next=(n+1)%stops;
+        var hud=Park(0);
+        Check(Page()=="Pass"&&(int)Get("tourStop")==n&&hud.Contains(Kiyi.Curriculum.TourStop(next).Name),"Free drive waits and previews the next bay");
+        Click("Next");
+        Check(Page()=="Drive"&&(int)Get("tourStop")==next&&(int)Get("tourCount")==n+1&&
+            (int)Get("level")==lastExam,"Free drive follows order without changing the exam");
+    }
 }finally{
     for(int i=0;i<stars.Length;i++){
         if(saved[i].s<0)PlayerPrefs.DeleteKey("KP.stars."+i);else PlayerPrefs.SetInt("KP.stars."+i,saved[i].s);

@@ -34,7 +34,7 @@ Sabah konilerin arasından geçerek başla, çarşıda geri manevra yap, gün ba
 | <kbd>Tab</kbd> | Seviyeleri aç |
 | <kbd>Esc</kbd> | Ana menüye dön. **Devam et** ile açtığın son seviyeye git |
 
-Serbest sürüşte de oyun her parkın ardından seçimini bekler. <kbd>Enter</kbd> ile aynı araçla sıradaki cebe devam edersin. Bu modda sınav yıldızı kazanılmaz.
+Serbest sürüşte oyun her parkın ardından seçimini bekler. <kbd>Enter</kbd> ile aynı araçla sıradaki cebe devam edersin. Turda Balıkçılar Sokağı, Akademi Avlusu ve Marina Caddesi dâhil 11 park durağı var. Son cepten sonra tur başa döner. Bu modda sınav yıldızı kazanılmaz.
 
 Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve araç seçimi bilgisayarında saklanır. Unity editörü ve Windows sürümü kendi kayıtlarını kullanır.
 

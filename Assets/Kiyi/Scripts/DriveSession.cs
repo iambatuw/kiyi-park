@@ -10,7 +10,7 @@ namespace Kiyi
     {
         enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report }
         Page page, back;
-        int level, unlocked, gate, hits, stars, view, tourCount;
+        int level, unlocked, gate, hits, stars, view, tourCount, tourStop;
         readonly int[] records=new int[Exams.Length];
         readonly float[] times=new float[Exams.Length];
         bool free, assist=true, bumped, snap, inReverse, soundOff;
@@ -29,11 +29,13 @@ namespace Kiyi
         GameObject routeArt;
         int routeIndex=-1;
         Lesson Lesson => Exams[level];
+        Footprint TargetBay => free?TourStop(tourStop).Bay:Lesson.Bay;
+        int NextTourStop => (tourStop+1)%TourStopCount;
         bool AtBay => free || gate==Lesson.Route.Length;
         bool InWorld => page==Page.Drive||page==Page.Paused||page==Page.Pass||page==Page.Fail||
             ((page==Page.Controls||page==Page.Settings)&&back==Page.Paused);
         Checkpoint Next => Lesson.Route[gate];
-        Vector2 Destination => AtBay ? Lesson.Bay.Center:Next.Point;
+        Vector2 Destination => AtBay ? TargetBay.Center:Next.Point;
         int Total { get {int score=0; foreach(int n in records)score+=n;return score;} }
 
         void SetUpGame()
@@ -106,7 +108,7 @@ namespace Kiyi
         public void StartLesson(int index)
         {
             free=index<0;
-            level=free?0:Clamp(index,0,unlocked);
+            if(!free)level=Clamp(index,0,unlocked);
             car=free?Cruise:Lesson.Start;
             foreach(var bot in traffic.Cars)
             {
@@ -115,7 +117,7 @@ namespace Kiyi
             }
             traffic.Reset(car.Body);
             elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=0;
-            gate=hits=stars=view=tourCount=0;
+            gate=hits=stars=view=tourCount=tourStop=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
             rewindSpent=false;
             ClearHistory();
@@ -162,12 +164,12 @@ namespace Kiyi
                 else StartLesson(NextLevel);
                 return;
             }
-            level=NextLevel;
+            tourStop=NextTourStop;
             parked=0;
             ClearHistory();
             Go(Page.Drive);
             MarkRoute();
-            Flash($"Sıradaki cep  •  {Lesson.Name}",3);
+            Flash($"Sıradaki cep  •  {TourStop(tourStop).Name}",3);
         }
 
         bool Blocked(Footprint body,float margin=0)
@@ -216,7 +218,7 @@ namespace Kiyi
             }
             else
             {
-                if(InPosition(car,Lesson.Bay,Lesson.Directed&&!free)) parked+=dt;
+                if(InPosition(car,TargetBay,!free&&Lesson.Directed)) parked+=dt;
                 else parked=0;
                 if(parked>=1.15f) Pass();
             }
@@ -331,7 +333,7 @@ namespace Kiyi
             arrow.gameObject.SetActive(AtBay&&!free&&Lesson.Directed);
             if(AtBay)
             {
-                var b=Lesson.Bay;
+                var b=TargetBay;
                 goal.SetPositionAndRotation(b.Center.Ground(.03f),Quaternion.Euler(0,b.Yaw,0));
                 goal.localScale=new Vector3(b.HalfW,1,b.HalfL);
                 arrow.SetPositionAndRotation(b.Center.Ground(.033f),goal.rotation);

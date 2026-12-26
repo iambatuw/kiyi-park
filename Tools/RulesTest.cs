@@ -117,6 +117,25 @@ public static class RulesTest
                 Check(clear,lesson.Name+" gate");
             }
         }
+        for(int i=0;i<Curriculum.TourStopCount;i++)
+        {
+            var (name,tourBay)=Curriculum.TourStop(i);
+            if(i<Curriculum.Exams.Length)
+            {
+                Check(name==Curriculum.Exams[i].Name && tourBay.Center==Curriculum.Exams[i].Bay.Center,"existing tour stop order");
+                continue;
+            }
+            Check(Curriculum.Lots.Exists(lot=>lot.Contains(tourBay)),name+" road markings");
+            var carInBay=new Vehicle(tourBay.Center.x,tourBay.Center.y,tourBay.Yaw);
+            Check(InPosition(carInBay,tourBay,false),name+" parking space");
+            for(int metres=0;metres<=8;metres++)
+            {
+                carInBay.Position=tourBay.Center-tourBay.Forward*metres;
+                bool clear=true;
+                foreach(var obstacle in Curriculum.Solids()) clear&=!carInBay.Body.Touches(obstacle,.1f);
+                Check(clear,name+" clear approach at "+metres+" m");
+            }
+        }
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         Console.WriteLine("Passed "+n+" rules.");
     }

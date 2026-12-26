@@ -62,6 +62,17 @@ namespace Kiyi
         };
 
         public static readonly Vehicle Cruise=new Vehicle(-16,-57.6f,90);
+        static readonly (string Name,Footprint Bay)[] ExtraTourStops={
+            ("Balıkçılar Sokağı",Slot(-22,20.5f)),
+            ("Akademi Avlusu",Slot(9.5f,18,-90)),
+            ("Marina Caddesi",Slot(15.8f,-33,90))
+        };
+
+        public static int TourStopCount => Exams.Length+ExtraTourStops.Length;
+
+        public static (string Name,Footprint Bay) TourStop(int index) => index<Exams.Length
+            ? (Exams[index].Name,Exams[index].Bay) : ExtraTourStops[index-Exams.Length];
+
         public static readonly List<Footprint> Lots = new List<Footprint>();
         public static readonly List<Footprint> FixedCars = new List<Footprint>();
         public static readonly List<Vector2> Cones = new List<Vector2>();

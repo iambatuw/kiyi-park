@@ -118,7 +118,7 @@ namespace Kiyi
             ui.Label(free?$"SERBEST SÜRÜŞ    /    {tourCount}. PARK":$"SEVİYE  {level+1:00} / {Exams.Length:00}    •    {Lesson.Name}",cx,cy-295,22,sea,Bold,1);
             ui.Label(final?"EHLİYET SENİN!":"PARK TAMAM!",cx,cy-235,64,white,Italic,1);
             if(free)
-                ui.Label(Lesson.Name,cx,cy-146,40,gold,Italic,1);
+                ui.Label(TourStop(tourStop).Name,cx,cy-146,40,gold,Italic,1);
             else
                 for(int i=0;i<3;i++)ui.Star(cx+(i-1)*90,cy-144+(i==1?-8:0),i==1?46:35,i<stars?gold:line);
             ui.Label(free?$"Tur süresi   {elapsed:0.0} sn     /     Temas   {hits}":
@@ -129,7 +129,7 @@ namespace Kiyi
                     ui.Box(cx-372+i*93,cy-29,87,7,records[i]>0?sea:i==NextLevel?gold:line,3);
             ui.Box(cx-375,cy-2,750,138,hover,18);
             ui.Label(final?"SÜRÜŞ OKULU":free?"SIRADAKİ CEP":$"SIRADAKİ SEVİYE    /    {NextLevel+1:00}",cx,cy+25,18,sea,Bold,1);
-            ui.Label(final?$"{Total} / {Exams.Length*3} yıldız":next.Name,cx,cy+63,36,white,Italic,1);
+            ui.Label(final?$"{Total} / {Exams.Length*3} yıldız":free?TourStop(NextTourStop).Name:next.Name,cx,cy+63,36,white,Italic,1);
             ui.Label(final?"Tüm seviyeleri geçtin. Sürelerini karnende inceleyebilirsin.":
                 free?"Şehir turuna kaldığın yerden devam et.":next.Hint,cx,cy+106,21,white,Regular,1);
             Button(cx-375,cy+154,750,74,final?"Sürüş karnem":free?"Sıradaki cebe git":$"{NextLevel+1}. seviyeye geç",Action.Next,true,true);

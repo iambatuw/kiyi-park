@@ -34,7 +34,7 @@ namespace Kiyi
                 ui.Disc(52,173,7,danger);
                 ui.Label("Trafiğe dikkat",72,173,22,gold);
             }
-            if(free)ui.Label("Şehir turu",50,122,16,soft,Regular);
+            if(free)ui.Label(TourStop(tourStop).Name,50,122,16,soft,Regular);
             else
             {
                 ui.Label("TEMAS",50,122,15,soft);
@@ -58,7 +58,7 @@ namespace Kiyi
             }
             if(AtBay && distance<8.7f)
             {
-                var b=Lesson.Bay;
+                var b=TargetBay;
                 float error=Error(car.Yaw,b.Yaw,Lesson.Directed&&!free);
                 bool inside=b.Contains(car.Body);
                 if(error>9)HeadingAid(b,error,distance,cueY);

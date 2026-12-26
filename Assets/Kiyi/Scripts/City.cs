@@ -27,6 +27,7 @@ namespace Kiyi
             Road();
             Blocks();
             Props();
+            ClockSquare();
             Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
             Wheel=FerrisWheel();
             ParkedCars();
@@ -126,7 +127,7 @@ namespace Kiyi
                         g.Bake(Root,label+" • "+(++count),Paint);
                 }
             }
-            Row("Kuzey caddesi",0,70,180,120,11,1,3,2,5,0,6,7,4,3,2);
+            Row("Kuzey caddesi",0,72.5f,180,120,11,1,3,2,5,0,6,7,4,3,2);
             Row("Günbatımı",-70,0,90,123,11,6,1,3,2,0,7,5,4,6,3);
             Row("Gündoğumu",70,0,-90,123,11,2,4,0,7,3,5,2,3,6,1);
             Row("Sürüş akademisi",41.65f,27.5f,-90,39,9,2,0,5);
@@ -162,7 +163,8 @@ namespace Kiyi
             }
             for(int j=-5;j<=5;j++)
             {
-                Garden(j*11,62.7f,j%3==0);
+                if(j*11<Curriculum.SquareWest||j*11>Curriculum.SquareEast)
+                    Garden(j*11,62.7f,j%3==0);
                 Garden(j*11,-63.2f,true);
                 if(j==5) continue;
                 g.At(j*11+5.5f,.16f,-62,0);Seafront.LightPole(g,j);
@@ -194,6 +196,41 @@ namespace Kiyi
                 g.Box(.27f,2.77f,.08f,.16f,.4f,.04f,chalk);
             }
             g.Bake(Root,"Kent mobilyaları",Paint);
+        }
+
+        void ClockSquare()
+        {
+            Color sandstone=C("D6B28F"), limestone=C("EFE0C4"), copper=C("387E79"), ink=C("253649");
+            g.At(40,.19f,65.75f);
+            g.Box(0,.19f,0,2.25f,.38f,1.76f,sandstone);
+            g.Box(0,1.6f,0,1.69f,2.8f,1.3f,limestone);
+            for(int i=0;i<4;i++)g.Box(0,.69f+i*.53f,-.659f,1.69f,.025f,.022f,sandstone);
+            g.Box(0,3.08f,0,1.88f,.19f,1.54f,sandstone);
+            g.Box(0,3.79f,0,1.58f,1.31f,1.22f,limestone);
+            g.Box(0,4.49f,0,1.84f,.17f,1.47f,sandstone);
+            g.Cone(up*4.57f,up*5.36f,1.02f,.045f,copper,4);
+            g.Rod(up*5.35f,up*5.68f,.045f,rail,8);
+            g.Ball(up*5.67f,V(.17f,.17f,.17f),yellow,8,5);
+
+            Vector3 dial=V(0,3.82f,-.629f);
+            g.Rod(dial,dial-back*.014f,.53f,sandstone,32);
+            g.Rod(dial,dial+back*.03f,.46f,chalk,32);
+            for(int i=0;i<12;i++)
+            {
+                float a=i*PI/6;
+                Vector3 dir=V(Sin(a),Cos(a),0);
+                g.Rod(dial+back*.041f+dir*(i%3==0?.308f:.354f),dial+back*.041f+dir*.403f,.016f,ink,6);
+            }
+            g.Rod(dial+back*.055f,dial+V(.161f,.152f,-.055f),.036f,ink,8);
+            g.Rod(dial+back*.066f,dial+V(-.215f,.264f,-.066f),.024f,ink,8);
+            g.Rod(dial+back*.047f,dial+back*.072f,.057f,copper,10);
+            foreach(float x in new[]{36f,44f})
+            {
+                g.At(x,.19f,65.52f);
+                g.Box(0,.23f,0,1.55f,.46f,.7f,sandstone);
+                g.Box(0,.48f,0,1.65f,.09f,.78f,limestone);
+            }
+            g.Bake(Root,"Saat Kulesi Meydanı",Paint);
         }
 
         Transform FerrisWheel()

@@ -128,6 +128,7 @@ public static class RulesTest
             Check(Curriculum.Lots.Exists(lot=>lot.Contains(tourBay)),name+" road markings");
             var carInBay=new Vehicle(tourBay.Center.x,tourBay.Center.y,tourBay.Yaw);
             Check(InPosition(carInBay,tourBay,false),name+" parking space");
+            if(tourBay.Center==Curriculum.SquareBay.Center)continue;
             for(int metres=0;metres<=8;metres++)
             {
                 carInBay.Position=tourBay.Center-tourBay.Forward*metres;
@@ -136,8 +137,26 @@ public static class RulesTest
                 Check(clear,name+" clear approach at "+metres+" m");
             }
         }
+        ClockSquare();
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         Console.WriteLine("Passed "+n+" rules.");
+    }
+
+    static void ClockSquare()
+    {
+        var car=new Vehicle(46,57.62f,-90){Speed=1.6f};
+        var obstacles=new System.Collections.Generic.List<Footprint>(Curriculum.Solids());
+        bool clear=true;
+        void Tick(float steer,bool brake)
+        {
+            car.Step(1.6f/15.25f,steer,brake,.01f);
+            foreach(var obstacle in obstacles)clear&=!car.Body.Touches(obstacle,.1f);
+        }
+        for(int i=0;i<254;i++)Tick(1,false);
+        for(int i=0;i<300 && car.Yaw>-82;i++)Tick(-1,false);
+        for(int i=0;i<25 && car.Speed>0;i++)Tick(0,true);
+        Check(clear,"clock square can be entered from the north boulevard without contact");
+        Check(InPosition(car,Curriculum.SquareBay,false),"clock square can be parked in");
     }
 
     static void Route(int index)

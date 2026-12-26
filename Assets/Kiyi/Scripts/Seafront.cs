@@ -110,6 +110,51 @@ namespace Kiyi
             }
         }
 
+        public static void FishStall(Geo g,Color canvas,bool tallCrates)
+        {
+            foreach(float x in new[]{-1.11f,1.11f})
+            {
+                g.Rod(V(x,0,-.56f),V(x,2.48f,-.56f),.037f,Iron,6);
+                g.Rod(V(x,0,.58f),V(x,2.13f,.58f),.037f,Iron,6);
+                g.Box(x/2,.43f,0,1.08f,.76f,.84f,Wood);
+                for(int slat=0;slat<3;slat++)
+                    g.Box(x/2,.25f+slat*.21f,.433f,1.055f,.032f,.027f,Iron);
+            }
+            g.Box(0,.86f,0,2.24f,.12f,.99f,Cream);
+            for(int i=0;i<9;i++)
+            {
+                float a=-1.22f+i*.271f,b=a+.271f;
+                Color cloth=i%3==1?Cream:canvas;
+                var rearLeft=V(a,2.53f,-.66f);var frontLeft=V(a,2.1f,.83f);
+                var rearRight=V(b,2.53f,-.66f);var frontRight=V(b,2.1f,.83f);
+                g.Quad(rearLeft,frontLeft,frontRight,rearRight,cloth);
+                g.Quad(rearRight,frontRight,frontLeft,rearLeft,cloth);
+                g.Quad(V(a,1.92f,.83f),V(b,1.92f,.83f),V(b,2.1f,.83f),V(a,2.1f,.83f),cloth);
+            }
+
+            g.Box(-.43f,1.42f,.64f,1.17f,.33f,.055f,Iron);
+            g.Tri(V(-.85f,1.42f,.671f),V(-1.01f,1.56f,.671f),V(-1.01f,1.28f,.671f),Cream);
+            g.Tri(V(-.91f,1.42f,.673f),V(-.21f,1.42f,.673f),V(-.57f,1.54f,.673f),Cream);
+            g.Tri(V(-.91f,1.42f,.673f),V(-.57f,1.30f,.673f),V(-.21f,1.42f,.673f),Cream);
+            g.Ball(V(-.34f,1.44f,.679f),V(.03f,.03f,.018f),Iron,6,4);
+
+            for(int tray=0;tray<3;tray++)
+            {
+                float x=(tray-1)*.69f,z=tray%2==0?.06f:-.10f;
+                g.Box(x,.96f,z,.62f,tallCrates&&tray==2?.18f:.11f,.54f,tray==0?Blue:Wood);
+                float surface=tallCrates&&tray==2?1.058f:1.023f;
+                g.Panel(x,surface,z,.56f,.47f,C("DAEAEB"));
+                for(int fish=0;fish<4;fish++)
+                {
+                    float fx=x+(fish-1.5f)*.112f,fz=z+(fish%2)*.083f-.031f;
+                    g.Ball(V(fx,surface+.018f,fz),V(.078f,.048f,.27f-fish*.018f),
+                           fish%2==0?C("758D9B",.36f):C("B8C5B6",.22f),8,4);
+                    g.Tri(V(fx,surface+.026f,fz-.09f),V(fx+.043f,surface+.026f,fz-.177f),
+                          V(fx-.043f,surface+.026f,fz-.184f),Blue);
+                }
+            }
+        }
+
         static void Sailboat(Geo g, float s, Color accent)
         {
             Vector3 P(float x,float y,float z)=>V(x,y,z)*s;

@@ -28,6 +28,7 @@ namespace Kiyi
             Blocks();
             Props();
             ClockSquare();
+            FishMarket();
             Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
             Wheel=FerrisWheel();
             ParkedCars();
@@ -231,6 +232,15 @@ namespace Kiyi
                 g.Box(0,.48f,0,1.65f,.09f,.78f,limestone);
             }
             g.Bake(Root,"Saat Kulesi Meydanı",Paint);
+        }
+
+        void FishMarket()
+        {
+            g.At(-26,.19f,25.38f,180);
+            Seafront.FishStall(g,C("287D82"),false);
+            g.At(-16.4f,.19f,25.52f,180);
+            Seafront.FishStall(g,C("A85B3E"),true);
+            g.Bake(Root,"Balıkçılar Sokağı tezgâhları",Paint);
         }
 
         Transform FerrisWheel()

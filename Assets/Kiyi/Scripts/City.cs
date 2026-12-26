@@ -108,6 +108,52 @@ namespace Kiyi
                            i%2==0?C("FF601C"):chalk,10);
             }
             g.Bake(Root,"Eğitim konileri",Paint);
+            foreach(var sign in Curriculum.StopSigns)
+            {
+                bool sidewalk=Curriculum.Islands.Exists(block=>block.Contains(sign));
+                g.At(sign.Center.Ground(sidewalk?.19f:.012f),sign.Yaw);
+                StopSign();
+            }
+            g.Bake(Root,"DUR levhaları",Paint);
+        }
+
+        void StopSign()
+        {
+            const float height=1.87f;
+            g.Box(0,.058f,0,.36f,.116f,.36f,rail);
+            g.Rod(up*.115f,up*height,.038f,rail,8);
+            Vector3 Rim(int corner,float radius,float depth)
+            {
+                float angle=(corner+.5f)*PI/4;
+                return V(radius*Cos(angle),height+radius*Sin(angle),depth);
+            }
+            for(int i=0;i<8;i++)
+            {
+                var a=Rim(i,.38f,.061f);var b=Rim(i+1,.38f,.061f);
+                var c=Rim(i,.348f,.061f);var d=Rim(i+1,.348f,.061f);
+                g.Quad(a,b,d,c,chalk);
+                g.Tri(V(0,height,.061f),c,d,red);
+                g.Quad(Rim(i+1,.38f,.022f),Rim(i,.38f,.022f),a,b,rail);
+                g.Tri(V(0,height,.022f),Rim(i+1,.38f,.022f),Rim(i,.38f,.022f),rail);
+            }
+
+            void Letter(float advance,params Vector2[] path)
+            {
+                for(int i=1;i<path.Length;i++)
+                {
+                    var a=V(advance-path[i-1].x,height-.12f+path[i-1].y,.063f);
+                    var b=V(advance-path[i].x,height-.12f+path[i].y,.063f);
+                    var edge=Cross(forward,b-a).normalized*.016f;
+                    g.Quad(a-edge,b-edge,b+edge,a+edge,chalk);
+                }
+            }
+            Letter(.266f,new Vector2(0,0),new Vector2(0,.24f),new Vector2(.095f,.24f),
+                new Vector2(.151f,.185f),new Vector2(.151f,.055f),new Vector2(.095f,0),new Vector2(0,0));
+            Letter(.072f,new Vector2(0,.24f),new Vector2(0,.043f),new Vector2(.038f,0),new Vector2(.11f,0),
+                new Vector2(.15f,.043f),new Vector2(.15f,.24f));
+            Letter(-.122f,new Vector2(0,0),new Vector2(0,.24f),new Vector2(.113f,.24f),new Vector2(.15f,.203f),
+                new Vector2(.15f,.154f),new Vector2(.11f,.119f),new Vector2(0,.119f));
+            Letter(-.122f,new Vector2(.058f,.119f),new Vector2(.166f,0));
         }
 
         void Blocks()

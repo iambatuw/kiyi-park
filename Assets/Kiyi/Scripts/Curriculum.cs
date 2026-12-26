@@ -80,6 +80,10 @@ namespace Kiyi
         public static readonly List<Footprint> FixedCars = new List<Footprint>();
         public static readonly List<Vector2> Cones = new List<Vector2>();
         public static readonly List<Footprint> Islands = new List<Footprint>();
+        public static readonly Footprint[] StopSigns={
+            Slot(-6.35f,10,0,.36f,.36f), Slot(6.35f,-10,180,.36f,.36f),
+            Slot(-6.1f,-43.75f,0,.36f,.36f), Slot(61.45f,-10,180,.36f,.36f)
+        };
 
         static Curriculum()
         {
@@ -125,6 +129,7 @@ namespace Kiyi
             foreach(var b in Islands) yield return b;
             foreach(var b in FixedCars) yield return b;
             foreach(var p in Cones) yield return new Footprint(p,0,.48f,.48f);
+            foreach(var sign in StopSigns) yield return sign;
         }
     }
 }

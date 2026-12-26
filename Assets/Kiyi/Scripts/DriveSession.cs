@@ -11,6 +11,7 @@ namespace Kiyi
         enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report, TourStops }
         Page page, back;
         int level, unlocked, gate, hits, stars, view, tourCount, tourStop;
+        int tourLegHits;
         readonly int[] records=new int[Exams.Length];
         readonly float[] times=new float[Exams.Length];
         bool free, assist=true, bumped, snap, inReverse, soundOff;
@@ -19,6 +20,7 @@ namespace Kiyi
         float indicatorClock;
         bool indicatorCanCancel;
         float elapsed, parked, held, damage, jolt, cueTimer, hintTimer, angle, lift, bestDistance, bellCooldown;
+        float tourLegStart;
         float music=.53f, effects=.8f;
         string hint;
         Traffic traffic;
@@ -124,8 +126,8 @@ namespace Kiyi
                 bot.Shadow.gameObject.SetActive(true);
             }
             traffic.Reset(car.Body);
-            elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=0;
-            gate=hits=stars=view=tourCount=tourStop=0;
+            elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=tourLegStart=0;
+            gate=hits=stars=view=tourCount=tourStop=tourLegHits=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
             newBest=false;
             SetIndicator(Indicator.Off);
@@ -203,6 +205,8 @@ namespace Kiyi
                 return;
             }
             tourStop=index;
+            tourLegStart=elapsed;
+            tourLegHits=hits;
             parked=0;
             ClearHistory();
             Go(Page.Drive);

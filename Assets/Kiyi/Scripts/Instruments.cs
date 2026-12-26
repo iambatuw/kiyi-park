@@ -34,7 +34,11 @@ namespace Kiyi
                 ui.Disc(52,173,7,danger);
                 ui.Label("Trafiğe dikkat",72,173,22,gold);
             }
-            if(free)ui.Label(TourStop(tourStop).Name,50,122,16,soft,Regular);
+            if(free)
+            {
+                ui.Label(TourStop(tourStop).Name,50,122,16,soft,Regular);
+                ui.Label($"{elapsed-tourLegStart:0.0} sn",342,121,16,soft,Regular,2);
+            }
             else
             {
                 ui.Label("TEMAS",50,122,15,soft);

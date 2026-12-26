@@ -141,7 +141,13 @@ namespace Kiyi
             if(!free&&newBest)ui.Label("YENİ REKOR",cx+389,cy-295,16,gold,Bold,2);
             ui.Label(final?"EHLİYET SENİN!":"PARK TAMAM!",cx,cy-235,64,white,Italic,1);
             if(free)
+            {
                 ui.Label(TourStop(tourStop).Name,cx,cy-146,40,gold,Italic,1);
+                int legHits=hits-tourLegHits;
+                string contact=legHits==0?"Temassız":$"{legHits} temas";
+                ui.Label($"Bu durak    {elapsed-tourLegStart:0.0} sn    •    {contact}",cx,cy-103,20,
+                    legHits==0?sea:soft,Regular,1);
+            }
             else
             {
                 for(int i=0;i<3;i++)ui.Star(cx+(i-1)*90,cy-144+(i==1?-8:0),i==1?46:35,i<stars?gold:line);

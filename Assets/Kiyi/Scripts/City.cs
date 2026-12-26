@@ -264,10 +264,19 @@ namespace Kiyi
         void ParkedCars()
         {
             int n=0;
+            var anadol=Resources.Load<GameObject>("AnadolA1");
             foreach(var b in Curriculum.FixedCars)
             {
-                var car=SportsCar.Create(Root,Paint,n%3,C(Paints[(n*5+3)%8]),0,false);
-                car.Root.SetPositionAndRotation(b.Center.Ground(),Quaternion.Euler(0,b.Yaw,0));
+                Transform car;
+                if(anadol && b.Center==new Vector2(-26,20.5f))
+                {
+                    car=Object.Instantiate(anadol,Root).transform;
+                    car.name="Anadol A1";
+                    foreach(var renderer in car.GetComponentsInChildren<MeshRenderer>())
+                        renderer.sharedMaterial=Paint;
+                }
+                else car=SportsCar.Create(Root,Paint,n%3,C(Paints[(n*5+3)%8]),0,false).Root;
+                car.SetPositionAndRotation(b.Center.Ground(),Quaternion.Euler(0,b.Yaw,0));
                 g.At(b.Center.Ground(.019f),b.Yaw);
                 g.Panel(0,0,0,2.6f,5.1f,C("303748"));
                 n++;

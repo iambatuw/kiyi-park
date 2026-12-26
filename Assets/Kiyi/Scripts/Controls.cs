@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using static UnityEngine.Mathf;
 using static Kiyi.Curriculum;
+using static Kiyi.Driving;
 
 namespace Kiyi
 {
@@ -17,6 +18,7 @@ namespace Kiyi
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160,TourStopBase=180;
         InputActionMap inputs;
         InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside,route,undo;
+        InputAction signalLeft,signalRight,hazards;
         float throttle,turn,analogThrottle,analogTurn;
         int tourChoice;
         bool handbrake,heldBrake;
@@ -54,6 +56,9 @@ namespace Kiyi
             nextCar=Button("Sonraki","e","dpad/right");
             garage=Button("Garaj","g","leftShoulder");
             menu=Button("Sınavlar","tab","select");
+            signalLeft=inputs.AddAction("Sol sinyal",InputActionType.Button,"<Keyboard>/j");
+            signalRight=inputs.AddAction("Sağ sinyal",InputActionType.Button,"<Keyboard>/k");
+            hazards=inputs.AddAction("Dörtlü",InputActionType.Button,"<Keyboard>/l");
         }
 
         void OnEnable()
@@ -137,6 +142,9 @@ namespace Kiyi
                 }
                 if(again.WasPressedThisFrame())Command((int)Action.Again);
                 if(horn.WasPressedThisFrame())Command((int)Action.Horn);
+                if(hazards.WasPressedThisFrame())SetIndicator(Indicator.Hazards);
+                else if(signalLeft.WasPressedThisFrame())SetIndicator(Indicator.Left);
+                else if(signalRight.WasPressedThisFrame())SetIndicator(Indicator.Right);
             }
             else if(page==Page.TourStops)
             {

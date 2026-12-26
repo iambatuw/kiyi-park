@@ -8,6 +8,7 @@ dosyaları bir arada tut. Oyunu KiyiPark.exe ile aç. Unity kurulu olması gerek
 Üçüncü ayrı temasta sınav biter. Geçmek için en az bir yıldız gerekir.
 Parktan sonra Enter ile sonraki seviyeye geç, R ile tekrarla veya Tab ile seviyeleri aç.
 Serbest sürüşte Enter seni aynı araçla sıradaki park cebine yönlendirir.
+Sürüş sırasında Tab ile park durakları arasından seçim yapabilirsin.
 Her parkurda en iyi süren ve yıldızların bu bilgisayara kaydedilir.
 
 W / S veya yukarı / aşağı     Gaz ve fren. Geri gitmek için S’yi basılı tut.
@@ -21,6 +22,7 @@ B                             Basılı tutarak geriye bak
 Z                             En fazla dört saniye geri sar
 F                             Sınavdaki eğitmen oklarını aç veya kapat
 H                             Korna
+J / K / L                     Sol sinyal / sağ sinyal / dörtlü
 R                             Yeniden başla
 Esc                           Duraklat veya geri dön
 G / Tab                       Ana menüden garajı veya sınavları aç

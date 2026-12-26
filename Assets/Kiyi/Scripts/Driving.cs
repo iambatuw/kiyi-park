@@ -4,6 +4,12 @@ namespace Kiyi
 {
     public static class Driving
     {
+        [System.Flags]
+        public enum Indicator { Off=0, Left=1, Right=2, Hazards=Left|Right }
+
+        public static Indicator LitIndicators(Indicator indicator,float seconds) =>
+            Mathf.Repeat(seconds,.8f)<.4f?indicator:Indicator.Off;
+
         public static Vector2 Ahead(float yaw)
         {
             float t=yaw*Mathf.Deg2Rad;

@@ -99,6 +99,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 | Sağ fare + sürükle / <kbd>B</kbd> | Kabinde serbest bakış / basılı tutarak geriye bakış |
 | <kbd>Z</kbd> | En fazla 4 saniye geri sar. Sınav başına bir kez ve +5 sn, serbest sürüşte sınırsız |
 | <kbd>F</kbd> / <kbd>H</kbd> | Eğitmen izini aç veya kapat / korna |
+| <kbd>J</kbd> / <kbd>K</kbd> / <kbd>L</kbd> | Sol sinyal / sağ sinyal / dörtlü |
 | <kbd>R</kbd> / <kbd>Esc</kbd> | Yeniden başlat / mola ver veya geri dön |
 | <kbd>G</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd> | Garaj / seviyeler / başla veya devam et |
 

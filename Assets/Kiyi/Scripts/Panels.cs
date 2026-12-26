@@ -59,10 +59,10 @@ namespace Kiyi
             }
             if(page==Page.Controls)
             {
-                Frame("KONTROLLER",906,720,true);
+                Frame("KONTROLLER",906,770,true);
                 void Row(int i,string input,string response)
                 {
-                    float y=cy-215+54*i;
+                    float y=cy-239+54*i;
                     ui.Box(cx-360,y-23,267,46,hover,10);
                     ui.Label(input,cx-226,y,22,white,Bold,1);
                     ui.Label(response,cx-57,y,23,white,Regular);
@@ -75,8 +75,9 @@ namespace Kiyi
                 Row(5,"Q / E    •    G","Yanlara bak / araç değiştir  •  Garaj");
                 Row(6,"Sağ fare tuşu + sürükle","Kokpitte serbestçe etrafa bak");
                 Row(7,"Z    •    D-pad aşağı","4 sn geri sar. Sınavda bir hak, +5 sn.");
-                ui.Label("Oyun kolu   •   Sol çubuk, RT / LT, A, RB ve Menü",cx,cy+228,22,sea,Regular,1);
-                ui.Label("Üçüncü temasta sınav biter. Park ederken çizgiler içinde dur.",cx,cy+278,22,gold,Regular,1);
+                Row(8,"J  /  K  /  L","Sol sinyal  /  sağ sinyal  /  dörtlü");
+                ui.Label("Oyun kolu   •   Sol çubuk, RT / LT, A, RB ve Menü",cx,cy+245,22,sea,Regular,1);
+                ui.Label("Üçüncü temasta sınav biter. Park ederken çizgiler içinde dur.",cx,cy+293,22,gold,Regular,1);
                 return;
             }
             Frame("AYARLAR",730,686,true);

@@ -122,7 +122,8 @@ namespace Kiyi
         void Pose(float steer,bool brake)
         {
             hero.Root.SetPositionAndRotation(car.Position.Ground(.024f),Quaternion.Euler(0,car.Yaw,0));
-            hero.Animate(steer,car.Travel,brake,car.Gear<0,Clamp(-steer*car.Speed*.009f,-1.6f,1.6f));
+            var lights=InWorld?LitIndicators(indicator,indicatorClock):Indicator.Off;
+            hero.Animate(steer,car.Travel,brake,car.Gear<0,Clamp(-steer*car.Speed*.009f,-1.6f,1.6f),lights);
             shadow.SetPositionAndRotation(car.Position.Ground(),hero.Root.rotation);
         }
 

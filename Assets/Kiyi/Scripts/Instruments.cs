@@ -42,6 +42,14 @@ namespace Kiyi
                 ui.Label($"Hedef {Lesson.Par:0} sn",342,121,16,gold,Regular,2);
             }
             Tool(W-61,56,Action.Pause);Tool(W-128,56,Action.Camera);
+            if(indicator!=Indicator.Off)
+            {
+                float x=W-(TouchControls?570:369);
+                var lit=LitIndicators(indicator,indicatorClock);
+                ui.Box(x-29,37,58,38,glass,13);
+                if((indicator&Indicator.Left)!=0)Chevron(x-14,56,8,-1,(lit&Indicator.Left)!=0?gold:soft,3);
+                if((indicator&Indicator.Right)!=0)Chevron(x+14,56,8,1,(lit&Indicator.Right)!=0?gold:soft,3);
+            }
             if(!free)
             {
                 float x=W-(TouchControls?516:318);

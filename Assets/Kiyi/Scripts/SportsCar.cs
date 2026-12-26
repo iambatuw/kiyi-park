@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using static Kiyi.Driving;
 using C = UnityEngine.Color32;
 using V = UnityEngine.Vector3;
 
@@ -15,13 +16,14 @@ namespace Kiyi
         readonly Transform body;
         readonly Transform[] knuckles, wheels;
         readonly GameObject stops, reversing;
+        readonly GameObject signalLeft, signalRight;
         readonly float rollPerMetre;
 
         // A parked car is a single draw. Live cars share a wheel, a caliper and
         // two switchable lens meshes between all finishes of the same model.
         sealed class RunningGear
         {
-            public Mesh wheel, caliper, stops, reversing;
+            public Mesh wheel, caliper, stops, reversing, signalLeft, signalRight;
         }
 
         sealed class Shell
@@ -76,8 +78,12 @@ namespace Kiyi
             var gear = Gear[model];
             stops = Child(body, "Fren", gear.stops, finish).gameObject;
             reversing = Child(body, "Geri", gear.reversing, finish).gameObject;
+            signalLeft = Child(body, "Sol sinyal", gear.signalLeft, finish).gameObject;
+            signalRight = Child(body, "Sağ sinyal", gear.signalRight, finish).gameObject;
             stops.SetActive(false);
             reversing.SetActive(false);
+            signalLeft.SetActive(false);
+            signalRight.SetActive(false);
             knuckles = new Transform[4];
             wheels = new Transform[4];
             rollPerMetre = Mathf.Rad2Deg / spec.radius;
@@ -131,7 +137,7 @@ namespace Kiyi
         const float Tau = Mathf.PI * 2;
 
         public void Animate(float steeringDegrees, float totalTravelMetres, bool braking,
-                            bool reverse, float leanDegrees)
+                            bool reverse, float leanDegrees, Indicator lit)
         {
             if (wheels == null || Root == null) return;
             var turn = Quaternion.AngleAxis(steeringDegrees, Y);
@@ -145,6 +151,9 @@ namespace Kiyi
             body.localPosition = centre - tilt * centre;
             if (stops.activeSelf != braking) stops.SetActive(braking);
             if (reversing.activeSelf != reverse) reversing.SetActive(reverse);
+            bool left = (lit & Indicator.Left)!=0, right = (lit & Indicator.Right)!=0;
+            if (signalLeft.activeSelf != left) signalLeft.SetActive(left);
+            if (signalRight.activeSelf != right) signalRight.SetActive(right);
         }
 
         static float L(float a, float b, float t) => a + (b - a) * t;
@@ -429,6 +438,8 @@ namespace Kiyi
                 }
                 Nose();
                 TailPanel();
+                IndicatorLenses(g,-1,false);
+                IndicatorLenses(g,1,false);
                 Aero();
                 Graphics();
                 return g.Bake(Names[model] + (fine ? " • gövde" : " • trafik"));
@@ -440,14 +451,19 @@ namespace Kiyi
                 var brakes = new Geometry();
                 var stop = new Geometry();
                 var reverse = new Geometry();
+                var left = new Geometry();
+                var right = new Geometry();
                 Wheel(rim);
                 Caliper(brakes);
                 RearLights(stop, true);
                 ReverseLights(reverse, true);
+                IndicatorLenses(left,-1,true);
+                IndicatorLenses(right,1,true);
                 return new RunningGear
                 {
                     wheel = rim.Bake("Jant ve lastik"), caliper = brakes.Bake("Kaliper"),
-                    stops = stop.Bake("Fren lambası"), reversing = reverse.Bake("Geri lambası")
+                    stops = stop.Bake("Fren lambası"), reversing = reverse.Bake("Geri lambası"),
+                    signalLeft = left.Bake("Sol sinyal lambası"), signalRight = right.Bake("Sağ sinyal lambası")
                 };
             }
 
@@ -932,7 +948,6 @@ namespace Kiyi
                             g.Ring(p,n,.079f,.068f,.004f,.003f,Graphite,count);
                             g.Ring(p,n,.068f,0,.004f,.024f,j == 0 ? Ink(0xFFF0CA,255) : Ice,count);
                         }
-                        Bar(g,1,d*.685f,d*.922f,.317f,d*.697f,d*.913f,.368f,.019f,Sun);
                     }
                     else
                     {
@@ -1092,6 +1107,17 @@ namespace Kiyi
                 for (int sign = -1; sign <= 1; sign += 2)
                     Bar(target,-1,sign*.186f,sign*.321f,y,sign*.202f,sign*.338f,
                         y+.045f,lit ? .041f : .032f,color);
+            }
+
+            void IndicatorLenses(Geometry target,int side,bool lit)
+            {
+                C amber=lit?Ink(0xFFAA28,255):Ink(0x995018,119);
+                float front=Low?.406f:Retro?.317f:.426f;
+                float rear=Low?.764f:Retro?.484f:.557f;
+                float inside=Retro?.685f:.76f;
+                float offset=lit?.054f:.046f;
+                Bar(target,1,side*inside,side*.936f,front,side*(inside+.008f),side*.925f,front+.044f,offset,amber);
+                Bar(target,-1,side*.697f,side*.906f,rear,side*.709f,side*.897f,rear+.032f,offset,amber);
             }
 
             void Emblem(V centre, V right, V up, V normal, float unit)

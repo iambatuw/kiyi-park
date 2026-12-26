@@ -15,6 +15,9 @@ namespace Kiyi
         readonly float[] times=new float[Exams.Length];
         bool free, assist=true, bumped, snap, inReverse, soundOff;
         bool motionEffects=true, newBest;
+        Indicator indicator;
+        float indicatorClock;
+        bool indicatorCanCancel;
         float elapsed, parked, held, damage, jolt, cueTimer, hintTimer, angle, lift, bestDistance, bellCooldown;
         float music=.53f, effects=.8f;
         string hint;
@@ -125,6 +128,7 @@ namespace Kiyi
             gate=hits=stars=view=tourCount=tourStop=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
             newBest=false;
+            SetIndicator(Indicator.Off);
             rewindSpent=false;
             ClearHistory();
             Go(Page.Drive);
@@ -137,6 +141,23 @@ namespace Kiyi
         void Flash(string message,float seconds)
         {
             hint=message; hintTimer=seconds;
+        }
+
+        void SetIndicator(Indicator value)
+        {
+            indicator=indicator==value?Indicator.Off:value;
+            indicatorClock=0;
+            indicatorCanCancel=false;
+        }
+
+        void UpdateIndicators(float dt)
+        {
+            if(indicator==Indicator.Off)return;
+            indicatorClock+=dt;
+            if(indicator==Indicator.Hazards)return;
+            float sign=indicator==Indicator.Left?-1:1;
+            if(car.Speed>.2f && car.Steering*sign>14)indicatorCanCancel=true;
+            if(indicatorCanCancel && Abs(car.Steering)<5)SetIndicator(Indicator.Off);
         }
 
         void Pass()
@@ -254,6 +275,7 @@ namespace Kiyi
                 hintTimer-=dt;
                 int steps=Max(1,CeilToInt(dt*100));
                 for(int i=0;i<steps && page==Page.Drive;i++) Simulate(dt/steps);
+                UpdateIndicators(dt);
                 bestDistance=4;
                 if(assist && (inReverse||AtBay) && Abs(car.Speed)<5.4f)
                 {

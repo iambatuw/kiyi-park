@@ -64,11 +64,14 @@ namespace Kiyi
         public static readonly Vehicle Cruise=new Vehicle(-16,-57.6f,90);
         public const float SquareWest=32, SquareEast=48, SquareCurb=64.8f;
         public static readonly Footprint SquareBay=Slot(40,62.85f,-90,3.35f,7.8f);
+        public const float WorkshopSouth=14, WorkshopNorth=30, WorkshopCurb=64.8f;
+        public static readonly Footprint WorkshopBay=Slot(62.85f,22,0,3.35f,7.8f);
         static readonly (string Name,Footprint Bay)[] ExtraTourStops={
             ("Balıkçılar Sokağı",Slot(-22,20.5f)),
             ("Akademi Avlusu",Slot(9.5f,18,-90)),
             ("Marina Caddesi",Slot(15.8f,-33,90)),
-            ("Saat Kulesi Meydanı",SquareBay)
+            ("Saat Kulesi Meydanı",SquareBay),
+            ("Yelken Atölyesi",WorkshopBay)
         };
 
         public static int TourStopCount => Exams.Length+ExtraTourStops.Length;
@@ -93,10 +96,13 @@ namespace Kiyi
             Island(-49,-36,6,49); Island(-36,-6,24,49);
             Island(-49,-6,-42,-6);
             Island(19.5f,49,-49,-6);
-            Island(-81,-61,-66,80); Island(61,81,-66,80);
+            Island(-81,-61,-66,80);
+            Island(61,81,-66,WorkshopSouth); Island(WorkshopCurb,81,WorkshopSouth,WorkshopNorth);
+            Island(61,81,WorkshopNorth,80);
             Island(-61,SquareWest,61,80); Island(SquareWest,SquareEast,SquareCurb,80);
             Island(SquareEast,61,61,80); Island(-61,61,-71,-61);
             Lots.Add(SquareBay);
+            Lots.Add(WorkshopBay);
 
             void Space(float x,float z,float yaw,bool full,float w=3.6f,float l=6)
             {

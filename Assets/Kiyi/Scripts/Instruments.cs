@@ -206,7 +206,7 @@ namespace Kiyi
         void Radar(float x,float y,Color accent)
         {
             ui.Box(x-110,y-110,220,220,glass,23);
-            const float scale=1.43f, edge=64, north=66, shore=-69.9f;
+            const float scale=1.43f, edge=66, north=66, shore=-69.9f;
             Vector2 Pt(Vector2 pt)=>P(x+pt.x*scale,y-pt.y*scale);
             void Plan(float left,float right,float bottom,float top,Color fill)
             {

@@ -44,15 +44,17 @@ namespace Kiyi
             {
                 Frame("PARK DURAKLARI",906,620,true);
                 int rows=(TourStopCount+1)/2;
+                float spacing=Min(59,350f/rows),height=spacing-11;
                 for(int i=0;i<TourStopCount;i++)
                 {
-                    float x=cx-405+i/rows*416,y=cy-178+i%rows*59;
+                    float x=cx-405+i/rows*416,y=cy-178+i%rows*spacing;
+                    float middle=y+height*.5f;
                     bool current=i==tourStop;
-                    bool hot=ui.Target(new Rect(x,y,394,47),TourStopBase+i)||tourChoice==i;
-                    ui.Box(x,y,394,47,hot?gold:current?hover:Alpha(soft,.11f),10);
-                    ui.Label((i+1).ToString("00"),x+16,y+24,17,hot?ink:sea);
-                    ui.Label(TourStop(i).Name,x+57,y+24,22,hot?ink:white);
-                    if(current)ui.Disc(x+369,y+24,4,hot?ink:sea);
+                    bool hot=ui.Target(new Rect(x,y,394,height),TourStopBase+i)||tourChoice==i;
+                    ui.Box(x,y,394,height,hot?gold:current?hover:Alpha(soft,.11f),10);
+                    ui.Label((i+1).ToString("00"),x+16,middle,17,hot?ink:sea);
+                    ui.Label(TourStop(i).Name,x+57,middle,22,hot?ink:white);
+                    if(current)ui.Disc(x+369,middle,4,hot?ink:sea);
                 }
                 ui.Label("Q / E veya yön pedi ile seç. Enter ile hedefle.",cx,cy+204,19,soft,Regular,1);
                 return;

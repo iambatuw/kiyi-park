@@ -32,6 +32,7 @@ namespace Kiyi
             Props();
             (hourHand,minuteHand,clockLight)=ClockSquare();
             FishMarket();
+            SailWorkshop();
             Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
             Wheel=FerrisWheel();
             ParkedCars();
@@ -179,7 +180,7 @@ namespace Kiyi
             }
             Row("Kuzey caddesi",0,72.5f,180,120,11,1,3,2,5,0,6,7,4,3,2);
             Row("Günbatımı",-70,0,90,123,11,6,1,3,2,0,7,5,4,6,3);
-            Row("Gündoğumu",70,0,-90,123,11,2,4,0,7,3,5,2,3,6,1);
+            Row("Gündoğumu",72.5f,0,-90,123,11,2,4,0,7,3,5,2,3,6,1);
             Row("Sürüş akademisi",41.65f,27.5f,-90,39,9,2,0,5);
             Row("Butikler",19.5f,44.65f,180,24,6.1f,4,1);
             Row("Çarşı",-42.55f,27.5f,90,38,8.1f,7,6,4);
@@ -204,10 +205,16 @@ namespace Kiyi
             }
             for(int side=-1;side<=1;side+=2)
             {
+                bool Workshop(float z)=>side>0&&z>Curriculum.WorkshopSouth-.8f&&z<Curriculum.WorkshopNorth+.8f;
                 for(int j=-5;j<=5;j++)
                 {
-                    Garden(62.62f*side,j*11,j%2==0);
-                    if(j<5) {g.At(62*side,.16f,j*11+5.65f,-90*side);Seafront.LightPole(g,j);}
+                    float z=j*11,poleZ=z+5.65f;
+                    Garden(Workshop(z)?65.85f:62.62f*side,z,j%2==0);
+                    if(j<5)
+                    {
+                        g.At(Workshop(poleZ)?65.14f:62*side,.16f,poleZ,-90*side);
+                        Seafront.LightPole(g,j);
+                    }
                 }
                 g.Bake(Root,"Bulvar ağaçları",Paint);
             }
@@ -320,6 +327,38 @@ namespace Kiyi
             g.At(-16.4f,.19f,25.52f,180);
             Seafront.FishStall(g,C("A85B3E"),true);
             g.Bake(Root,"Balıkçılar Sokağı tezgâhları",Paint);
+        }
+
+        void SailWorkshop()
+        {
+            Color wood=C("835941"), rope=C("E7C699"), blue=C("307A86");
+            g.At(66.18f,.19f,21.4f,-90);
+            g.Box(0,.11f,0,2.75f,.22f,1.18f,wood);
+            g.Box(.37f,.48f,-.16f,1.31f,.51f,.67f,wood);
+            g.Box(.37f,.76f,-.16f,1.45f,.09f,.75f,C("CF9F70"));
+
+            var foot=V(-.78f,.22f,.14f);var peak=V(-.78f,3.46f,.14f);
+            g.Rod(foot,peak,.05f,wood,10);
+            var tack=V(-.7f,.66f,.14f);var clew=V(1.01f,.66f,.14f);
+            var belly=V(.04f,1.48f,.29f);
+            g.Tri(peak,tack,belly,chalk);g.Tri(peak,belly,clew,chalk);
+            g.Tri(belly,tack,clew,blue);
+            g.Tri(belly,tack,peak,chalk);g.Tri(clew,belly,peak,chalk);
+            g.Tri(clew,tack,belly,blue);
+            g.Rod(tack,clew,.021f,rope,6);
+            g.Rod(peak,clew,.019f,rope,6);
+            g.Rod(clew,V(1.21f,.24f,.17f),.016f,rope,6);
+            for(int i=0;i<3;i++)
+            {
+                var center=V(.31f+i*.29f,.93f,-.08f);
+                g.Rod(center-back*.14f,center+back*.14f,.14f,wood,14);
+                for(int coil=0;coil<5;coil++)
+                {
+                    var layer=center+back*(-.096f+coil*.044f);
+                    g.Rod(layer,layer+back*.037f,.122f,rope,14);
+                }
+            }
+            g.Bake(Root,"Yelken Atölyesi",Paint);
         }
 
         Transform FerrisWheel()

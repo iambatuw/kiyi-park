@@ -132,7 +132,7 @@ public static class RulesTest
             Check(Curriculum.Lots.Exists(lot=>lot.Contains(tourBay)),name+" road markings");
             var carInBay=new Vehicle(tourBay.Center.x,tourBay.Center.y,tourBay.Yaw);
             Check(InPosition(carInBay,tourBay,false),name+" parking space");
-            if(tourBay.Center==Curriculum.SquareBay.Center)continue;
+            if(tourBay.Center==Curriculum.SquareBay.Center||tourBay.Center==Curriculum.WorkshopBay.Center)continue;
             for(int metres=0;metres<=8;metres++)
             {
                 carInBay.Position=tourBay.Center-tourBay.Forward*metres;
@@ -141,14 +141,15 @@ public static class RulesTest
                 Check(clear,name+" clear approach at "+metres+" m");
             }
         }
-        ClockSquare();
+        PulloutParking(new Vehicle(46,57.62f,-90),Curriculum.SquareBay,-82,"clock square");
+        PulloutParking(new Vehicle(57.62f,16,0),Curriculum.WorkshopBay,8,"sail workshop");
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         Console.WriteLine("Passed "+n+" rules.");
     }
 
-    static void ClockSquare()
+    static void PulloutParking(Vehicle car,Footprint bay,float finishYaw,string label)
     {
-        var car=new Vehicle(46,57.62f,-90){Speed=1.6f};
+        car.Speed=1.6f;
         var obstacles=new System.Collections.Generic.List<Footprint>(Curriculum.Solids());
         bool clear=true;
         void Tick(float steer,bool brake)
@@ -157,10 +158,10 @@ public static class RulesTest
             foreach(var obstacle in obstacles)clear&=!car.Body.Touches(obstacle,.1f);
         }
         for(int i=0;i<254;i++)Tick(1,false);
-        for(int i=0;i<300 && car.Yaw>-82;i++)Tick(-1,false);
+        for(int i=0;i<300 && car.Yaw>finishYaw;i++)Tick(-1,false);
         for(int i=0;i<25 && car.Speed>0;i++)Tick(0,true);
-        Check(clear,"clock square can be entered from the north boulevard without contact");
-        Check(InPosition(car,Curriculum.SquareBay,false),"clock square can be parked in");
+        Check(clear,label+" can be entered from the boulevard without contact");
+        Check(InPosition(car,bay,false),label+" can be parked in");
     }
 
     static void Route(int index)

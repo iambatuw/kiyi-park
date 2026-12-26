@@ -100,6 +100,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 | <kbd>Z</kbd> | En fazla 4 saniye geri sar. Sınav başına bir kez ve +5 sn, serbest sürüşte sınırsız |
 | <kbd>F</kbd> / <kbd>H</kbd> | Eğitmen izini aç veya kapat / korna |
 | <kbd>J</kbd> / <kbd>K</kbd> / <kbd>L</kbd> | Sol sinyal / sağ sinyal / dörtlü |
+| <kbd>P</kbd> | Sürüşü dondurup arayüzü gizle. <kbd>C</kbd> ile kamerayı değiştir, <kbd>P</kbd> veya <kbd>Esc</kbd> ile sürüşe dön. |
 | <kbd>R</kbd> / <kbd>Esc</kbd> | Yeniden başlat / mola ver veya geri dön |
 | <kbd>G</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd> | Garaj / seviyeler / başla veya devam et |
 

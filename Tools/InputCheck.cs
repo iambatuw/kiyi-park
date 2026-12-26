@@ -56,6 +56,13 @@ try{
   Check("Escape pauses",Get("page").ToString()=="Paused");
   Tap(UnityEngine.InputSystem.Key.Escape);
   Check("Escape continues",Get("page").ToString()=="Drive");
+  Tap(UnityEngine.InputSystem.Key.P);
+  Check("P opens photo view",Get("page").ToString()=="Photo");
+  float photoTime=(float)Get("elapsed");
+  Call("Update");
+  Check("Photo view freezes the drive",(float)Get("elapsed")==photoTime);
+  Tap(UnityEngine.InputSystem.Key.Escape);
+  Check("Escape leaves photo view",Get("page").ToString()=="Drive");
   Keys(UnityEngine.InputSystem.Key.W,UnityEngine.InputSystem.Key.A);
   Check("W+A",(float)Get("throttle")>.9f&&(float)Get("turn")<-.9f);
   Keys(UnityEngine.InputSystem.Key.DownArrow,UnityEngine.InputSystem.Key.RightArrow);

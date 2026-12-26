@@ -18,7 +18,7 @@ namespace Kiyi
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160,TourStopBase=180;
         InputActionMap inputs;
         InputAction accel,steering,space,cameraButton,again,cancel,submit,horn,prevCar,nextCar,garage,menu,lookBack,inside,route,undo;
-        InputAction signalLeft,signalRight,hazards;
+        InputAction signalLeft,signalRight,hazards,photo;
         float throttle,turn,analogThrottle,analogTurn;
         int tourChoice;
         bool handbrake,heldBrake;
@@ -59,6 +59,7 @@ namespace Kiyi
             signalLeft=inputs.AddAction("Sol sinyal",InputActionType.Button,"<Keyboard>/j");
             signalRight=inputs.AddAction("Sağ sinyal",InputActionType.Button,"<Keyboard>/k");
             hazards=inputs.AddAction("Dörtlü",InputActionType.Button,"<Keyboard>/l");
+            photo=inputs.AddAction("Fotoğraf görünümü",InputActionType.Button,"<Keyboard>/p");
         }
 
         void OnEnable()
@@ -120,6 +121,17 @@ namespace Kiyi
             throttle=Held(Action.Gas)?1:Held(Action.Reverse)?-1:analogThrottle;
             turn=Held(Action.Left)?-1:Held(Action.Right)?1:analogTurn;
             handbrake=heldBrake||Held(Action.Brake);
+            if(page==Page.Photo)
+            {
+                if(photo.WasPressedThisFrame()||cancel.WasPressedThisFrame())Go(Page.Drive);
+                else if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
+                return;
+            }
+            if(page==Page.Drive&&!rewinding&&photo.WasPressedThisFrame())
+            {
+                Go(Page.Photo);
+                return;
+            }
             int id=ui.Take();
             if(id>0) Command(id);
             else if(cancel.WasPressedThisFrame())

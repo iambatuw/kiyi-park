@@ -8,7 +8,7 @@ namespace Kiyi
 {
     public sealed partial class KiyiGame
     {
-        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report, TourStops }
+        enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report, TourStops, Photo }
         Page page, back;
         int level, unlocked, gate, hits, stars, view, tourCount, tourStop;
         int tourLegHits;
@@ -40,7 +40,7 @@ namespace Kiyi
         int NextTourStop => (tourStop+1)%TourStopCount;
         bool AtBay => free || gate==Lesson.Route.Length;
         bool InWorld => page==Page.Drive||page==Page.Paused||page==Page.Pass||page==Page.Fail||
-            ((page==Page.Controls||page==Page.Settings)&&back==Page.Paused)||page==Page.TourStops;
+            ((page==Page.Controls||page==Page.Settings)&&back==Page.Paused)||page==Page.TourStops||page==Page.Photo;
         Checkpoint Next => Lesson.Route[gate];
         Vector2 Destination => AtBay ? TargetBay.Center:Next.Point;
         int Total { get {int score=0; foreach(int n in records)score+=n;return score;} }
@@ -420,7 +420,7 @@ namespace Kiyi
                 shadow.SetPositionAndRotation(car.Position.Ground(),Quaternion.Euler(0,car.Yaw,0));
                 if(cockpit==null) cockpit=new Cockpit(transform,model,Geo.C(City.Paints[color]));
                 cockpit.Active=true; hero.Root.gameObject.SetActive(false);
-                if(page==Page.Drive)UpdateLook();
+                if(page==Page.Drive||page==Page.Photo)UpdateLook();
                 cockpit.Follow(car,cam,head,pitchOffset,inReverse,Destination,GearName,bestDistance,AtBay);
                 return;
             }

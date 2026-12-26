@@ -102,7 +102,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 | <kbd>R</kbd> / <kbd>Esc</kbd> | Yeniden başlat / mola ver veya geri dön |
 | <kbd>G</kbd> / <kbd>Tab</kbd> / <kbd>Enter</kbd> | Garaj / seviyeler / başla veya devam et |
 
-Kumandada sol çubuk yön verir. RT gaz, LT fren ve geri vites, alt yüz tuşu el frenidir. Sağ omuz kamera, sol omuz geriye bakış, sağ çubuğa basmak kokpit, yön pedi aşağı geri sarmadır. Ayarlarda ekrandaki sürüş düğmelerini de açabilirsin.
+Kumandada sol çubuk yön verir. RT gaz, LT fren ve geri vites, alt yüz tuşu el frenidir. Sağ omuz kamera, sol omuz geriye bakış, sağ çubuğa basmak kokpit, yön pedi aşağı geri sarmadır. Ayarlardan dokunmatik sürüş düğmelerini açabilir, çarpışma sarsıntısını ve sonuç ekranındaki konfetiyi **Hareket efektleri** seçeneğiyle kapatabilirsin. Tercihler sonraki açılışta korunur.
 
 ## Geliştirme
 

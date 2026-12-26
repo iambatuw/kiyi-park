@@ -79,7 +79,7 @@ namespace Kiyi
                 ui.Label("Üçüncü temasta sınav biter. Park ederken çizgiler içinde dur.",cx,cy+278,22,gold,Regular,1);
                 return;
             }
-            Frame("AYARLAR",730,620,true);
+            Frame("AYARLAR",730,686,true);
             void VolumeRow(float y,string title,float v,Action lower,Action raise)
             {
                 ui.Label(title,cx-286,y,25,white);
@@ -96,12 +96,13 @@ namespace Kiyi
                 ui.Box(cx-47,y-26,326,52,hot?hover:Alpha(soft,.12f),14);
                 ui.Label(value,cx+116,y,23,enabled?sea:soft,Bold,1);
             }
-            VolumeRow(cy-151,"Müzik",music,Action.MusicLess,Action.MusicMore);
-            VolumeRow(cy-74,"Efektler",effects,Action.EffectLess,Action.EffectMore);
-            Choice(cy+3,"Ses",soundOff?"Kapalı":"Açık",Action.Sound,!soundOff);
-            Choice(cy+80,"Günün saati",dusk>.5f?"Gün batımı":"Öğle",Action.Sun,true);
-            Choice(cy+157,"Park asistanı",assist?"Açık":"Kapalı",Action.Guide,assist);
-            Choice(cy+234,"Dokunmatik",TouchControls?"Açık":"Kapalı",Action.Touch,TouchControls);
+            VolumeRow(cy-186,"Müzik",music,Action.MusicLess,Action.MusicMore);
+            VolumeRow(cy-112,"Efektler",effects,Action.EffectLess,Action.EffectMore);
+            Choice(cy-38,"Ses",soundOff?"Kapalı":"Açık",Action.Sound,!soundOff);
+            Choice(cy+36,"Günün saati",dusk>.5f?"Gün batımı":"Öğle",Action.Sun,true);
+            Choice(cy+110,"Park asistanı",assist?"Açık":"Kapalı",Action.Guide,assist);
+            Choice(cy+184,"Dokunmatik",TouchControls?"Açık":"Kapalı",Action.Touch,TouchControls);
+            Choice(cy+258,"Hareket efektleri",motionEffects?"Açık":"Kapalı",Action.MotionEffects,motionEffects);
         }
 
         void Results()
@@ -127,7 +128,7 @@ namespace Kiyi
             bool final=!free&&NextLevel==0;
             var next=Exams[NextLevel];
             ui.Box(0,0,W,H,Alpha(ink,.56f));
-            for(int i=0;i<68;i++)
+            for(int i=0;motionEffects&&i<68;i++)
             {
                 float t=Repeat(Time.unscaledTime*(.14f+i%5*.025f)+i*.827f,1);
                 float x=W*Repeat(.618f*i+.05f*Sin(t*8+i),1);

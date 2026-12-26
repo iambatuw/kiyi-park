@@ -14,6 +14,7 @@ namespace Kiyi
         readonly int[] records=new int[Exams.Length];
         readonly float[] times=new float[Exams.Length];
         bool free, assist=true, bumped, snap, inReverse, soundOff;
+        bool motionEffects=true;
         float elapsed, parked, held, damage, jolt, cueTimer, hintTimer, angle, lift, bestDistance, bellCooldown;
         float music=.53f, effects=.8f;
         string hint;
@@ -52,6 +53,8 @@ namespace Kiyi
             skin=Clamp(PlayerPrefs.GetInt("KP.livery"),0,3);
             music=Clamp01(PlayerPrefs.GetFloat("KP.music",music)); effects=Clamp01(PlayerPrefs.GetFloat("KP.effects",effects));
             assist=PlayerPrefs.GetInt("KP.assist",1)==1;
+            motionEffects=PlayerPrefs.GetInt("KP.motionEffects",1)==1;
+            TouchControls=PlayerPrefs.GetInt("KP.touch",TouchControls?1:0)==1;
             showTrace=PlayerPrefs.GetInt("KP.trace",1)==1;
             soundOff=PlayerPrefs.GetInt("KP.mute")==1;
             dusk=PlayerPrefs.GetInt("KP.dusk")==1?1:0;
@@ -73,6 +76,8 @@ namespace Kiyi
             PlayerPrefs.SetInt("KP.livery",skin);
             PlayerPrefs.SetFloat("KP.music",music);PlayerPrefs.SetFloat("KP.effects",effects);
             PlayerPrefs.SetInt("KP.assist",assist?1:0);
+            PlayerPrefs.SetInt("KP.motionEffects",motionEffects?1:0);
+            PlayerPrefs.SetInt("KP.touch",TouchControls?1:0);
             PlayerPrefs.SetInt("KP.dusk",dusk>.5f?1:0);
             PlayerPrefs.SetInt("KP.mute",soundOff?1:0);
             PlayerPrefs.Save();
@@ -203,7 +208,7 @@ namespace Kiyi
                 inReverse=car.Gear<0;
                 if(!bumped && bellCooldown<=0)
                 {
-                    hits++; damage=.72f; jolt=Clamp(.03f*speed,.052f,.28f);
+                    hits++; damage=.72f; jolt=motionEffects?Clamp(.03f*speed,.052f,.28f):0;
                     audioBus.Cue("hit");
                     Flash(CanRewind?"Temas!  •  Z ile geri sar veya ters yönde çık.":"Temas!  •  Ters yönde manevra yap.",2.4f);
                     if(!free && hits>=3) {Go(Page.Fail);audioBus.Cue("fail");return;}

@@ -178,6 +178,63 @@ namespace Kiyi
             g.Tri(P(0,9,0),P(0,8.43f,0),P(.15f,8.77f,-1.65f),Red);
         }
 
+        public static (Transform Boat,Transform Wake) Ferry(Geo g,Transform root,Material paint)
+        {
+            var hull=new[]{V(0,1.18f,6.9f),V(-1.61f,1.06f,5.45f),V(-2.42f,.92f,2.35f),
+                V(-2.5f,.88f,-3.58f),V(-2.08f,.88f,-5.88f),V(-1.43f,.88f,-6.45f),
+                V(1.43f,.88f,-6.45f),V(2.08f,.88f,-5.88f),V(2.5f,.88f,-3.58f),
+                V(2.42f,.92f,2.35f),V(1.61f,1.06f,5.45f)};
+            var deck=up*.88f;
+            for(int i=0;i<hull.Length;i++)
+            {
+                var a=hull[i];var b=hull[(i+1)%hull.Length];
+                var lowA=V(a.x*.78f,-.43f,a.z*.9f);var lowB=V(b.x*.78f,-.43f,b.z*.9f);
+                var beltA=Vector3.Lerp(lowA,a,.44f);var beltB=Vector3.Lerp(lowB,b,.44f);
+                g.Quad(lowB,lowA,beltA,beltB,Navy);
+                g.Quad(beltB,beltA,a,b,Cream);
+                g.Tri(deck,b,a,Wood);
+            }
+
+            g.Box(0,1.72f,-.98f,3.83f,1.64f,6.82f,Cream);
+            g.Box(0,2.61f,-.93f,4.45f,.15f,7.35f,Teal);
+            g.Box(0,3.27f,1.64f,2.79f,1.18f,2.29f,Cream);
+            g.Box(0,3.93f,1.68f,3.19f,.16f,2.77f,Navy);
+            g.Box(0,3.36f,2.797f,2.37f,.61f,.045f,Iron);
+            for(int i=-1;i<=1;i++)
+                g.Box(i*.819f,3.37f,2.828f,.731f,.5f,.05f,Blue);
+            g.Cone(V(0,2.68f,-2.16f),V(0,4.22f,-2.31f),.53f,.45f,Teal,14);
+            g.Cone(V(0,4.06f,-2.29f),V(0,4.25f,-2.31f),.46f,.461f,Iron,14);
+            g.Rod(V(0,3.98f,1.47f),V(0,5.06f,1.47f),.053f,Iron,8);
+            g.Rod(V(-.64f,4.69f,1.47f),V(.64f,4.69f,1.47f),.025f,Iron,6);
+            for(int side=-1;side<=1;side+=2)
+            {
+                for(int window=0;window<6;window++)
+                    g.Box(side*1.932f,1.99f,-3.66f+window*1.02f,.048f,.56f,.75f,Blue);
+                for(int i=0;i<5;i++)
+                {
+                    float z=-4+i*1.2f;
+                    g.Rod(V(side*2.11f,2.69f,z),V(side*2.11f,3.09f,z),.029f,Cream,6);
+                    if(i<4)g.Rod(V(side*2.11f,3.09f,z),V(side*2.11f,3.09f,z+1.2f),.026f,Cream,6);
+                }
+                for(int i=0;i<12;i++)
+                {
+                    Vector3 Ring(float a)=>V(side*2.02f,1.61f+.29f*Cos(a),-2.58f+.29f*Sin(a));
+                    g.Rod(Ring(i*PI/6),Ring((i+1)*PI/6),.065f,i%3==0?Cream:Red,6);
+                }
+            }
+            var boat=g.Bake(root,"Körfez vapuru",paint).transform;
+            for(int side=-1;side<=1;side+=2)
+            {
+                var near=V(side*.51f,.025f,-6.1f);
+                var far=V(side*3.82f,.025f,-16.1f);
+                var end=far+V(side*.85f,0,-1.4f);
+                if(side<0)g.Tri(near,far,end,Cream);
+                else g.Tri(near,end,far,Cream);
+            }
+            var wake=g.Bake(root,"Vapur izi",paint,false).transform;
+            return (boat,wake);
+        }
+
         public static void Harbor(Geo g, Transform root, Material mat, Material water)
         {
             g.Panel(0,-.92f,0,580,580,Teal);

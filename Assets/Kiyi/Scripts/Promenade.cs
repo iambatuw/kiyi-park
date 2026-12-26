@@ -18,12 +18,14 @@ namespace Kiyi
         readonly Transform[] gulls=new Transform[7];
         readonly Transform[,] wings=new Transform[7,2];
         readonly Transform harbor;
+        readonly Transform ferry,ferryWake;
         readonly Geo g=new Geo();
         float clock;
         static Vector3 V(float x,float y,float z)=>new Vector3(x,y,z);
         public Promenade(City city)
         {
             harbor=city.Root.Find("Yelkenliler");
+            (ferry,ferryWake)=Seafront.Ferry(g,city.Root,city.Paint);
             Color[] shirts={C("EB464A"),C("58CBD8"),C("FFF0CE"),C("FFBD27"),C("654DC9")};
             Color[] skins={C("E3A779"),C("B87452"),C("FFCD9E"),C("8B5644")};
             Color hair=C("422C37"),feet=C("EEECDD"),denim=C("2C4B73"),ink=C("1D2A47");
@@ -97,6 +99,13 @@ namespace Kiyi
         {
             clock+=dt;
             harbor.localPosition=up*(.096f*Sin(clock*.91f));
+            float course=clock*(2*PI/235)+.72f;
+            float east=96*Cos(course),north=-124+6*Sin(course);
+            float yaw=Atan2(-96*Sin(course),6*Cos(course))*Rad2Deg;
+            var heading=Quaternion.Euler(0,yaw,0);
+            ferry.SetLocalPositionAndRotation(V(east,-.92f+.023f*Sin(clock*.86f),north),heading);
+            ferryWake.SetLocalPositionAndRotation(V(east,-.92f,north),heading);
+            ferryWake.localScale=V(1,1,Lerp(.22f,1,Abs(Sin(course))));
             foreach(var w in walkers)
             {
                 w.X=Repeat(w.X+w.Speed*dt+60,120)-60;

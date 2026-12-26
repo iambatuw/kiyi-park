@@ -14,7 +14,7 @@ namespace Kiyi
         readonly int[] records=new int[Exams.Length];
         readonly float[] times=new float[Exams.Length];
         bool free, assist=true, bumped, snap, inReverse, soundOff;
-        bool motionEffects=true;
+        bool motionEffects=true, newBest;
         float elapsed, parked, held, damage, jolt, cueTimer, hintTimer, angle, lift, bestDistance, bellCooldown;
         float music=.53f, effects=.8f;
         string hint;
@@ -124,6 +124,7 @@ namespace Kiyi
             elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=0;
             gate=hits=stars=view=tourCount=tourStop=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
+            newBest=false;
             rewindSpent=false;
             ClearHistory();
             Go(Page.Drive);
@@ -149,7 +150,8 @@ namespace Kiyi
             }
             stars=Stars(elapsed,Lesson.Par,hits);
             records[level]=Max(records[level],stars);
-            if(times[level]<=0||times[level]>elapsed) times[level]=elapsed;
+            newBest=times[level]>0 && elapsed<times[level];
+            if(times[level]<=0||newBest) times[level]=elapsed;
             PlayerPrefs.SetInt("KP.stars."+level,records[level]);
             PlayerPrefs.SetFloat("KP.best."+level,times[level]);
             PlayerPrefs.Save();

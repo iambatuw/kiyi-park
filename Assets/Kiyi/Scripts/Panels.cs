@@ -137,11 +137,19 @@ namespace Kiyi
             ui.Box(cx-424,cy-334,848,684,Alpha(ink,.48f),30);
             ui.Box(cx-424,cy-342,848,684,Tint("10243C"),30);
             ui.Label(free?$"SERBEST SÜRÜŞ    /    {tourCount}. PARK":$"SEVİYE  {level+1:00} / {Exams.Length:00}    •    {Lesson.Name}",cx,cy-295,22,sea,Bold,1);
+            if(!free&&newBest)ui.Label("YENİ REKOR",cx+389,cy-295,16,gold,Bold,2);
             ui.Label(final?"EHLİYET SENİN!":"PARK TAMAM!",cx,cy-235,64,white,Italic,1);
             if(free)
                 ui.Label(TourStop(tourStop).Name,cx,cy-146,40,gold,Italic,1);
             else
+            {
                 for(int i=0;i<3;i++)ui.Star(cx+(i-1)*90,cy-144+(i==1?-8:0),i==1?46:35,i<stars?gold:line);
+                bool late=elapsed>Lesson.Par;
+                string feedback=hits==0
+                    ? late?$"Temassız park. Hedefi {elapsed-Lesson.Par:0.0} sn aştın.":"Temassız park. Hedef süreyi tutturdun."
+                    : late?"Temas ettin ve hedef süreyi aştın.":"Hedef süreyi tutturdun. Bir sonraki denemede temastan kaçın.";
+                ui.Label(feedback,cx,cy-103,20,hits==0&&!late?sea:soft,Regular,1);
+            }
             ui.Label(free?$"Tur süresi   {elapsed:0.0} sn     /     Temas   {hits}":
                 $"Süre   {elapsed:0.0} sn      /      Hedef   {Lesson.Par:0} sn      /      Temas   {hits}      /      Rekor   {times[level]:0.0} sn",
                 cx,cy-66,22,white,Regular,1);

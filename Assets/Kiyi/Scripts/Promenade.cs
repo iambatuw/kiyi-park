@@ -12,7 +12,20 @@ namespace Kiyi
         {
             public Transform Body, Chest;
             public readonly Transform[] Hips=new Transform[2],Knees=new Transform[2],Arms=new Transform[2];
-            public float Height, X, Speed, Phase;
+            public float Height, X, Speed, Phase, West, East, Lane, Heading;
+
+            public void Advance(float dt)
+            {
+                float next=X+Speed*dt;
+                if(Speed>0?next>=East:next<=West)Speed=-Speed;
+                float direction=Sign(Speed);
+                float target=90*direction;
+                Heading=MoveTowardsAngle(Heading,target,dt*210);
+                Lane=MoveTowards(Lane,direction*.32f,dt*.98f);
+                float alignment=Abs(DeltaAngle(Heading,target));
+                X=Clamp(X+Speed*dt*Clamp01(1-alignment/85),West,East);
+                Phase+=dt*Abs(Speed)*4.5f*(1-.32f*Clamp01(alignment/120))/Height;
+            }
         }
         readonly Walker[] walkers=new Walker[10];
         readonly Transform[] gulls=new Transform[7];
@@ -32,7 +45,9 @@ namespace Kiyi
             for(int i=0;i<walkers.Length;i++)
             {
                 Color skin=skins[i%skins.Length],shirt=shirts[i%shirts.Length];
-                var w=new Walker {X=-53+i*11,Speed=i%2==0?1.16f:-1.27f,Height=.91f+.042f*(i%4),Phase=i};
+                float direction=i%2==0?1:-1;
+                var w=new Walker {X=-53+i*11,Speed=direction*(.93f+.071f*(i*7%6)),Height=.91f+.042f*(i%4),Phase=i,
+                    West=-58+.61f*(i%4),East=58-.47f*(i%3),Lane=direction*.32f,Heading=90*direction};
                 walkers[i]=w;
                 var root=w.Body=new GameObject("Gezinti").transform; root.SetParent(city.Root,false);
                 g.Cone(up*.817f,up*1.346f,.164f,.206f,shirt,8);
@@ -108,12 +123,10 @@ namespace Kiyi
             ferryWake.localScale=V(1,1,Lerp(.22f,1,Abs(Sin(course))));
             foreach(var w in walkers)
             {
-                w.X=Repeat(w.X+w.Speed*dt+60,120)-60;
-                w.Phase+=dt*Abs(w.Speed)*4.5f/w.Height;
+                w.Advance(dt);
                 float bob=.032f*Abs(Cos(w.Phase));
-                float side=Sign(w.Speed);
-                w.Body.localPosition=V(w.X,.16f-w.Height*bob,-64.48f+side*.32f);
-                w.Body.localRotation=Quaternion.Euler(0,90*side,0);
+                w.Body.localPosition=V(w.X,.16f-w.Height*bob,-64.48f+w.Lane);
+                w.Body.localRotation=Quaternion.Euler(0,w.Heading,0);
                 w.Chest.localRotation=Quaternion.Euler(0,Sin(w.Phase)*4,0);
                 for(int j=0;j<2;j++)
                 {

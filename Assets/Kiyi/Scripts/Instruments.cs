@@ -194,24 +194,54 @@ namespace Kiyi
         void Radar(float x,float y,Color accent)
         {
             ui.Box(x-110,y-110,220,220,glass,23);
-            Vector2 Pt(Vector2 pt)=>P(x+pt.x*1.55f,y-pt.y*1.55f);
+            const float scale=1.43f, edge=64, north=66, shore=-69.9f;
+            Vector2 Pt(Vector2 pt)=>P(x+pt.x*scale,y-pt.y*scale);
+            void Plan(float left,float right,float bottom,float top,Color fill)
+            {
+                var origin=Pt(P(left,top));
+                ui.Box(origin.x,origin.y,(right-left)*scale,(top-bottom)*scale,fill);
+            }
+
+            Plan(-edge,edge,shore,north,Tint("344B60"));
+            Plan(-edge,edge,-72,shore,Tint("277079"));
             for(int i=-1;i<=1;i++)
             {
-                ui.Box(x-93,y+85.25f*i-8,186,16,Alpha(soft,.22f),4);
-                ui.Box(x+85.25f*i-8,y-93,16,186,Alpha(soft,.22f),4);
+                float lane=55*i;
+                for(int mark=-10;mark<=10;mark++)
+                {
+                    float z=mark*5;
+                    if(mark==0)continue;
+                    ui.Line(Pt(P(lane,z)),Pt(P(lane,z+1.9f)),.8f,Alpha(soft,.32f));
+                    ui.Line(Pt(P(z,lane)),Pt(P(z+1.9f,lane)),.8f,Alpha(soft,.32f));
+                }
             }
-            ui.Box(x+8,y-62,45,53,Alpha(soft,.13f),3);
-            ui.Box(x-56,y-37,46,29,Alpha(soft,.13f),3);
-            ui.Box(x+9,y+9,21,66,Alpha(soft,.13f),3);
-            ui.Box(x-75,y+66,67,11,Alpha(soft,.13f),3);
+            foreach(var block in Islands)
+            {
+                float left=Max(-edge,block.Center.x-block.HalfW),right=Min(edge,block.Center.x+block.HalfW);
+                float bottom=Max(shore,block.Center.y-block.HalfL),top=Min(north,block.Center.y+block.HalfL);
+                Plan(left,right,bottom,top,Tint("1D3447"));
+            }
+            var square=Pt(SquareBay.Center);
+            ui.Disc(square.x,square.y,2.4f,gold,8);
+            ui.Label("K",x,y-101,11,soft,Bold,1);
             foreach(var bot in traffic.Cars)
             {
                 var b=Pt(bot.Body.Center);ui.Disc(b.x,b.y,2,soft,8);
             }
             var target=Pt(Destination); var pos=Pt(car.Position);
             ui.Line(pos,target,2.4f,Alpha(accent,.63f));
-            ui.Disc(target.x,target.y,7+Sin(Time.unscaledTime*4),accent);
-            ui.Disc(target.x,target.y,3,ink);
+            if(AtBay)
+            {
+                var bay=TargetBay;
+                var a=Pt(bay.Corner(-1,-1));var b=Pt(bay.Corner(1,-1));
+                var c=Pt(bay.Corner(1,1));var d=Pt(bay.Corner(-1,1));
+                ui.Quad(a,b,c,d,accent);
+            }
+            else
+            {
+                ui.Disc(target.x,target.y,6,accent);
+                ui.Disc(target.x,target.y,2.7f,ink);
+            }
             var f=Ahead(car.Yaw); f.y*=-1; var r=new Vector2(-f.y,f.x);
             ui.Tri(pos+f*12,pos-f*7+r*8,pos-f*7-r*8,ink);
             ui.Tri(pos+f*10,pos-f*5+r*6,pos-f*5-r*6,gold);

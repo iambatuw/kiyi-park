@@ -107,7 +107,9 @@ namespace Kiyi
             }
             if(view!=1||rearView||TouchControls||Abs(head)>22)
             {
-                Radar(142,TouchControls?277:H-143,accent);
+                float mapY=TouchControls?(crossing?315:277):H-143;
+                if(assist&&AtBay&&distance<8.7f)ParkingPlan(142,mapY);
+                else Radar(142,mapY,accent);
                 Dial(W-143,TouchControls?236:H-139);
             }
             if(TouchControls)
@@ -202,6 +204,61 @@ namespace Kiyi
             ui.Label(GearName,x,y+68,23,ink,Bold,1);
         }
         string GearName=>handbrake&&Abs(car.Speed)<.05f?"P":car.Gear<0?"R":"D"+car.Gear;
+
+        void ParkingPlan(float x,float y)
+        {
+            var bay=TargetBay;
+            var body=car.Body;
+            const float scale=8.2f;
+            Vector2 Pt(Vector2 point)
+            {
+                var delta=point-bay.Center;
+                return P(x+Vector2.Dot(delta,bay.Right)*scale,y-Vector2.Dot(delta,bay.Forward)*scale);
+            }
+
+            ui.Box(x-110,y-110,220,220,glass,23);
+            for(int i=-4;i<=4;i++)
+            {
+                float grid=i*scale*2;
+                ui.Line(P(x+grid,y-83),P(x+grid,y+83),1,Alpha(soft,.12f));
+                ui.Line(P(x-83,y+grid),P(x+83,y+grid),1,Alpha(soft,.12f));
+            }
+
+            float halfWidth=bay.HalfW*scale, halfLength=bay.HalfL*scale;
+            ui.Box(x-halfWidth,y-halfLength,halfWidth*2,halfLength*2,Alpha(sea,.17f));
+            for(int side=-1;side<=1;side+=2)
+            {
+                float edge=x+side*halfWidth;
+                ui.Line(P(edge,y-halfLength),P(edge,y+halfLength),2.5f,sea);
+                for(int end=-1;end<=1;end+=2)
+                    ui.Line(P(edge,y+end*halfLength),P(edge-side*7,y+end*halfLength),2.5f,sea);
+            }
+
+            if(!free&&Lesson.Directed)
+                ui.Tri(P(x,y-halfLength-10),P(x+5,y-halfLength-3),P(x-5,y-halfLength-3),sea);
+
+            var backLeft=body.Corner(-1,-1); var backRight=body.Corner(1,-1);
+            var frontRight=body.Corner(1,1); var frontLeft=body.Corner(-1,1);
+            var a=Pt(backLeft); var b=Pt(backRight); var c=Pt(frontRight); var d=Pt(frontLeft);
+            ui.Quad(a,b,c,d,Tint("294B68",.96f));
+            ui.Line(a,b,1.7f,white);ui.Line(b,c,1.7f,white);ui.Line(c,d,1.7f,white);ui.Line(d,a,1.7f,white);
+            void Corner(Vector2 point,Vector2 pixel)
+            {
+                if(bay.Distance(point)<=.0001f)ui.Disc(pixel.x,pixel.y,3,sea,10);
+                else
+                {
+                    ui.Line(pixel-P(3,3),pixel+P(3,3),2,danger);
+                    ui.Line(pixel-P(3,-3),pixel+P(3,-3),2,danger);
+                }
+            }
+            Corner(backLeft,a);Corner(backRight,b);Corner(frontRight,c);Corner(frontLeft,d);
+            var nose=(c+d)*.5f;
+            var middle=Pt(body.Center);
+            var pointing=(nose-middle).normalized;
+            var width=P(-pointing.y,pointing.x)*4;
+            ui.Tri(nose+pointing*6,nose+width-pointing*3,nose-width-pointing*3,gold);
+            ui.Label("PARK CEBİ",x,y-96,12,soft,Bold,1);
+        }
 
         void Radar(float x,float y,Color accent)
         {

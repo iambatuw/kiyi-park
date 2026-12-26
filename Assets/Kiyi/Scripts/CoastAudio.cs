@@ -8,6 +8,7 @@ namespace Kiyi
     {
         const float Idle = 850f;
         const string Folder = "KiyiAudio/";
+        const int RelaySampleRate = 48000;
 
         sealed class Sound
         {
@@ -17,7 +18,8 @@ namespace Kiyi
 
         readonly Dictionary<string, Sound> sounds = new Dictionary<string, Sound>(9);
         GameObject speakers;
-        AudioSource theme, shore, exhaust, intake, road, slide, events, taps, bumps;
+        AudioSource theme, shore, exhaust, intake, road, slide, events, taps, bumps, relay;
+        AudioClip relayClick;
         float musicGain = .65f, effectsGain = .8f;
         float speed, throttle, rpm = Idle, load, speedMix, slip, drivingMix, fade, duck, shift;
         bool driving, skidding;
@@ -36,6 +38,10 @@ namespace Kiyi
             events = Source();
             taps = Source();
             bumps = Source();
+            relay = Source();
+            var samples = RelaySamples();
+            relayClick = AudioClip.Create("Sinyal rölesi",samples.Length,1,RelaySampleRate,false);
+            relayClick.SetData(samples,0);
 
             Register("tap", "Tap", .42f, .045f);
             Register("start", "Start", .57f, .35f);
@@ -78,8 +84,34 @@ namespace Kiyi
         {
             musicGain = Mathf.Clamp01(music);
             effectsGain = Mathf.Clamp01(effects);
-            events.volume = taps.volume = bumps.volume = effectsGain;
+            events.volume = taps.volume = bumps.volume = relay.volume = effectsGain;
             if (isActiveAndEnabled) ApplyLevels();
+        }
+
+        static float[] RelaySamples()
+        {
+            const float duration=.036f;
+            var samples=new float[Mathf.RoundToInt(RelaySampleRate*duration)];
+            var random=new System.Random(1711);
+            float lastNoise=0;
+            for(int i=0;i<samples.Length;i++)
+            {
+                float time=i/(float)RelaySampleRate;
+                float noise=(float)random.NextDouble()*2-1;
+                float contact=.36f*(noise-lastNoise*.52f)*Mathf.Exp(-time*228);
+                float casing=.24f*Mathf.Sin(2*Mathf.PI*1170*time)*Mathf.Exp(-time*163);
+                float window=Mathf.Clamp01(time*4200)*Mathf.Clamp01((duration-time)*1600);
+                samples[i]=(contact+casing)*window;
+                lastNoise=noise;
+            }
+            return samples;
+        }
+
+        public void IndicatorTick(bool lit)
+        {
+            if(!isActiveAndEnabled||effectsGain<=0||!relayClick)return;
+            relay.pitch=lit?1f:.87f;
+            relay.PlayOneShot(relayClick,.22f);
         }
 
         public void Drive(Driving.Vehicle car, float throttle, bool driving, bool skidding)
@@ -170,6 +202,7 @@ namespace Kiyi
 
         void OnDestroy()
         {
+            if(relayClick)Destroy(relayClick);
             if (speakers) Destroy(speakers);
         }
     }

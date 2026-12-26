@@ -153,16 +153,26 @@ namespace Kiyi
             indicator=indicator==value?Indicator.Off:value;
             indicatorClock=0;
             indicatorCanCancel=false;
+            if(indicator!=Indicator.Off)audioBus.IndicatorTick(true);
         }
 
         void UpdateIndicators(float dt)
         {
-            if(indicator==Indicator.Off)return;
+            if(indicator==Indicator.Off||page!=Page.Drive)return;
+            if(indicator!=Indicator.Hazards)
+            {
+                float sign=indicator==Indicator.Left?-1:1;
+                if(car.Speed>.2f&&car.Steering*sign>14)indicatorCanCancel=true;
+                if(indicatorCanCancel&&Abs(car.Steering)<5)
+                {
+                    SetIndicator(Indicator.Off);
+                    return;
+                }
+            }
+            var previous=LitIndicators(indicator,indicatorClock);
             indicatorClock+=dt;
-            if(indicator==Indicator.Hazards)return;
-            float sign=indicator==Indicator.Left?-1:1;
-            if(car.Speed>.2f && car.Steering*sign>14)indicatorCanCancel=true;
-            if(indicatorCanCancel && Abs(car.Steering)<5)SetIndicator(Indicator.Off);
+            var current=LitIndicators(indicator,indicatorClock);
+            if(current!=previous)audioBus.IndicatorTick(current!=Indicator.Off);
         }
 
         void Pass()

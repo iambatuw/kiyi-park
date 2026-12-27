@@ -34,7 +34,7 @@ Sabah konilerin arasından geçerek başla, çarşıda geri manevra yap, gün ba
 | <kbd>Tab</kbd> | Seviyeleri aç |
 | <kbd>Esc</kbd> | Ana menüye dön. **Devam et** ile açtığın son seviyeye git |
 
-Serbest sürüşte oyun her parkın ardından seçimini bekler. <kbd>Enter</kbd> ile aynı araçla sıradaki cebe devam edersin. Mahalle Kütüphanesi dâhil 15 park durağı var. <kbd>Tab</kbd> veya mola menüsündeki **Park durakları** ile istediğin cebi hedefleyebilirsin. Araç bulunduğu yerde kalır. Liste, o turda park ettiğin durakları işaretler. Marina Servisi’ne park ettikten sonra **Gövdeyi onar** seçeneğiyle hasar izlerini giderebilirsin. Bu modda sınav yıldızı kazanılmaz.
+Serbest sürüşte oyun her parkın ardından seçimini bekler. <kbd>Enter</kbd> ile aynı araçla sıradaki cebe devam edersin. Mahalle Kütüphanesi dâhil 15 park durağı var. <kbd>Tab</kbd> veya mola menüsündeki **Park durakları** ile istediğin cebi hedefleyebilirsin. Araç bulunduğu yerde kalır. Liste, o turda park ettiğin durakları ve tamamladığın en iyi turun kaydını gösterir. Rekoru önce temas sayısı, eşitse süre belirler. Marina Servisi’ne park ettikten sonra **Gövdeyi onar** seçeneğiyle hasar izlerini giderebilirsin. Bu modda sınav yıldızı kazanılmaz.
 
 Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve araç seçimi bilgisayarında saklanır. Unity editörü ve Windows sürümü kendi kayıtlarını kullanır.
 

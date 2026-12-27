@@ -211,5 +211,8 @@ namespace Kiyi
 
         public static int Stars(float seconds,float par,int hits) =>
             hits>=3?0:Mathf.Max(1,3-hits-(seconds>par?1:0));
+
+        public static bool IsBetterTour(int hits,float seconds,int bestHits,float bestSeconds) =>
+            bestSeconds<=0||hits<bestHits||(hits==bestHits&&seconds<bestSeconds);
     }
 }

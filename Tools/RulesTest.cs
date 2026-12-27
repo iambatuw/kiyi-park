@@ -115,6 +115,9 @@ public static class RulesTest
         }
         Check(!hunting&&cruising>1,"no hunting");
         Check(Stars(1,60,0)==3 && Stars(45,60,1)==2 && Stars(61,60,1)==1 && Stars(20,60,3)==0,"scoring");
+        Check(IsBetterTour(4,300,0,0),"the first complete tour establishes a record");
+        Check(IsBetterTour(0,275,1,155)&&!IsBetterTour(1,155,0,275),"the tour record prioritizes fewer contacts");
+        Check(IsBetterTour(0,205,0,210)&&!IsBetterTour(0,210,0,210),"equally clean tours use the shorter time");
         foreach(var lesson in Curriculum.Exams)
         {
             var b=lesson.Bay;

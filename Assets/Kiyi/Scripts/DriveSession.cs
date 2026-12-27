@@ -11,7 +11,7 @@ namespace Kiyi
         enum Page { Home, Garage, Map, Settings, Drive, Paused, Pass, Fail, Controls, Quit, Inspect, Report, TourStops, Photo }
         Page page, back;
         int level, unlocked, gate, hits, stars, view, tourCount, tourStop;
-        int tourLegHits;
+        int tourLegHits,tourBestHits;
         readonly int[] records=new int[Exams.Length];
         readonly float[] times=new float[Exams.Length];
         readonly HashSet<int> tourVisited=new HashSet<int>();
@@ -22,7 +22,7 @@ namespace Kiyi
         float indicatorClock;
         bool indicatorCanCancel;
         float elapsed, parked, held, damage, jolt, cueTimer, hintTimer, angle, lift, bestDistance, bellCooldown;
-        float tourLegStart;
+        float tourLegStart,tourBestTime;
         float music=.53f, effects=.8f;
         string hint;
         Traffic traffic;
@@ -40,6 +40,7 @@ namespace Kiyi
         Footprint TargetBay => free?TourStop(tourStop).Bay:Lesson.Bay;
         bool AtService => free&&TargetBay.Center==ServiceBay.Center;
         int NextTourStop => (tourStop+1)%TourStopCount;
+        static string TourRecordKey => $"KP.tour.{TourStopCount}.";
         bool AtBay => free || gate==Lesson.Route.Length;
         bool InWorld => page==Page.Drive||page==Page.Paused||page==Page.Pass||page==Page.Fail||
             ((page==Page.Controls||page==Page.Settings)&&back==Page.Paused)||page==Page.TourStops||page==Page.Photo;
@@ -56,6 +57,8 @@ namespace Kiyi
                 if(i==unlocked && records[i]>0) unlocked=Min(Exams.Length-1,i+1);
             }
             level=unlocked;
+            tourBestTime=Max(0,PlayerPrefs.GetFloat(TourRecordKey+"time"));
+            tourBestHits=Max(0,PlayerPrefs.GetInt(TourRecordKey+"hits"));
             model=Clamp(PlayerPrefs.GetInt("KP.car"),0,SportsCar.ModelCount-1);
             color=Clamp(PlayerPrefs.GetInt("KP.paint"),0,City.Paints.Length-1);
             skin=Clamp(PlayerPrefs.GetInt("KP.livery"),0,3);
@@ -185,6 +188,15 @@ namespace Kiyi
             {
                 tourCount++;
                 tourJustCompleted=tourVisited.Add(tourStop)&&tourVisited.Count==TourStopCount;
+                newBest=tourJustCompleted&&IsBetterTour(hits,elapsed,tourBestHits,tourBestTime);
+                if(newBest)
+                {
+                    tourBestTime=elapsed;
+                    tourBestHits=hits;
+                    PlayerPrefs.SetFloat(TourRecordKey+"time",tourBestTime);
+                    PlayerPrefs.SetInt(TourRecordKey+"hits",tourBestHits);
+                    PlayerPrefs.Save();
+                }
                 audioBus.Cue(tourJustCompleted?"unlock":"win");
                 Go(Page.Pass);
                 return;

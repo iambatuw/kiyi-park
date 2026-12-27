@@ -14,6 +14,9 @@ int[] stars=(int[])Get("records");float[] times=(float[])Get("times");
 var exams=Kiyi.Curriculum.Exams;
 var previous=(int[])stars.Clone();var best=(float[])times.Clone();
 var saved=Enumerable.Range(0,exams.Length).Select(i=>new {s=PlayerPrefs.GetInt("KP.stars."+i,-1),t=PlayerPrefs.GetFloat("KP.best."+i,-1)}).ToArray();
+string tourKey=$"KP.tour.{Kiyi.Curriculum.TourStopCount}.";
+float savedTourTime=PlayerPrefs.GetFloat(tourKey+"time",-1),oldTourTime=(float)Get("tourBestTime");
+int savedTourHits=PlayerPrefs.GetInt(tourKey+"hits",-1),oldTourHits=(int)Get("tourBestHits");
 var log=new System.Collections.Generic.List<string>();
 void Check(bool ok,string label){if(!ok)throw new System.Exception(label+" failed. "+string.Join(" / ",log));log.Add(label);}
 void Click(string name)=>Call("Command",(int)System.Enum.Parse(tp.GetNestedType("Action",System.Reflection.BindingFlags.NonPublic),name));
@@ -45,6 +48,7 @@ try{
         Click("Next");
         Check(next==n?Page()=="Report":Page()=="Drive"&&(int)Get("level")==next&&(int)Get("gate")==0&&(float)Get("elapsed")==0,"Advance");
     }
+    Set("tourBestTime",0f);Set("tourBestHits",0);
     g.StartLesson(-1);
     int lastExam=(int)Get("level");
     int stops=Kiyi.Curriculum.TourStopCount;
@@ -54,10 +58,14 @@ try{
         Check(Page()=="Pass"&&(int)Get("tourStop")==n&&hud.Contains(Kiyi.Curriculum.TourStop(next).Name),"Free drive waits and previews the next bay");
         Check(hud.Contains($"{n+1} / {stops} durakta park ettin")&&(hud.Contains("TUR TAMAM!")== (n==stops-1)),
             "Tour progress counts each bay and celebrates the final new stop");
+        Check(hud.Contains("YENİ REKOR")== (n==stops-1),"Only the complete tour sets a record");
         Click("Next");
         Check(Page()=="Drive"&&(int)Get("tourStop")==next&&(int)Get("tourCount")==n+1&&
             (int)Get("level")==lastExam,"Free drive follows order without changing the exam");
     }
+    float recordTime=(float)Get("tourBestTime");
+    Check(recordTime>0&&PlayerPrefs.GetFloat(tourKey+"time")==recordTime&&PlayerPrefs.GetInt(tourKey+"hits",-1)==0,
+        "A clean completed tour saves its record to the profile");
     var position=((Kiyi.Driving.Vehicle)Get("car")).Position;
     var elapsed=(float)Get("elapsed");
     Click("TourStops");
@@ -72,7 +80,8 @@ try{
         ((Kiyi.Driving.Vehicle)Get("car")).Position==position&&(float)Get("elapsed")==elapsed,
         "Choosing a bay changes only the destination");
     var repeatHud=Park(0);
-    Check(repeatHud.Contains($"{stops} / {stops} durakta park ettin")&&!repeatHud.Contains("TUR TAMAM!"),
+    Check(repeatHud.Contains($"{stops} / {stops} durakta park ettin")&&!repeatHud.Contains("TUR TAMAM!")&&
+        !repeatHud.Contains("YENİ REKOR")&&(float)Get("tourBestTime")==recordTime,
         "Parking again at a visited bay does not award a second tour completion");
     var wear=new Kiyi.Driving.BodyWear();
     wear.Record(new Kiyi.Driving.Vehicle(0,0,0).Body,new Kiyi.Driving.Vehicle(0,4,0).Body,4);
@@ -83,12 +92,17 @@ try{
     Check(Page()=="Pass"&&((Kiyi.Driving.BodyWear)Get("bodyWear")).Scraped==Kiyi.Driving.ImpactPanel.None&&
         (int)Get("tourCount")==parks&&(int)Get("hits")==hits&&(float)Get("elapsed")==serviceTime,
         "Marina service repairs wear and keeps the tour statistics");
+    g.StartLesson(-1);
+    Check((float)Get("tourBestTime")==recordTime,"Starting a new tour keeps the saved record");
 }finally{
     for(int i=0;i<stars.Length;i++){
         if(saved[i].s<0)PlayerPrefs.DeleteKey("KP.stars."+i);else PlayerPrefs.SetInt("KP.stars."+i,saved[i].s);
         if(saved[i].t<0)PlayerPrefs.DeleteKey("KP.best."+i);else PlayerPrefs.SetFloat("KP.best."+i,saved[i].t);
         stars[i]=previous[i];times[i]=best[i];
     }
+    if(savedTourTime<0)PlayerPrefs.DeleteKey(tourKey+"time");else PlayerPrefs.SetFloat(tourKey+"time",savedTourTime);
+    if(savedTourHits<0)PlayerPrefs.DeleteKey(tourKey+"hits");else PlayerPrefs.SetInt(tourKey+"hits",savedTourHits);
+    Set("tourBestTime",oldTourTime);Set("tourBestHits",oldTourHits);
     PlayerPrefs.Save();Set("free",false);Set("unlocked",oldUnlocked);Set("level",oldLevel);
     Call("Go",System.Enum.Parse(tp.GetNestedType("Page",System.Reflection.BindingFlags.NonPublic),"Home"));
 }

@@ -66,8 +66,9 @@ try{
     Check(Page()=="Drive"&&(int)Get("tourStop")==0,"Closing the picker keeps the current bay");
     Click("TourStops");
     int tourBase=(int)tp.GetField("TourStopBase",System.Reflection.BindingFlags.Static|System.Reflection.BindingFlags.NonPublic).GetRawConstantValue();
-    Call("Command",tourBase+stops-1);
-    Check(Page()=="Drive"&&(int)Get("tourStop")==stops-1&&(int)Get("tourCount")==stops&&
+    int service=Enumerable.Range(0,stops).Single(i=>Kiyi.Curriculum.TourStop(i).Bay.Center.Equals(Kiyi.Curriculum.ServiceBay.Center));
+    Call("Command",tourBase+service);
+    Check(Page()=="Drive"&&(int)Get("tourStop")==service&&(int)Get("tourCount")==stops&&
         ((Kiyi.Driving.Vehicle)Get("car")).Position==position&&(float)Get("elapsed")==elapsed,
         "Choosing a bay changes only the destination");
     var repeatHud=Park(0);

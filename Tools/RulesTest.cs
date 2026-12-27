@@ -146,7 +146,8 @@ public static class RulesTest
             Check(Curriculum.Lots.Exists(lot=>lot.Contains(tourBay)),name+" road markings");
             var carInBay=new Vehicle(tourBay.Center.x,tourBay.Center.y,tourBay.Yaw);
             Check(InPosition(carInBay,tourBay,false),name+" parking space");
-            if(tourBay.Center==Curriculum.SquareBay.Center||tourBay.Center==Curriculum.WorkshopBay.Center)continue;
+            if(tourBay.Center==Curriculum.SquareBay.Center||tourBay.Center==Curriculum.WorkshopBay.Center||
+                tourBay.Center==Curriculum.LibraryBay.Center)continue;
             for(int metres=0;metres<=8;metres++)
             {
                 carInBay.Position=tourBay.Center-tourBay.Forward*metres;
@@ -157,6 +158,7 @@ public static class RulesTest
         }
         PulloutParking(new Vehicle(46,57.62f,-90),Curriculum.SquareBay,-82,"clock square");
         PulloutParking(new Vehicle(57.62f,16,0),Curriculum.WorkshopBay,8,"sail workshop");
+        PulloutParking(new Vehicle(-57.62f,Curriculum.LibraryBay.Center.y-6,0),Curriculum.LibraryBay,-8,"library");
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         CheckpointHold();
         Curbs();
@@ -186,8 +188,16 @@ public static class RulesTest
 
         var clock=Curriculum.Islands.Find(b=>Math.Abs(b.Center.x+b.HalfW-Curriculum.SquareWest)<.001f&&b.Center.y>61);
         var workshop=Curriculum.Islands.Find(b=>Math.Abs(b.Center.y+b.HalfL-Curriculum.WorkshopSouth)<.001f&&b.Center.x>61);
+        var library=Curriculum.Islands.Find(b=>Math.Abs(b.Center.y+b.HalfL-Curriculum.LibrarySouth)<.001f&&b.Center.x<-61);
         Check(SharedAfter(clock,false,.28f,Curriculum.SquareCurb),"clock square has no internal curb beyond the opening");
         Check(SharedAfter(workshop,true,0,Curriculum.WorkshopCurb),"workshop has no internal curb beyond the opening");
+        bool librarySeam=true,libraryEdge=false;
+        foreach(var run in Curriculum.CurbRuns(library,true,1,0))
+        {
+            librarySeam&=run.Shared?run.End<=Curriculum.LibraryCurb+.001f:run.Start>=Curriculum.LibraryCurb-.001f;
+            libraryEdge|=run.Shared;
+        }
+        Check(librarySeam&&libraryEdge,"library paving has no internal curb beyond the opening");
 
         var promenade=Curriculum.Islands.Find(b=>b.Center.x==0&&b.Center.y==-66);
         bool outer=true;
@@ -278,6 +288,7 @@ public static class RulesTest
     static void PulloutParking(Vehicle car,Footprint bay,float finishYaw,string label)
     {
         car.Speed=1.6f;
+        float direction=Mathf.Sign(finishYaw-car.Yaw);
         var obstacles=new System.Collections.Generic.List<Footprint>(Curriculum.Solids());
         bool clear=true;
         void Tick(float steer,bool brake)
@@ -285,8 +296,8 @@ public static class RulesTest
             car.Step(1.6f/15.25f,steer,brake,.01f);
             foreach(var obstacle in obstacles)clear&=!car.Body.Touches(obstacle,.1f);
         }
-        for(int i=0;i<254;i++)Tick(1,false);
-        for(int i=0;i<300 && car.Yaw>finishYaw;i++)Tick(-1,false);
+        for(int i=0;i<254;i++)Tick(direction,false);
+        for(int i=0;i<300 && (car.Yaw-finishYaw)*direction>0;i++)Tick(-direction,false);
         for(int i=0;i<25 && car.Speed>0;i++)Tick(0,true);
         Check(clear,label+" can be entered from the boulevard without contact");
         Check(InPosition(car,bay,false),label+" can be parked in");

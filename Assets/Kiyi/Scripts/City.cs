@@ -36,6 +36,7 @@ namespace Kiyi
             FishMarket();
             SailWorkshop();
             MarinaService();
+            Library();
             Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
             Wheel=FerrisWheel();
             ParkedCars();
@@ -204,6 +205,8 @@ namespace Kiyi
             Drain(50.3f,60.73f,0);
             Drain(60.72f,12.8f,90);
             Drain(60.72f,31.2f,90);
+            Drain(-60.72f,Curriculum.LibrarySouth-1,-90);
+            Drain(-60.72f,Curriculum.LibraryNorth+1,-90);
             Drain(12.4f,-60.73f,180);
             Drain(-34.2f,-60.73f,180);
             g.Bake(Root,"Yol kapakları ve yağmur ızgaraları",Paint,false);
@@ -211,7 +214,7 @@ namespace Kiyi
 
         void Blocks()
         {
-            void Row(string label,float x,float z,float yaw,float span,float depth,params int[] styles)
+            void Row(string label,float x,float z,float yaw,float span,float depth,int[] styles,int openLot=-1)
             {
                 float w=span/styles.Length;
                 var along=RightOf(Ahead(yaw));
@@ -222,24 +225,25 @@ namespace Kiyi
                     g.At(center.Ground(.16f),yaw);
                     int s=styles[i];
                     int floors=s==0||s==3||s==6?rng.Next(4,7):rng.Next(2,4);
-                    Architecture.Building(g,w-.39f,depth,floors,s,rng.Next(10000));
+                    int seed=rng.Next(10000);
+                    if(i!=openLot)Architecture.Building(g,w-.39f,depth,floors,s,seed);
                     if((i+1)%3==0||i==styles.Length-1)
                         g.Bake(Root,label+" • "+(++count),Paint);
                 }
             }
-            Row("Kuzey caddesi",0,72.5f,180,120,11,1,3,2,5,0,6,7,4,3,2);
-            Row("Günbatımı",-70,0,90,123,11,6,1,3,2,0,7,5,4,6,3);
-            Row("Gündoğumu",72.5f,0,-90,123,11,2,4,0,7,3,5,2,3,6,1);
-            Row("Sürüş akademisi",41.65f,27.5f,-90,39,9,2,0,5);
-            Row("Butikler",19.5f,44.65f,180,24,6.1f,4,1);
-            Row("Çarşı",-42.55f,27.5f,90,38,8.1f,7,6,4);
-            Row("Kordon",-21,31.2f,180,26,9,1,2);
-            Row("Balıkçılar",-21,43,0,25,7,5,3);
-            Row("Yalılar",-27,-34,180,38,9.5f,3,5,0);
-            Row("Limon sokak",-27,-14.4f,0,38,10.4f,7,1,6);
-            Row("Sahil otelleri",34,-41.7f,180,24,8.9f,0,4);
-            Row("Marina caddesi",41.75f,-21,90,25,8,2,6);
-            Row("Begonvil",26.8f,-21,-90,25,8,7,1);
+            Row("Kuzey caddesi",0,72.5f,180,120,11,new[]{1,3,2,5,0,6,7,4,3,2});
+            Row("Günbatımı",-70,0,90,123,11,new[]{6,1,3,2,0,7,5,4,6,3},openLot:7);
+            Row("Gündoğumu",72.5f,0,-90,123,11,new[]{2,4,0,7,3,5,2,3,6,1});
+            Row("Sürüş akademisi",41.65f,27.5f,-90,39,9,new[]{2,0,5});
+            Row("Butikler",19.5f,44.65f,180,24,6.1f,new[]{4,1});
+            Row("Çarşı",-42.55f,27.5f,90,38,8.1f,new[]{7,6,4});
+            Row("Kordon",-21,31.2f,180,26,9,new[]{1,2});
+            Row("Balıkçılar",-21,43,0,25,7,new[]{5,3});
+            Row("Yalılar",-27,-34,180,38,9.5f,new[]{3,5,0});
+            Row("Limon sokak",-27,-14.4f,0,38,10.4f,new[]{7,1,6});
+            Row("Sahil otelleri",34,-41.7f,180,24,8.9f,new[]{0,4});
+            Row("Marina caddesi",41.75f,-21,90,25,8,new[]{2,6});
+            Row("Begonvil",26.8f,-21,-90,25,8,new[]{7,1});
         }
 
         void Props()
@@ -254,14 +258,16 @@ namespace Kiyi
             }
             for(int side=-1;side<=1;side+=2)
             {
-                bool Workshop(float z)=>side>0&&z>Curriculum.WorkshopSouth-.8f&&z<Curriculum.WorkshopNorth+.8f;
+                bool ParkPocket(float z)=>side>0
+                    ?z>Curriculum.WorkshopSouth-.8f&&z<Curriculum.WorkshopNorth+.8f
+                    :z>Curriculum.LibrarySouth-.8f&&z<Curriculum.LibraryNorth+.8f;
                 for(int j=-5;j<=5;j++)
                 {
                     float z=j*11,poleZ=z+5.65f;
-                    Garden(Workshop(z)?65.85f:62.62f*side,z,j%2==0);
+                    Garden((ParkPocket(z)?65.85f:62.62f)*side,z,j%2==0);
                     if(j<5)
                     {
-                        g.At(Workshop(poleZ)?65.14f:62*side,.16f,poleZ,-90*side);
+                        g.At((ParkPocket(poleZ)?65.14f:62)*side,.16f,poleZ,-90*side);
                         Seafront.LightPole(g,j);
                     }
                 }
@@ -432,6 +438,70 @@ namespace Kiyi
             g.Rod(jaw,V(.17f,2.48f,-.232f),.037f,chalk,8);
             g.Rod(jaw,V(.38f,2.39f,-.232f),.037f,chalk,8);
             g.Bake(Root,"Marina Servisi",Paint);
+        }
+
+        void Library()
+        {
+            float z=Curriculum.LibraryBay.Center.y;
+            Color plaster=C("E9D0AE"),wood=C("815542"),turquoise=C("317D7B"),ochre=C("C98242");
+            g.At(-69.4f,.16f,z,90);
+            g.Box(0,.075f,.51f,5.22f,.15f,4.2f,plaster);
+            g.Box(0,1.48f,-1.39f,4.64f,2.83f,.29f,plaster);
+            for(int side=-1;side<=1;side+=2)
+            {
+                g.Box(side*2.16f,1.48f,-.24f,.31f,2.83f,2.48f,plaster);
+                g.Box(side*2.16f,1.62f,1.016f,.37f,2.9f,.11f,turquoise);
+            }
+            g.Box(0,3.06f,-.23f,4.92f,.22f,2.68f,ochre);
+            g.Box(0,2.62f,1.02f,4.31f,.51f,.22f,turquoise);
+            for(int stripe=0;stripe<11;stripe++)
+            {
+                Color color=stripe%2==0?ochre:chalk;
+                float x=(stripe-5)*.424f;
+                g.Box(V(x,2.33f,1.56f),V(.424f,.055f,1.45f),color,Quaternion.Euler(12,0,0));
+                g.Box(x,2.166f,2.26f,.424f,.12f,.055f,color);
+            }
+            g.Quad(V(-.56f,2.53f,1.137f),V(0,2.44f,1.137f),V(0,2.65f,1.137f),V(-.56f,2.72f,1.137f),chalk);
+            g.Quad(V(0,2.44f,1.137f),V(.56f,2.53f,1.137f),V(.56f,2.72f,1.137f),V(0,2.65f,1.137f),chalk);
+            g.Box(0,2.54f,1.145f,.032f,.21f,.017f,turquoise);
+
+            Color[] covers={C("9A493D"),C("E0AA55"),C("577E62"),C("426286"),C("F4DFC6"),C("86617E")};
+            for(int row=0;row<3;row++)
+            {
+                float y=.55f+row*.49f;
+                g.Box(0,y,-.86f,3.87f,.075f,.69f,wood);
+                for(int book=0;book<31;book++)
+                {
+                    if((book*7+row*3)%11>8)continue;
+                    float x=(book-15)*.117f,h=.205f+.028f*((book*11+row)%6),w=.074f+.009f*(book%4);
+                    g.Box(x,y+.039f+h*.5f,-.69f,w,h,.265f,covers[(book*7+row*5)%covers.Length]);
+                    g.Box(x,y+h*.7f,-.554f,w*.52f,.017f,.008f,chalk);
+                }
+            }
+            g.Box(0,.55f,.75f,3.61f,.8f,.43f,turquoise);
+            g.Box(0,1,.75f,3.76f,.1f,.56f,wood);
+            for(int stack=0;stack<4;stack++)
+            {
+                float x=.44f+stack*.052f;
+                g.Box(x,1.071f+stack*.043f,.72f,.43f-stack*.023f,.039f,.32f,covers[stack]);
+                g.Box(x,1.071f+stack*.043f,.883f,.37f-stack*.023f,.025f,.009f,chalk);
+            }
+            for(int tile=-6;tile<=6;tile++)
+            {
+                float x=tile*.37f;
+                g.Panel(x,.152f,2.33f,.355f,.355f,tile%2==0?turquoise:chalk);
+                g.Panel(x,.153f,2.33f,.118f,.118f,tile%2==0?chalk:turquoise);
+            }
+            for(int side=-1;side<=1;side+=2)
+            {
+                g.At(-67.46f,.16f,z+side*4.15f,90);
+                Seafront.Bench(g);
+                g.At(-68.55f,.16f,z+side*4.37f);
+                g.Cone(zero,up*.43f,.31f,.43f,ochre,12);
+                g.Rod(up*.42f,up*.44f,.39f,C("735D46"),12);
+                g.Ball(up*.57f,V(.68f,.43f,.73f),C("55795C"),9,6);
+            }
+            g.Bake(Root,"Mahalle Kütüphanesi",Paint);
         }
 
         Transform FerrisWheel()

@@ -75,6 +75,8 @@ namespace Kiyi
         public static readonly Footprint SquareBay=Slot(40,62.85f,-90,3.35f,7.8f);
         public const float WorkshopSouth=14, WorkshopNorth=30, WorkshopCurb=64.8f;
         public static readonly Footprint WorkshopBay=Slot(62.85f,22,0,3.35f,7.8f);
+        public const float LibrarySouth=-38, LibraryNorth=-23, LibraryCurb=-64.8f;
+        public static readonly Footprint LibraryBay=Slot(-62.85f,-30.5f,0,3.35f,7.8f);
         public static readonly Footprint ServiceBay=Slot(15.8f,-41,90);
         static readonly (string Name,Footprint Bay)[] ExtraTourStops={
             ("Balıkçılar Sokağı",Slot(-22,20.5f)),
@@ -82,7 +84,8 @@ namespace Kiyi
             ("Marina Caddesi",Slot(15.8f,-33,90)),
             ("Saat Kulesi Meydanı",SquareBay),
             ("Yelken Atölyesi",WorkshopBay),
-            ("Marina Servisi",ServiceBay)
+            ("Marina Servisi",ServiceBay),
+            ("Mahalle Kütüphanesi",LibraryBay)
         };
 
         public static int TourStopCount => Exams.Length+ExtraTourStops.Length;
@@ -107,13 +110,15 @@ namespace Kiyi
             Island(-49,-36,6,49); Island(-36,-6,24,49);
             Island(-49,-6,-42,-6);
             Island(19.5f,49,-49,-6);
-            Island(-81,-61,-66,80);
+            Island(-81,-61,-66,LibrarySouth); Island(-81,LibraryCurb,LibrarySouth,LibraryNorth);
+            Island(-81,-61,LibraryNorth,80);
             Island(61,81,-66,WorkshopSouth); Island(WorkshopCurb,81,WorkshopSouth,WorkshopNorth);
             Island(61,81,WorkshopNorth,80);
             Island(-61,SquareWest,61,80); Island(SquareWest,SquareEast,SquareCurb,80);
             Island(SquareEast,61,61,80); Island(-61,61,-71,-61);
             Lots.Add(SquareBay);
             Lots.Add(WorkshopBay);
+            Lots.Add(LibraryBay);
 
             void Space(float x,float z,float yaw,bool full,float w=3.6f,float l=6)
             {

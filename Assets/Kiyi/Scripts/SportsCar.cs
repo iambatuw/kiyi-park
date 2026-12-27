@@ -20,6 +20,7 @@ namespace Kiyi
         readonly GameObject stops, reversing;
         readonly GameObject signalLeft, signalRight;
         GameObject[] scratches, dents;
+        bool wheelsBent;
         readonly float rollPerMetre;
 
         // A parked car is a single draw. Live cars share a wheel, a caliper and
@@ -166,7 +167,22 @@ namespace Kiyi
             if (wheels == null || Root == null) return;
             var turn = Quaternion.AngleAxis(steeringDegrees, Y);
             var spin = Quaternion.AngleAxis((totalTravelMetres * rollPerMetre) % 360f, X);
-            knuckles[0].localRotation = knuckles[1].localRotation = turn;
+            bool bent=wear.Dented!=ImpactPanel.None;
+            if(bent)
+            {
+                for(int i=0;i<knuckles.Length;i++)
+                {
+                    bool front=i<2;
+                    var offset=wear.WheelOffsets(front,(i&1)==0);
+                    knuckles[i].localRotation=Quaternion.Euler(0,(front?steeringDegrees:0)+offset.x,offset.y);
+                }
+            }
+            else
+            {
+                knuckles[0].localRotation=knuckles[1].localRotation=turn;
+                if(wheelsBent)knuckles[2].localRotation=knuckles[3].localRotation=Quaternion.identity;
+            }
+            wheelsBent=bent;
             wheels[0].localRotation = wheels[2].localRotation = spin * Left;
             wheels[1].localRotation = wheels[3].localRotation = spin;
             var tilt = Quaternion.AngleAxis(Mathf.Clamp(leanDegrees, -3, 3), Z);

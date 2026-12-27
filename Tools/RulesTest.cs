@@ -40,9 +40,12 @@ public static class RulesTest
         var wall=new Footprint(new Vector2(2.6f,7.8f),0,1,18);
         wear.Record(bumperCar,wall,4.5f);
         Check(wear.Scraped==(ImpactPanel.Right|ImpactPanel.Front)&&wear.Dented==ImpactPanel.Front,"the near face of a wall marks the front, not its center");
+        Check(wear.WheelOffsets(true,true).x<0&&wear.WheelOffsets(true,false).x>0&&wear.WheelOffsets(false,false)==Vector2.zero,
+            "a hard frontal impact visibly misaligns only the front wheels");
         wear.Record(bumperCar,approaching,1.5f);
         Check((wear.Scraped&ImpactPanel.Rear)!=0&&wear.Dented==ImpactPanel.Front,"slow reversing contact adds a rear scrape only");
         Check(beforeImpact.Scraped==ImpactPanel.Right&&beforeImpact.Dented==ImpactPanel.None,"rewind samples preserve prior wear independently");
+        Check(beforeImpact.WheelOffsets(true,false)==Vector2.zero,"light scrapes do not alter wheel alignment");
         Check(InPosition(car,bay,true),"correct orientation");
         Check(!InPosition(new Vehicle(8,12,180),bay,true),"wrong orientation");
         Check(InPosition(new Vehicle(8,12,179),bay,false),"two-way");

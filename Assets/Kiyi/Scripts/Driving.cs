@@ -38,6 +38,16 @@ namespace Kiyi
                 if(impactSpeed>=3.75f&&(obstacle.HalfL>.5f||obstacle.HalfW>.5f))Dented|=panel;
                 return panel;
             }
+
+            public Vector2 WheelOffsets(bool front,bool left)
+            {
+                var axle=front?ImpactPanel.Front:ImpactPanel.Rear;
+                var side=left?ImpactPanel.Left:ImpactPanel.Right;
+                float direction=left?-1:1;
+                float toe=(Dented&axle)!=0?direction*(front?6:4):0;
+                float camber=(Dented&side)!=0?-direction*5:0;
+                return new Vector2(toe,camber);
+            }
         }
 
         public static Indicator LitIndicators(Indicator indicator,float seconds) =>

@@ -148,5 +148,42 @@ namespace Kiyi
             foreach(var p in Cones) yield return new Footprint(p,0,.48f,.48f);
             foreach(var sign in StopSigns) yield return sign;
         }
+
+        public static IEnumerable<(float Start,float End,int Tile,bool Shared)> CurbRuns(
+            Footprint block,bool alongX,int side,float endInset)
+        {
+            const float epsilon=.0001f;
+            float center=alongX?block.Center.x:block.Center.y;
+            float half=alongX?block.HalfW:block.HalfL;
+            float across=alongX?block.Center.y:block.Center.x;
+            float edge=across+side*(alongX?block.HalfL:block.HalfW);
+            float min=center-half+endInset,max=center+half-endInset;
+            int tiles=Mathf.CeilToInt((max-min)/2);
+            float stride=(max-min)/tiles;
+            var cuts=new SortedSet<float>{min,max};
+            for(int i=1;i<tiles;i++)cuts.Add(min+i*stride);
+
+            var shared=new List<(float Begin,float End)>();
+            foreach(var neighbor in Islands)
+            {
+                float near=alongX?neighbor.Center.y-side*neighbor.HalfL:neighbor.Center.x-side*neighbor.HalfW;
+                if(Mathf.Abs(near-edge)>epsilon)continue;
+                float otherCenter=alongX?neighbor.Center.x:neighbor.Center.y;
+                float otherHalf=alongX?neighbor.HalfW:neighbor.HalfL;
+                float left=Mathf.Max(min,otherCenter-otherHalf),right=Mathf.Min(max,otherCenter+otherHalf);
+                if(right-left<=epsilon)continue;
+                shared.Add((left,right)); cuts.Add(left); cuts.Add(right);
+            }
+
+            float start=min;
+            foreach(float end in cuts)
+            {
+                if(end-start<=epsilon)continue;
+                float middle=(start+end)*.5f;
+                bool joined=shared.Exists(span=>middle>=span.Begin&&middle<=span.End);
+                yield return (start,end,Mathf.FloorToInt((middle-min)/stride),joined);
+                start=end;
+            }
+        }
     }
 }

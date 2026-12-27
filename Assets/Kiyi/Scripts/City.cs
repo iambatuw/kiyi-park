@@ -45,21 +45,25 @@ namespace Kiyi
             g.Panel(0,0,0,162,140,C("46536B",.02f));
             foreach(var block in Curriculum.Islands)
             {
-                // One exposed face per surface. The old stacked slabs competed with the kerb
-                // for the same depth when looking along the promenade.
                 const float rim=.28f;
-                float w=block.HalfW*2,d=block.HalfL*2;
-                g.Box(block.Center.Ground(-.425f),V(w-rim*2,1.17f,d-rim*2),C("F2DDBF"));
-                for(int k=-1;k<=1;k+=2)
+                var paving=C("F2DDBF");
+                g.Box(block.Center.Ground(-.425f),V(block.HalfW*2-rim*2,1.17f,block.HalfL*2-rim*2),paving);
+                void Edge(bool alongX,int side,float inset)
                 {
-                    int nx=CeilToInt(w/2), nz=CeilToInt((d-rim*2)/2);
-                    float dx=w/nx, dz=(d-rim*2)/nz;
-                    for(int j=0;j<nx;j++)
-                        g.Box(block.Center.Ground(-.41f)+V((j+.5f)*dx-block.HalfW,0,k*(block.HalfL-rim*.5f)),
-                            V(dx,1.2f,rim),j%2==0?chalk:C("E8D4B5"));
-                    for(int j=0;j<nz;j++)
-                        g.Box(block.Center.Ground(-.41f)+V(k*(block.HalfW-rim*.5f),0,(j+.5f)*dz-block.HalfL+rim),
-                            V(rim,1.2f,dz),j%2==0?chalk:C("E8D4B5"));
+                    float fixedAxis=alongX?block.Center.y+side*(block.HalfL-rim*.5f):block.Center.x+side*(block.HalfW-rim*.5f);
+                    foreach(var span in Curriculum.CurbRuns(block,alongX,side,inset))
+                    {
+                        float center=(span.Start+span.End)*.5f,length=span.End-span.Start;
+                        float y=span.Shared?-.425f:-.41f,height=span.Shared?1.17f:1.2f;
+                        Color color=span.Shared?paving:span.Tile%2==0?chalk:C("E8D4B5");
+                        if(alongX)g.Box(center,y,fixedAxis,length,height,rim,color);
+                        else g.Box(fixedAxis,y,center,rim,height,length,color);
+                    }
+                }
+                for(int side=-1;side<=1;side+=2)
+                {
+                    Edge(true,side,0);
+                    Edge(false,side,rim);
                 }
             }
             g.Bake(Root,"Yollar ve kaldırımlar",Paint);

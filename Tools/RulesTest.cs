@@ -159,8 +159,52 @@ public static class RulesTest
         PulloutParking(new Vehicle(57.62f,16,0),Curriculum.WorkshopBay,8,"sail workshop");
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         CheckpointHold();
+        Curbs();
         Traffic();
         Console.WriteLine("Passed "+n+" rules.");
+    }
+
+    static void Curbs()
+    {
+        bool continuous=true;
+        foreach(var island in Curriculum.Islands)
+        foreach(bool alongX in new[]{true,false})
+        foreach(int side in new[]{-1,1})
+        {
+            float center=alongX?island.Center.x:island.Center.y;
+            float half=alongX?island.HalfW:island.HalfL;
+            float inset=alongX?0:.28f;
+            float last=center-half+inset;
+            foreach(var run in Curriculum.CurbRuns(island,alongX,side,inset))
+            {
+                continuous&=Math.Abs(run.Start-last)<.001f&&run.End>run.Start;
+                last=run.End;
+            }
+            continuous&=Math.Abs(last-(center+half-inset))<.001f;
+        }
+        Check(continuous,"every curb edge is continuous without overlapping sections");
+
+        var clock=Curriculum.Islands.Find(b=>Math.Abs(b.Center.x+b.HalfW-Curriculum.SquareWest)<.001f&&b.Center.y>61);
+        var workshop=Curriculum.Islands.Find(b=>Math.Abs(b.Center.y+b.HalfL-Curriculum.WorkshopSouth)<.001f&&b.Center.x>61);
+        Check(SharedAfter(clock,false,.28f,Curriculum.SquareCurb),"clock square has no internal curb beyond the opening");
+        Check(SharedAfter(workshop,true,0,Curriculum.WorkshopCurb),"workshop has no internal curb beyond the opening");
+
+        var promenade=Curriculum.Islands.Find(b=>b.Center.x==0&&b.Center.y==-66);
+        bool outer=true;
+        foreach(var run in Curriculum.CurbRuns(promenade,true,1,0))outer&=!run.Shared;
+        Check(outer,"the entire seafront curb remains raised");
+
+        bool SharedAfter(Footprint island,bool alongX,float inset,float boundary)
+        {
+            bool correct=true,before=false,after=false;
+            foreach(var run in Curriculum.CurbRuns(island,alongX,1,inset))
+            {
+                before|=!run.Shared;
+                after|=run.Shared;
+                correct&=run.Shared?run.Start>=boundary-.001f:run.End<=boundary+.001f;
+            }
+            return correct&&before&&after;
+        }
     }
 
     static void CheckpointHold()

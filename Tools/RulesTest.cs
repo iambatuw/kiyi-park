@@ -32,6 +32,17 @@ public static class RulesTest
         Check(LitIndicators(Indicator.Right,.55f)==Indicator.Off,"right signal blinks off");
         Check(LitIndicators(Indicator.Hazards,.95f)==(Indicator.Left|Indicator.Right),"hazards flash together");
         Check(LitIndicators(Indicator.Off,.95f)==Indicator.Off,"no indicator when switched off");
+        var wear=new BodyWear();
+        var cone=new Footprint(new Vector2(0,-1.16f),0,.48f,.48f);
+        wear.Record(bumperCar,cone,5);
+        Check(wear.Scraped==ImpactPanel.Right&&wear.Dented==ImpactPanel.None,"cone scrapes the correct flank without a dent");
+        var beforeImpact=wear;
+        var wall=new Footprint(new Vector2(2.6f,7.8f),0,1,18);
+        wear.Record(bumperCar,wall,4.5f);
+        Check(wear.Scraped==(ImpactPanel.Right|ImpactPanel.Front)&&wear.Dented==ImpactPanel.Front,"the near face of a wall marks the front, not its center");
+        wear.Record(bumperCar,approaching,1.5f);
+        Check((wear.Scraped&ImpactPanel.Rear)!=0&&wear.Dented==ImpactPanel.Front,"slow reversing contact adds a rear scrape only");
+        Check(beforeImpact.Scraped==ImpactPanel.Right&&beforeImpact.Dented==ImpactPanel.None,"rewind samples preserve prior wear independently");
         Check(InPosition(car,bay,true),"correct orientation");
         Check(!InPosition(new Vehicle(8,12,180),bay,true),"wrong orientation");
         Check(InPosition(new Vehicle(8,12,179),bay,false),"two-way");

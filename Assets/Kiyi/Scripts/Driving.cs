@@ -8,6 +8,28 @@ namespace Kiyi
         [System.Flags]
         public enum Indicator { Off=0, Left=1, Right=2, Hazards=Left|Right }
 
+        [System.Flags]
+        public enum ImpactPanel { None=0, Left=1, Right=2, Front=4, Rear=8 }
+
+        public struct BodyWear
+        {
+            public ImpactPanel Scraped {get;private set;}
+            public ImpactPanel Dented {get;private set;}
+
+            public void Record(Footprint car,Footprint obstacle,float impactSpeed)
+            {
+                var delta=obstacle.ClosestPoint(car.Center)-car.Center;
+                if(delta.sqrMagnitude<.0001f)delta=obstacle.Center-car.Center;
+                float across=Vector2.Dot(delta,car.Right)/car.HalfW;
+                float along=Vector2.Dot(delta,car.Forward)/car.HalfL;
+                ImpactPanel panel=Mathf.Abs(across)>Mathf.Abs(along)
+                    ? (across<0?ImpactPanel.Left:ImpactPanel.Right)
+                    : (along<0?ImpactPanel.Rear:ImpactPanel.Front);
+                Scraped|=panel;
+                if(impactSpeed>=3.75f&&(obstacle.HalfL>.5f||obstacle.HalfW>.5f))Dented|=panel;
+            }
+        }
+
         public static Indicator LitIndicators(Indicator indicator,float seconds) =>
             Mathf.Repeat(seconds,.8f)<.4f?indicator:Indicator.Off;
 
@@ -58,6 +80,13 @@ namespace Kiyi
                 var d=point-Center;
                 return new Vector2(Mathf.Max(0,Mathf.Abs(Vector2.Dot(d,Right))-HalfW),
                                    Mathf.Max(0,Mathf.Abs(Vector2.Dot(d,Forward))-HalfL)).magnitude;
+            }
+
+            public Vector2 ClosestPoint(Vector2 point)
+            {
+                var delta=point-Center;
+                return Center+Right*Mathf.Clamp(Vector2.Dot(delta,Right),-HalfW,HalfW)
+                    +Forward*Mathf.Clamp(Vector2.Dot(delta,Forward),-HalfL,HalfL);
             }
         }
 

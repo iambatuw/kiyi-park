@@ -11,12 +11,14 @@ namespace Kiyi
         sealed class Snapshot
         {
             public Vehicle Vehicle;
+            public BodyWear Wear;
             public int Gate,Hits;
             public bool Reverse;
             public readonly Vector2[] Cars=new Vector2[Traffic.Size];
             public void Store(KiyiGame g)
             {
                 Vehicle=g.car;Gate=g.gate;Hits=g.hits;Reverse=g.inReverse;
+                Wear=g.bodyWear;
                 g.traffic.SaveTo(Cars);
             }
         }
@@ -70,6 +72,7 @@ namespace Kiyi
             int i=FloorToInt(pos);
             var entry=history[(historyFirst+i)%HistoryLength];
             car=entry.Vehicle;
+            bodyWear=entry.Wear;
             if(i+1<historyCount)
             {
                 var b=history[(historyFirst+i+1)%HistoryLength].Vehicle;

@@ -17,6 +17,7 @@ namespace Kiyi
         readonly Transform[] knuckles, wheels;
         readonly GameObject stops, reversing;
         readonly GameObject signalLeft, signalRight;
+        readonly GameObject[] scratches, dents;
         readonly float rollPerMetre;
 
         // A parked car is a single draw. Live cars share a wheel, a caliper and
@@ -24,6 +25,7 @@ namespace Kiyi
         sealed class RunningGear
         {
             public Mesh wheel, caliper, stops, reversing, signalLeft, signalRight;
+            public readonly Mesh[] scratches=new Mesh[4], dents=new Mesh[4];
         }
 
         sealed class Shell
@@ -95,6 +97,15 @@ namespace Kiyi
             reversing.SetActive(false);
             signalLeft.SetActive(false);
             signalRight.SetActive(false);
+            scratches=new GameObject[4];
+            dents=new GameObject[4];
+            for(int i=0;i<scratches.Length;i++)
+            {
+                scratches[i]=Child(body,gear.scratches[i].name,gear.scratches[i],finish).gameObject;
+                dents[i]=Child(body,gear.dents[i].name,gear.dents[i],finish).gameObject;
+                scratches[i].SetActive(false);
+                dents[i].SetActive(false);
+            }
             knuckles = new Transform[4];
             wheels = new Transform[4];
             rollPerMetre = Mathf.Rad2Deg / spec.radius;
@@ -148,7 +159,7 @@ namespace Kiyi
         const float Tau = Mathf.PI * 2;
 
         public void Animate(float steeringDegrees, float totalTravelMetres, bool braking,
-                            bool reverse, float leanDegrees, Indicator lit)
+                            bool reverse, float leanDegrees, Indicator lit, BodyWear wear)
         {
             if (wheels == null || Root == null) return;
             var turn = Quaternion.AngleAxis(steeringDegrees, Y);
@@ -165,6 +176,13 @@ namespace Kiyi
             bool left = (lit & Indicator.Left)!=0, right = (lit & Indicator.Right)!=0;
             if (signalLeft.activeSelf != left) signalLeft.SetActive(left);
             if (signalRight.activeSelf != right) signalRight.SetActive(right);
+            for(int i=0;i<scratches.Length;i++)
+            {
+                var panel=(ImpactPanel)(1<<i);
+                bool scrape=(wear.Scraped&panel)!=0,dent=(wear.Dented&panel)!=0;
+                if(scratches[i].activeSelf!=scrape)scratches[i].SetActive(scrape);
+                if(dents[i].activeSelf!=dent)dents[i].SetActive(dent);
+            }
         }
 
         public void SetBrakeLights(bool braking)
@@ -473,12 +491,54 @@ namespace Kiyi
                 ReverseLights(reverse, true);
                 IndicatorLenses(left,-1,true);
                 IndicatorLenses(right,1,true);
-                return new RunningGear
+                var gear=new RunningGear
                 {
                     wheel = rim.Bake("Jant ve lastik"), caliper = brakes.Bake("Kaliper"),
                     stops = MakeBrakeLights(), reversing = reverse.Bake("Geri lambası"),
                     signalLeft = left.Bake("Sol sinyal lambası"), signalRight = right.Bake("Sağ sinyal lambası")
                 };
+                for(int i=0;i<gear.scratches.Length;i++)
+                {
+                    gear.scratches[i]=WearMarks(i,false);
+                    gear.dents[i]=WearMarks(i,true);
+                }
+                return gear;
+            }
+
+            Mesh WearMarks(int index,bool heavy)
+            {
+                bool side=index<2;
+                int direction=index%2==0?-1:1;
+                if(!side)direction=-direction;
+                var outward=direction*(side?X:Z);
+                var marks=new Geometry();
+                float depth=side?.024f:.078f;
+
+                void Strip(float start,float length,float height,float drift,float width,float lift,C color)
+                {
+                    marks.Grid(8,2,(u,v)=>
+                    {
+                        float along=start+u*length;
+                        float y=height+u*drift+(2*v-1)*width*Mathf.Sin(Mathf.PI*u);
+                        return side?Side(direction,along,y,lift):Face(direction,along,y,lift);
+                    },color,outward);
+                }
+
+                if(heavy)
+                {
+                    Strip(-.62f,.98f,.431f,-.04f,.081f,depth,Ink(0x30343C,27));
+                    Strip(-.53f,.83f,.399f,-.035f,.029f,depth+.003f,Ink(0x111B26,23));
+                    Strip(-.52f,.69f,.462f,-.039f,.013f,depth+.005f,Ink(0xB0A69A,84));
+                }
+                else
+                {
+                    Strip(-.67f,.88f,.496f,-.108f,.025f,depth+.007f,Ink(0x33414B,33));
+                    Strip(-.57f,.73f,.488f,-.091f,.009f,depth+.008f,Ink(0xCED0C6,95));
+                    Strip(-.42f,.70f,.459f,-.08f,.012f,depth+.006f,Ink(0x666B6F,51));
+                    Strip(-.23f,.29f,.444f,.032f,.009f,depth+.006f,Ink(0xB2ACA3,66));
+                }
+                string panel=side?(direction<0?"Sol yan":"Sağ yan"):(direction>0?"Ön tampon":"Arka tampon");
+                return marks.Bake(panel+(heavy?" • ezilme izi":" • sürtünme izi"));
             }
 
             public Mesh MakeBrakeLights()

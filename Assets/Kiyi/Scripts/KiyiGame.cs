@@ -123,7 +123,7 @@ namespace Kiyi
         {
             hero.Root.SetPositionAndRotation(car.Position.Ground(.024f),Quaternion.Euler(0,car.Yaw,0));
             var lights=InWorld?LitIndicators(indicator,indicatorClock):Indicator.Off;
-            hero.Animate(steer,car.Travel,brake,car.Gear<0,Clamp(-steer*car.Speed*.009f,-1.6f,1.6f),lights);
+            hero.Animate(steer,car.Travel,brake,car.Gear<0,Clamp(-steer*car.Speed*.009f,-1.6f,1.6f),lights,InWorld?bodyWear:default);
             shadow.SetPositionAndRotation(car.Position.Ground(),hero.Root.rotation);
         }
 

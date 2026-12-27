@@ -17,6 +17,7 @@ namespace Kiyi
         readonly HashSet<int> tourVisited=new HashSet<int>();
         bool free, assist=true, bumped, snap, inReverse, soundOff;
         bool motionEffects=true, newBest, tourJustCompleted;
+        BodyWear bodyWear;
         Indicator indicator;
         float indicatorClock;
         bool indicatorCanCancel;
@@ -131,6 +132,7 @@ namespace Kiyi
             gate=hits=stars=view=tourCount=tourStop=tourLegHits=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
             newBest=false;
+            bodyWear=default;
             tourVisited.Clear();
             tourJustCompleted=false;
             SetIndicator(Indicator.Off);
@@ -228,10 +230,15 @@ namespace Kiyi
             Flash($"Sıradaki cep  •  {TourStop(tourStop).Name}",3);
         }
 
-        bool Blocked(Footprint body,float margin=0)
+        bool Blocked(Footprint body,float margin=0)=>Blocked(body,out _,margin);
+
+        bool Blocked(Footprint body,out Footprint obstacle,float margin=0)
         {
-            for(int i=0;i<solids.Count;i++) if(body.Touches(solids[i],margin)) return true;
-            foreach(var a in traffic.Cars) if(body.Touches(a.Body,margin)) return true;
+            foreach(var solid in solids)
+                if(body.Touches(solid,margin)){obstacle=solid;return true;}
+            foreach(var agent in traffic.Cars)
+                if(body.Touches(agent.Body,margin)){obstacle=agent.Body;return true;}
+            obstacle=default;
             return false;
         }
 
@@ -242,13 +249,15 @@ namespace Kiyi
             car.Step(throttle,turn,handbrake,dt);
             if(car.Speed<-.04f) inReverse=true;
             if(car.Speed>.04f) inReverse=false;
-            if(Blocked(car.Body))
+            var impactBody=car.Body;
+            if(Blocked(impactBody,out var obstacle))
             {
                 float speed=Abs(car.Speed), steer=car.Steering;
                 car=prev; car.Steering=steer; car.ContactStop();
                 inReverse=car.Gear<0;
                 if(!bumped && bellCooldown<=0)
                 {
+                    bodyWear.Record(impactBody,obstacle,speed);
                     hits++; damage=.72f; jolt=motionEffects?Clamp(.03f*speed,.052f,.28f):0;
                     audioBus.Cue("hit");
                     Flash(CanRewind?"Temas!  •  Z ile geri sar veya ters yönde çık.":"Temas!  •  Ters yönde manevra yap.",2.4f);

@@ -59,7 +59,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 
 - **Rotayı izle.** Mavi kapılardan sırayla geç. Kırmızı DUR bölgesinde yaklaşık bir saniye bekle ve trafiği kontrol et. Eğitmenin turkuaz okları ileri, sarı okları geri manevrayı gösterir. Çift sarı çizgide yön değiştir.
 - **Aracı hizala.** Dört köşe de çizgilerin içinde kalsın. Park asistanı açıkken dış kameradaki yakın plan, çizgiye taşan köşeleri çarpıyla işaretler. Yön istenen sınavlarda sarı araç okunu yeşil hedef okuyla hizala. “Konumunu koru” yazınca **1,15 saniye** hareketsiz bekle.
-- **Puanını koru.** Bir yıldız sonraki sınavı açar. Her ayrı temas ve hedef süreyi aşmak birer yıldız götürür. Üçüncü temasta sınav biter. Kullanmadığın geri sarma hakkını sonuç ekranında da kullanabilirsin. [Üç yıldızlı bir park örneğini gör.](docs/gorseller/sonuc.png)
+- **Puanını koru.** Bir yıldız sonraki sınavı açar. Her ayrı temas ve hedef süreyi aşmak birer yıldız götürür. Temas gövdede iz bırakır. Geri sarma aracın gövdesini de önceki durumuna döndürür. Üçüncü temasta sınav biter. Kullanmadığın geri sarma hakkını sonuç ekranında da kullanabilirsin. [Üç yıldızlı bir park örneğini gör.](docs/gorseller/sonuc.png)
 - **Karnene bak.** Seviyeler ekranında her parkur için en iyi süreni ve yıldızlarını gör. Sekiz sınavın hepsini üç yıldızla bitirerek **Park Ustası** ol.
 
 ### 7. sınav · Ters açı

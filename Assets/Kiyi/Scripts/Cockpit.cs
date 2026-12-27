@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static Kiyi.Geo;
 using static UnityEngine.Mathf;
@@ -41,7 +42,7 @@ namespace Kiyi
         }
 
         public void Follow(Driving.Vehicle car,Camera cam,float head,float pitch,bool reverse,
-                           Vector2 goal,string gear,float proximity,bool parking)
+                           Vector2 goal,Vector2 guidance,string gear,float proximity,bool parking,IReadOnlyList<Vector2> route=null)
         {
             Quaternion yaw=Quaternion.Euler(0,car.Yaw,0);
             root.SetPositionAndRotation(new Vector3(car.Position.x,eye,car.Position.y)+yaw*V(-.348f,0,-.316f),yaw);
@@ -53,7 +54,7 @@ namespace Kiyi
             rightMirror.Update(cam);
             parkingLens.Update(cam,reverse);
             Selector(gear);
-            Readouts(car,gear,goal,reverse,proximity,parking);
+            Readouts(car,gear,goal,guidance,reverse,proximity,parking,route);
         }
 
         public void Dispose()

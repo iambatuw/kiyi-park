@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using static UnityEngine.Mathf;
 using static UnityEngine.Vector3;
@@ -71,7 +72,8 @@ namespace Kiyi
             radio=Dashboard.Panel(frame,"Yol bilgisayarı",back*.001f,Quaternion.identity,.24f,.128f);
         }
 
-        void Readouts(Driving.Vehicle car,string gear,Vector2 dest,bool reverse,float proximity,bool parking)
+        void Readouts(Driving.Vehicle car,string gear,Vector2 dest,Vector2 guidance,bool reverse,float proximity,bool parking,
+                      IReadOnlyList<Vector2> route)
         {
             float v=Abs(car.Speed)*3.6f,rpm=car.Rpm;
             var d=cluster;
@@ -132,7 +134,7 @@ namespace Kiyi
                 d.End();
                 return;
             }
-            float distance=Vector2.Distance(dest,car.Position);
+            float distance=Vector2.Distance(guidance,car.Position);
             d.Label(SportsCar.DisplayName(model),37,48,49,model==1?cream:primary,Italic);
             d.Label("KIYI    /    NAV",684,47,32,faint,Bold,2);
             d.Line(35,87,684,87,3,scale);
@@ -140,11 +142,11 @@ namespace Kiyi
             d.Label($"{CeilToInt(distance)} m",46,224,77,ice,Condensed);
             d.Box(44,305,247,10,scale,5);
             d.Box(44,305,247*Clamp01(1-distance/65),10,primary,5);
-            Map(d,car,dest,primary);
+            Map(d,car,dest,primary,route);
             d.End();
         }
 
-        void Map(Dashboard d,Driving.Vehicle car,Vector2 dest,Color primary)
+        void Map(Dashboard d,Driving.Vehicle car,Vector2 dest,Color primary,IReadOnlyList<Vector2> route)
         {
             Vector2 Point(Vector2 pt)=>P(518+pt.x*2,226-pt.y*2);
             d.Box(367,98,302,258,C("102136",1),24);
@@ -154,7 +156,18 @@ namespace Kiyi
                 d.Box(510+j*110,101,16,250,scale,6);
             }
             Vector2 a=Point(car.Position),b=Point(dest);
-            d.Line(a,b,5,primary);d.Disc(b.x,b.y,14,mint,16);d.Disc(b.x,b.y,6,shade,14);
+            if(route==null)d.Line(a,b,5,primary);
+            else
+            {
+                var from=a;
+                for(int i=0;i<route.Count;i++)
+                {
+                    var to=Point(route[i]);
+                    d.Line(from,to,5,primary);
+                    from=to;
+                }
+            }
+            d.Disc(b.x,b.y,14,mint,16);d.Disc(b.x,b.y,6,shade,14);
             Vector2 axis=Driving.Ahead(car.Yaw);axis.y*=-1;
             Vector2 x=P(-axis.y,axis.x);
             d.Tri(a+axis*24,a-axis*18+x*19,a-axis*18-x*19,shade);

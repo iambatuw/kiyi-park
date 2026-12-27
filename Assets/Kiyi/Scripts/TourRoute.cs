@@ -82,11 +82,43 @@ namespace Kiyi
             return offset.magnitude;
         }
 
+        Vector2 RoadAnchor(Vector2 start)
+        {
+            foreach(var area in fixedAreas)
+            {
+                if(!area.Contains(start))continue;
+                // A correctly parked car can sit a few centimetres inside the map's extra clearance.
+                var nearest=start;
+                float best=.39f*.39f;
+                void Consider(Vector2 end)
+                {
+                    float distance=(end-start).sqrMagnitude;
+                    if(distance>=best)return;
+                    foreach(var obstacle in fixedAreas)if(obstacle.Contains(end))return;
+                    best=distance;
+                    nearest=end;
+                }
+                Consider(new Vector2(area.Min.x-CornerOffset,start.y));
+                Consider(new Vector2(area.Max.x+CornerOffset,start.y));
+                Consider(new Vector2(start.x,area.Min.y-CornerOffset));
+                Consider(new Vector2(start.x,area.Max.y+CornerOffset));
+                return nearest;
+            }
+            return start;
+        }
+
         public void Find(Vector2 start,Vector2 end,List<Vector2> points)
         {
             points.Clear();
+            Vector2 position=start;
+            start=RoadAnchor(start);
             float direct=SegmentCost(start,end);
-            if(!float.IsPositiveInfinity(direct)){points.Add(end);return;}
+            if(!float.IsPositiveInfinity(direct))
+            {
+                if(start!=position)points.Add(start);
+                points.Add(end);
+                return;
+            }
 
             int count=corners.Count,last=-1;
             float best=float.PositiveInfinity;
@@ -118,6 +150,7 @@ namespace Kiyi
             if(last<0)return;
             points.Add(end);
             for(int i=last;i>=0;i=previous[i])points.Add(corners[i]);
+            if(start!=position)points.Add(start);
             points.Reverse();
         }
     }

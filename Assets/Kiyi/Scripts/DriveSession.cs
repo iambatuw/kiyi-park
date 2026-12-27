@@ -51,6 +51,21 @@ namespace Kiyi
         Vector2 Destination => AtBay ? TargetBay.Center:Next.Point;
         int Total { get {int score=0; foreach(int n in records)score+=n;return score;} }
 
+        Vector2 GuidancePoint(out bool guiding)
+        {
+            if(free&&assist&&(Destination-car.Position).sqrMagnitude>81)
+            {
+                for(int i=0;i<tourRoute.Count-1;i++)
+                {
+                    if((tourRoute[i]-car.Position).sqrMagnitude<16)continue;
+                    guiding=true;
+                    return tourRoute[i];
+                }
+            }
+            guiding=false;
+            return Destination;
+        }
+
         void SetUpGame()
         {
             for(int i=0;i<records.Length;i++)
@@ -449,7 +464,7 @@ namespace Kiyi
             if(cockpit==null)cockpit=new Cockpit(transform,model,Geo.C(City.Paints[color]));
             cockpit.Active=true; hero.Root.gameObject.SetActive(false);
             UpdateLook();
-            cockpit.Follow(car,cam,head,pitchOffset,false,Lesson.Bay.Center,"P",4,true);
+            cockpit.Follow(car,cam,head,pitchOffset,false,Lesson.Bay.Center,Lesson.Bay.Center,"P",4,true);
         }
 
         void DriveView()
@@ -460,7 +475,9 @@ namespace Kiyi
                 if(cockpit==null) cockpit=new Cockpit(transform,model,Geo.C(City.Paints[color]));
                 cockpit.Active=true; hero.Root.gameObject.SetActive(false);
                 if(page==Page.Drive||page==Page.Photo)UpdateLook();
-                cockpit.Follow(car,cam,head,pitchOffset,inReverse,Destination,GearName,bestDistance,AtBay);
+                var guidance=GuidancePoint(out bool guiding);
+                cockpit.Follow(car,cam,head,pitchOffset,inReverse,Destination,guidance,GearName,bestDistance,
+                    AtBay&&!guiding,free&&assist?tourRoute:null);
                 return;
             }
             if(cockpit!=null)cockpit.Active=false;

@@ -180,6 +180,12 @@ public static class RulesTest
         Check(points.Count==1,"tour navigation uses an open straight road");
         planner.Find(cruise,Curriculum.LibraryBay.Center,points);
         Check(points.Count>1,"tour navigation bends around the west blocks to the library");
+        var byCurb=new Vector2(Curriculum.LibraryCurb+1,Curriculum.LibraryBay.Center.y);
+        planner.Find(byCurb,cruise,points);
+        Check(points.Count>1&&Vector2.Distance(points[0],byCurb)<.39f&&points[points.Count-1]==cruise,
+            "a car parked close to the curb can get directions back to the boulevard");
+        planner.Find(new Vector2(-80,-60),cruise,points);
+        Check(points.Count==0,"a point deep inside scenery cannot jump onto the road");
         for(int i=-1;i<Curriculum.TourStopCount;i++)for(int j=0;j<Curriculum.TourStopCount;j++)
         {
             if(i==j)continue;

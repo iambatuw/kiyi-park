@@ -172,19 +172,8 @@ namespace Kiyi
         void Pin(float distance,bool stop,Color accent)
         {
             if(AtBay&&distance<5.8f || !AtBay&&distance<2.3f)return;
-            var point=Destination;
-            bool guiding=false;
-            if(free&&assist&&distance>9)
-            {
-                for(int i=0;i<tourRoute.Count-1;i++)
-                {
-                    if((tourRoute[i]-car.Position).sqrMagnitude<16)continue;
-                    point=tourRoute[i];
-                    distance=Vector2.Distance(point,car.Position);
-                    guiding=true;
-                    break;
-                }
-            }
+            var point=GuidancePoint(out bool guiding);
+            if(guiding)distance=Vector2.Distance(point,car.Position);
             Vector2 pos=Project(point,1.85f,out bool front);
             var relative=point-car.Position;
             float dir=DeltaAngle(cam.transform.eulerAngles.y,Atan2(relative.x,relative.y)*Rad2Deg);

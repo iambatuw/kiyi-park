@@ -148,12 +148,18 @@ public static class RulesTest
         Console.WriteLine("Passed "+n+" rules.");
     }
 
-    static void Traffic()
+    static TrafficFlow.Car[] StartTraffic(Footprint player)
     {
         var cars=new TrafficFlow.Car[TrafficFlow.Size];
         for(int i=0;i<cars.Length;i++)cars[i]=new TrafficFlow.Car(i);
+        TrafficFlow.Reset(cars,player);
+        return cars;
+    }
+
+    static void Traffic()
+    {
         var parked=new Vehicle(-16,-57.62f,90).Body;
-        TrafficFlow.Reset(cars,parked);
+        var cars=StartTraffic(parked);
         foreach(var car in cars)
             if(car.Body.Touches(parked))throw new Exception("Traffic spawn overlaps the player");
         bool overlaps=false,opposingLaneMoves=false;
@@ -206,9 +212,10 @@ public static class RulesTest
     {
         var lesson=Curriculum.Exams[index];
         var car=lesson.Start;
+        var traffic=StartTraffic(car.Body);
         var obstacles=new System.Collections.Generic.List<Footprint>(Curriculum.Solids());
-        int gate=0;
-        float held=0, elapsed=0;
+        int gate=0,legIndex=0;
+        float held=0, elapsed=0, parked=0;
         const float dt=.01f;
         void Tick(float gas,float turn,bool brake)
         {
@@ -217,7 +224,14 @@ public static class RulesTest
             if(elapsed>180)throw new Exception("Stuck: "+lesson.Name);
             foreach(var b in obstacles)
                 if(car.Body.Touches(b,.045f))throw new Exception(lesson.Name+" contact at "+car.Position+" with "+b.Center);
-            if(gate>=lesson.Route.Length)return;
+            foreach(var agent in traffic)
+                if(car.Body.Touches(agent.Body))throw new Exception(lesson.Name+" traffic contact at "+car.Position);
+            TrafficFlow.Step(traffic,dt,car.Body);
+            if(gate>=lesson.Route.Length)
+            {
+                parked=InPosition(car,lesson.Bay,lesson.Directed)?parked+dt:0;
+                return;
+            }
             var cp=lesson.Route[gate];
             held=Vector2.Distance(cp.Point,car.Position)<cp.Radius&&(!cp.Stop||Math.Abs(car.Speed)<.12f)?held+dt:0;
             if(held>=(cp.Stop?.76f:dt)) { held=0;gate++; }
@@ -225,6 +239,10 @@ public static class RulesTest
         foreach(var leg in Instructor.Lessons[index])
         {
             float steering=leg.Steer;
+            // Let the first cars clear the approach before the two coastal crossings.
+            int yieldTicks=index==5&&legIndex==0?300:index==7&&legIndex==1?100:0;
+            for(int i=0;i<yieldTicks;i++)Tick(0,0,true);
+            legIndex++;
             for(int i=0;i<85;i++) Tick(0,steering,true);
             float start=car.Travel;
             float remaining=Math.Abs(leg.Metres);
@@ -242,10 +260,12 @@ public static class RulesTest
                 remaining=Math.Abs(leg.Metres)-Math.Abs(car.Travel-start);
             }
         }
+        for(int i=0;i<140&&parked<1.15f;i++)Tick(0,0,true);
         float error=Vector2.Distance(lesson.Bay.Center,car.Position);
         Console.WriteLine($"{index+1}. {lesson.Name}: {elapsed:0.0} s, {gate}/{lesson.Route.Length} gates, offset {error:0.00} m, yaw {car.Yaw:0.0}");
         Check(gate==lesson.Route.Length,lesson.Name+" gate sequence");
         Check(InPosition(car,lesson.Bay,lesson.Directed),lesson.Name+" actual drive");
+        Check(parked>=1.15f&&Stars(elapsed,lesson.Par,0)==3,lesson.Name+" three stars in traffic");
         var trace=Instructor.Trace(index);
         Check(Vector2.Distance(trace[trace.Count-1].Position,lesson.Bay.Center)<.21f,lesson.Name+" preview matches finish");
     }

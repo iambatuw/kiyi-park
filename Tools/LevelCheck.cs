@@ -34,7 +34,12 @@ try{
         var hud=Park(n);
         int next=System.Math.Min(n+1,exams.Length-1);
         Check(Page()=="Pass"&&(int)Get("level")==n&&(int)Get("unlocked")==next&&stars[n]>0,"Park "+(n+1)+" waits for selection");
-        if(n==0)log.Add(hud);
+        if(n==0)
+        {
+            log.Add(hud);
+            Click("Photo");Check(Page()=="Photo","Photo view opens from the result");
+            Click("Photo");Check(Page()=="Pass"&&stars[n]>0,"Photo view returns to the same result");
+        }
         if(n==0){Click("Again");Check((int)Get("level")==0&&Page()=="Drive","Retry");Park(0);Click("Map");Check(Page()=="Map"&&(int)Get("level")==1,"Map selects next");g.StartLesson(0);Park(0);}
         Check(next==n?hud.Contains("Sürüş karnem"):hud.Contains(exams[next].Name)&&hud.Contains(exams[next].Hint),"Preview or diploma");
         Click("Next");

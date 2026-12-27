@@ -125,7 +125,7 @@ namespace Kiyi
                 ui.Label($"SEVİYE {level+1:00}    •    {Lesson.Name}",cx,cy-150,25,danger,Bold,1);
                 ui.Label("Üç temas yaptın. Biraz daha yavaş dene.",cx,cy-64,26,white,Regular,1);
                 ui.Label($"Süre   {FormatSeconds(elapsed)}     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
-                ui.Label("Yakın manevralarda C ile üst kameraya geç.",cx,cy+82,22,soft,Regular,1);
+                ui.Label("P ile fotoğraf görünümünden hasarı inceleyebilirsin.",cx,cy+82,22,soft,Regular,1);
                 Button(cx-291,cy+124,276,65,"Ana menü",Action.Home);
                 Button(cx+12,cy+124,276,65,"Tekrar dene",Action.Again,true);
                 if(CanRewind)
@@ -195,6 +195,8 @@ namespace Kiyi
             }
             Button(free&&!service?cx-375:cx-118,cy+248,width,58,"Seviyeler",Action.Map,false,true);
             Button(cx+375-width,cy+248,width,58,"Ana menü",Action.Home,false,true);
+            if(bodyWear.Scraped!=Kiyi.Driving.ImpactPanel.None)
+                ui.Label("P  •  Hasarı incele",cx,cy+324,16,soft,Regular,1);
         }
     }
 }

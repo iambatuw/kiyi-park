@@ -13,7 +13,7 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops,MotionEffects,Repair
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops,MotionEffects,Repair,Photo
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160,TourStopBase=180;
         InputActionMap inputs;
@@ -22,6 +22,8 @@ namespace Kiyi
         float throttle,turn,analogThrottle,analogTurn;
         int tourChoice;
         float photoYaw,photoPitch,photoRadius;
+        Page photoBack;
+        bool CanOpenPhoto=>!rewinding&&(page==Page.Drive||page==Page.Pass||page==Page.Fail);
         bool handbrake,heldBrake;
         public bool TouchControls {get;set;}=Application.isMobilePlatform;
 
@@ -124,7 +126,7 @@ namespace Kiyi
             handbrake=heldBrake||Held(Action.Brake);
             if(page==Page.Photo)
             {
-                if(photo.WasPressedThisFrame()||cancel.WasPressedThisFrame())Go(Page.Drive);
+                if(photo.WasPressedThisFrame()||cancel.WasPressedThisFrame())Command((int)Action.Photo);
                 else
                 {
                     if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
@@ -142,12 +144,9 @@ namespace Kiyi
                 }
                 return;
             }
-            if(page==Page.Drive&&!rewinding&&photo.WasPressedThisFrame())
+            if(CanOpenPhoto&&photo.WasPressedThisFrame())
             {
-                photoYaw=photoPitch=0;
-                photoRadius=1;
-                rearView=false;
-                Go(Page.Photo);
+                Command((int)Action.Photo);
                 return;
             }
             int id=ui.Take();
@@ -306,6 +305,17 @@ namespace Kiyi
                     {
                         bodyWear=default;
                         audioBus.Cue("unlock");
+                    }
+                    break;
+                case Action.Photo:
+                    if(page==Page.Photo)Go(photoBack);
+                    else if(CanOpenPhoto)
+                    {
+                        photoBack=page;
+                        photoYaw=photoPitch=0;
+                        photoRadius=1;
+                        rearView=false;
+                        Go(Page.Photo);
                     }
                     break;
                 case Action.Exit:

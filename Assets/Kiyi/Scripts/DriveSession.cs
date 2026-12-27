@@ -230,14 +230,15 @@ namespace Kiyi
             Flash($"Sıradaki cep  •  {TourStop(tourStop).Name}",3);
         }
 
-        bool Blocked(Footprint body,float margin=0)=>Blocked(body,out _,margin);
+        bool Blocked(Footprint body,float margin=0)=>Blocked(body,out _,out _,margin);
 
-        bool Blocked(Footprint body,out Footprint obstacle,float margin=0)
+        bool Blocked(Footprint body,out Footprint obstacle,out Traffic.Driver otherCar,float margin=0)
         {
+            otherCar=null;
             foreach(var solid in solids)
                 if(body.Touches(solid,margin)){obstacle=solid;return true;}
             foreach(var agent in traffic.Cars)
-                if(body.Touches(agent.Body,margin)){obstacle=agent.Body;return true;}
+                if(body.Touches(agent.Body,margin)){obstacle=agent.Body;otherCar=agent;return true;}
             obstacle=default;
             return false;
         }
@@ -250,14 +251,17 @@ namespace Kiyi
             if(car.Speed<-.04f) inReverse=true;
             if(car.Speed>.04f) inReverse=false;
             var impactBody=car.Body;
-            if(Blocked(impactBody,out var obstacle))
+            if(Blocked(impactBody,out var obstacle,out var otherCar))
             {
-                float speed=Abs(car.Speed), steer=car.Steering;
+                float velocity=car.Speed, speed=Abs(velocity), steer=car.Steering;
                 car=prev; car.Steering=steer; car.ContactStop();
                 inReverse=car.Gear<0;
                 if(!bumped && bellCooldown<=0)
                 {
-                    bodyWear.Record(impactBody,obstacle,speed);
+                    float impactSpeed=otherCar==null?speed:
+                        (impactBody.Forward*velocity-otherCar.Body.Forward*otherCar.Speed).magnitude;
+                    bodyWear.Record(impactBody,obstacle,impactSpeed);
+                    otherCar?.RecordImpact(impactBody,impactSpeed);
                     hits++; damage=.72f; jolt=motionEffects?Clamp(.03f*speed,.052f,.28f):0;
                     audioBus.Cue("hit");
                     Flash(CanRewind?"Temas!  •  Z ile geri sar veya ters yönde çık.":"Temas!  •  Ters yönde manevra yap.",2.4f);

@@ -14,10 +14,12 @@ namespace Kiyi
         public readonly Transform Root;
 
         readonly Transform body;
+        readonly Material finish;
+        readonly int model;
         readonly Transform[] knuckles, wheels;
         readonly GameObject stops, reversing;
         readonly GameObject signalLeft, signalRight;
-        readonly GameObject[] scratches, dents;
+        GameObject[] scratches, dents;
         readonly float rollPerMetre;
 
         // A parked car is a single draw. Live cars share a wheel, a caliper and
@@ -25,6 +27,10 @@ namespace Kiyi
         sealed class RunningGear
         {
             public Mesh wheel, caliper, stops, reversing, signalLeft, signalRight;
+        }
+
+        sealed class WearMeshes
+        {
             public readonly Mesh[] scratches=new Mesh[4], dents=new Mesh[4];
         }
 
@@ -35,6 +41,7 @@ namespace Kiyi
         }
 
         static readonly RunningGear[] Gear = new RunningGear[3];
+        static readonly WearMeshes[] Wear = new WearMeshes[3];
         static readonly Mesh[] TrafficBrakes = new Mesh[3];
         static readonly Dictionary<int, Shell> Shells = new Dictionary<int, Shell>();
         static readonly List<int> Recent = new List<int>();
@@ -61,6 +68,8 @@ namespace Kiyi
 
         SportsCar(Transform parent, Material finish, int model, C paint, int livery, bool detailed, bool liveTraffic)
         {
+            this.finish=finish;
+            this.model=model;
             Root = Child(parent, Names[model]);
             int key = (paint.r << 16) | (paint.g << 8) | paint.b | (model << 24)
                     | (livery << 26) | (detailed ? 1 << 28 : 0);
@@ -97,15 +106,6 @@ namespace Kiyi
             reversing.SetActive(false);
             signalLeft.SetActive(false);
             signalRight.SetActive(false);
-            scratches=new GameObject[4];
-            dents=new GameObject[4];
-            for(int i=0;i<scratches.Length;i++)
-            {
-                scratches[i]=Child(body,gear.scratches[i].name,gear.scratches[i],finish).gameObject;
-                dents[i]=Child(body,gear.dents[i].name,gear.dents[i],finish).gameObject;
-                scratches[i].SetActive(false);
-                dents[i].SetActive(false);
-            }
             knuckles = new Transform[4];
             wheels = new Transform[4];
             rollPerMetre = Mathf.Rad2Deg / spec.radius;
@@ -176,6 +176,25 @@ namespace Kiyi
             bool left = (lit & Indicator.Left)!=0, right = (lit & Indicator.Right)!=0;
             if (signalLeft.activeSelf != left) signalLeft.SetActive(left);
             if (signalRight.activeSelf != right) signalRight.SetActive(right);
+            SetWear(wear);
+        }
+
+        public void SetWear(BodyWear wear)
+        {
+            if(scratches==null)
+            {
+                if(wear.Scraped==ImpactPanel.None)return;
+                var meshes=Wear[model];
+                if(meshes==null||!meshes.scratches[0])
+                    meshes=Wear[model]=new Coachwork(model,default,0,false).MakeWearMeshes();
+                scratches=new GameObject[meshes.scratches.Length];
+                dents=new GameObject[meshes.dents.Length];
+                for(int i=0;i<scratches.Length;i++)
+                {
+                    scratches[i]=Child(body,meshes.scratches[i].name,meshes.scratches[i],finish).gameObject;
+                    dents[i]=Child(body,meshes.dents[i].name,meshes.dents[i],finish).gameObject;
+                }
+            }
             for(int i=0;i<scratches.Length;i++)
             {
                 var panel=(ImpactPanel)(1<<i);
@@ -491,18 +510,23 @@ namespace Kiyi
                 ReverseLights(reverse, true);
                 IndicatorLenses(left,-1,true);
                 IndicatorLenses(right,1,true);
-                var gear=new RunningGear
+                return new RunningGear
                 {
                     wheel = rim.Bake("Jant ve lastik"), caliper = brakes.Bake("Kaliper"),
                     stops = MakeBrakeLights(), reversing = reverse.Bake("Geri lambası"),
                     signalLeft = left.Bake("Sol sinyal lambası"), signalRight = right.Bake("Sağ sinyal lambası")
                 };
-                for(int i=0;i<gear.scratches.Length;i++)
+            }
+
+            public WearMeshes MakeWearMeshes()
+            {
+                var meshes=new WearMeshes();
+                for(int i=0;i<meshes.scratches.Length;i++)
                 {
-                    gear.scratches[i]=WearMarks(i,false);
-                    gear.dents[i]=WearMarks(i,true);
+                    meshes.scratches[i]=WearMarks(i,false);
+                    meshes.dents[i]=WearMarks(i,true);
                 }
-                return gear;
+                return meshes;
             }
 
             Mesh WearMarks(int index,bool heavy)

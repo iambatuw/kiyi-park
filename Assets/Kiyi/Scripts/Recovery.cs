@@ -15,11 +15,12 @@ namespace Kiyi
             public int Gate,Hits;
             public bool Reverse;
             public readonly Vector2[] Cars=new Vector2[Traffic.Size];
+            public readonly BodyWear[] TrafficWear=new BodyWear[Traffic.Size];
             public void Store(KiyiGame g)
             {
                 Vehicle=g.car;Gate=g.gate;Hits=g.hits;Reverse=g.inReverse;
                 Wear=g.bodyWear;
-                g.traffic.SaveTo(Cars);
+                g.traffic.SaveTo(Cars,TrafficWear);
             }
         }
 
@@ -85,7 +86,7 @@ namespace Kiyi
             inReverse=entry.Reverse;
             hits=entry.Hits;
             if(gate!=entry.Gate){gate=entry.Gate;MarkRoute();}
-            traffic.RestoreFrom(entry.Cars);
+            traffic.RestoreFrom(entry.Cars,entry.TrafficWear);
             if(rewindProgress<1)return;
             if(!free){rewindSpent=true;elapsed+=5;}
             car.ContactStop();car.Steering=0;

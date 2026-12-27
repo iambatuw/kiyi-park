@@ -10,11 +10,18 @@ namespace Kiyi
         {
             public readonly SportsCar Art;
             public readonly Transform Shadow;
+            public BodyWear Wear;
 
             public Driver(int index,SportsCar art,Transform shadow) : base(index)
             {
                 Art=art;
                 Shadow=shadow;
+            }
+
+            public void RecordImpact(Footprint other,float speed)
+            {
+                Wear.Record(Body,other,speed);
+                Art.SetWear(Wear);
             }
         }
 
@@ -37,15 +44,20 @@ namespace Kiyi
         public void Reset(Footprint avoid)
         {
             TrafficFlow.Reset(Cars,avoid);
+            foreach(var car in Cars)car.Wear=default;
             MoveAll();
         }
 
-        internal void SaveTo(Vector2[] samples)
+        internal void SaveTo(Vector2[] samples,BodyWear[] wear)
         {
-            for(int i=0;i<Cars.Count;i++)samples[i]=new Vector2(Cars[i].Distance,Cars[i].Speed);
+            for(int i=0;i<Cars.Count;i++)
+            {
+                samples[i]=new Vector2(Cars[i].Distance,Cars[i].Speed);
+                wear[i]=Cars[i].Wear;
+            }
         }
 
-        internal void RestoreFrom(Vector2[] samples)
+        internal void RestoreFrom(Vector2[] samples,BodyWear[] wear)
         {
             for(int i=0;i<Cars.Count;i++)
             {
@@ -54,6 +66,7 @@ namespace Kiyi
                 a.Speed=samples[i].y;
                 a.Body=TrafficFlow.At(a.Distance,a.Lane);
                 a.Braking=a.Speed<=.1f;
+                a.Wear=wear[i];
             }
             MoveAll();
         }
@@ -77,6 +90,7 @@ namespace Kiyi
             foreach(var a in Cars)
             {
                 a.Art.SetBrakeLights(a.Braking);
+                a.Art.SetWear(a.Wear);
                 Quaternion turn=Quaternion.Euler(0,a.Body.Yaw,0);
                 a.Art.Root.SetPositionAndRotation(a.Body.Center.Ground(.022f),turn);
                 a.Shadow.SetPositionAndRotation(a.Body.Center.Ground(),turn);

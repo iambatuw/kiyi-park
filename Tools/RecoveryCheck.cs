@@ -44,13 +44,13 @@ try
     var markedCar=traffic.Cars[0];
     var frontContact=new Kiyi.Driving.Footprint(markedCar.Body.Center+markedCar.Body.Forward*3f,0,2,2);
     markedCar.RecordImpact(frontContact,4);
-    Check("Traffic body shows damage",markedCar.Wear.Scraped!=Kiyi.Driving.ImpactPanel.None);
+    Check("Traffic body shows damage and brakes",markedCar.Wear.Scraped!=Kiyi.Driving.ImpactPanel.None&&markedCar.ImpactBrake>0);
     float old=(float)Get("elapsed");
     Undo();
     Check("Original pose and stop",Vector2.Distance(Car().Position,before)<.001f&&Car().Speed==0);
     Check("Contact penalty removed",(int)Get("hits")==0);
     Check("Rewind restores the undamaged body",((Kiyi.Driving.BodyWear)Get("bodyWear")).Scraped==Kiyi.Driving.ImpactPanel.None);
-    Check("Rewind restores the traffic body",markedCar.Wear.Scraped==Kiyi.Driving.ImpactPanel.None);
+    Check("Rewind restores the traffic body and braking state",markedCar.Wear.Scraped==Kiyi.Driving.ImpactPanel.None&&markedCar.ImpactBrake==0);
     Check("Time charged",Mathf.Abs((float)Get("elapsed")-old-5)<.01f);
     Check("Traffic restored",traffic.Cars.Select((t,i)=>Vector2.Distance(t.Body.Center,scene[i])).All(d=>d<.001f));
     Move(2.3f,1);

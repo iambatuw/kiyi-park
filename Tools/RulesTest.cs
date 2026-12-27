@@ -213,6 +213,14 @@ public static class RulesTest
         for(int tick=0;tick<2000;tick++)TrafficFlow.Step(cars,.01f,clear);
         Check(yielded.Speed>2&&!yielded.Braking,"traffic resumes when the player clears the lane");
 
+        TrafficFlow.Reset(cars,clear);
+        var struck=cars[0];
+        struck.BrakeAfterImpact(6);
+        for(int tick=0;tick<80;tick++)TrafficFlow.Step(cars,.01f,clear);
+        Check(struck.Speed==0&&struck.Braking&&struck.ImpactBrake>0,"a struck driver comes to a brief stop");
+        for(int tick=0;tick<450;tick++)TrafficFlow.Step(cars,.01f,clear);
+        Check(struck.Speed>2&&!struck.Braking&&struck.ImpactBrake==0,"a struck driver moves again after braking");
+
         var approaching=new[]{new TrafficFlow.Car(0){Body=new Vehicle(-8,-52.37f,90).Body,Speed=5}};
         var player=new Vehicle(0,-46,180);
         Check(TrafficFlow.Crossing(approaching,player),"crossing warning detects moving traffic");

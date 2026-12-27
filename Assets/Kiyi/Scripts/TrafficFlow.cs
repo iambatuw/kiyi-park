@@ -13,13 +13,18 @@ namespace Kiyi
             public readonly int Lane;
             public readonly float Preferred;
             public Footprint Body;
-            public float Distance,Speed;
+            public float Distance,Speed,ImpactBrake;
             public bool Braking;
 
             public Car(int index)
             {
                 Lane=index<LaneSize?1:-1;
                 Preferred=5.9f+(index*3%4)*.45f;
+            }
+
+            public void BrakeAfterImpact(float speed)
+            {
+                ImpactBrake=Max(ImpactBrake,speed>=3.75f?1.35f:.35f);
             }
         }
 
@@ -60,6 +65,7 @@ namespace Kiyi
                 var car=cars[i];
                 car.Distance=(i%LaneSize+.45f)*Section(car.Lane)*4/LaneSize;
                 car.Speed=car.Preferred;
+                car.ImpactBrake=0;
                 if(At(car.Distance,car.Lane).Touches(avoid,6))car.Distance-=car.Lane*13;
                 car.Body=At(car.Distance,car.Lane);
                 car.Braking=false;
@@ -90,7 +96,10 @@ namespace Kiyi
                 var front=cars[i-i%LaneSize+(i%LaneSize+car.Lane+LaneSize)%LaneSize];
                 float gap=Repeat((front.Distance-car.Distance)*car.Lane,length);
                 float limit=Clamp01((gap-6)/9)*car.Preferred;
-                if((player.Center-car.Body.Center).sqrMagnitude<24*24)
+                bool impactStop=car.ImpactBrake>0;
+                car.ImpactBrake=Max(0,car.ImpactBrake-dt);
+                if(impactStop)limit=0;
+                else if((player.Center-car.Body.Center).sqrMagnitude<24*24)
                 {
                     for(float ahead=1;ahead<=13;ahead+=2)
                     {
@@ -105,7 +114,7 @@ namespace Kiyi
                 var candidate=At(next,car.Lane);
                 if(candidate.Touches(player,.05f)||candidate.Touches(front.Body,.5f))car.Speed=0;
                 else {car.Distance=next;car.Body=candidate;}
-                car.Braking=car.Speed<=.1f||previousSpeed-car.Speed>dt*1.4f;
+                car.Braking=impactStop||car.Speed<=.1f||previousSpeed-car.Speed>dt*1.4f;
             }
         }
     }

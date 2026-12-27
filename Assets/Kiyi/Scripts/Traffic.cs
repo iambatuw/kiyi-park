@@ -21,7 +21,23 @@ namespace Kiyi
             public void RecordImpact(Footprint other,float speed)
             {
                 Wear.Record(Body,other,speed);
+                BrakeAfterImpact(speed);
+                Braking=true;
                 Art.SetWear(Wear);
+                Art.SetBrakeLights(true);
+            }
+        }
+
+        internal readonly struct Sample
+        {
+            public readonly float Distance,Speed,ImpactBrake;
+            public readonly bool Braking;
+            public readonly BodyWear Wear;
+
+            public Sample(Driver car)
+            {
+                Distance=car.Distance; Speed=car.Speed; ImpactBrake=car.ImpactBrake;
+                Braking=car.Braking; Wear=car.Wear;
             }
         }
 
@@ -48,25 +64,23 @@ namespace Kiyi
             MoveAll();
         }
 
-        internal void SaveTo(Vector2[] samples,BodyWear[] wear)
+        internal void SaveTo(Sample[] samples)
         {
-            for(int i=0;i<Cars.Count;i++)
-            {
-                samples[i]=new Vector2(Cars[i].Distance,Cars[i].Speed);
-                wear[i]=Cars[i].Wear;
-            }
+            for(int i=0;i<Cars.Count;i++)samples[i]=new Sample(Cars[i]);
         }
 
-        internal void RestoreFrom(Vector2[] samples,BodyWear[] wear)
+        internal void RestoreFrom(Sample[] samples)
         {
             for(int i=0;i<Cars.Count;i++)
             {
                 var a=Cars[i];
-                a.Distance=samples[i].x;
-                a.Speed=samples[i].y;
+                var sample=samples[i];
+                a.Distance=sample.Distance;
+                a.Speed=sample.Speed;
                 a.Body=TrafficFlow.At(a.Distance,a.Lane);
-                a.Braking=a.Speed<=.1f;
-                a.Wear=wear[i];
+                a.Braking=sample.Braking;
+                a.ImpactBrake=sample.ImpactBrake;
+                a.Wear=sample.Wear;
             }
             MoveAll();
         }

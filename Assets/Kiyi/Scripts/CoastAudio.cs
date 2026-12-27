@@ -8,7 +8,7 @@ namespace Kiyi
     {
         const float Idle = 850f;
         const string Folder = "KiyiAudio/";
-        const int RelaySampleRate = 48000;
+        const int EffectSampleRate = 48000;
 
         sealed class Sound
         {
@@ -16,10 +16,10 @@ namespace Kiyi
             public float level, interval, next;
         }
 
-        readonly Dictionary<string, Sound> sounds = new Dictionary<string, Sound>(9);
+        readonly Dictionary<string, Sound> sounds = new Dictionary<string, Sound>(8);
         GameObject speakers;
         AudioSource theme, shore, exhaust, intake, road, slide, events, taps, bumps, relay;
-        AudioClip relayClick;
+        AudioClip relayClick, scrape, impact;
         float musicGain = .65f, effectsGain = .8f;
         float speed, throttle, rpm = Idle, load, speedMix, slip, drivingMix, fade, duck, shift;
         bool driving, skidding, sedanEngine;
@@ -39,13 +39,12 @@ namespace Kiyi
             taps = Source();
             bumps = Source();
             relay = Source();
-            var samples = RelaySamples();
-            relayClick = AudioClip.Create("Sinyal rölesi",samples.Length,1,RelaySampleRate,false);
-            relayClick.SetData(samples,0);
+            relayClick = Effect("Sinyal rölesi",RelaySamples());
+            scrape = Effect("Gövde sürtünmesi",ScrapeSamples());
+            impact = Resources.Load<AudioClip>(Folder+"Hit");
 
             Register("tap", "Tap", .42f, .045f);
             Register("start", "Start", .57f, .35f);
-            Register("hit", "Hit", .7f, .19f);
             Register("gate", "Gate", .46f, .15f);
             Register("win", "Win", .64f, 1f);
             Register("fail", "Fail", .57f, .65f);
@@ -91,12 +90,12 @@ namespace Kiyi
         static float[] RelaySamples()
         {
             const float duration=.036f;
-            var samples=new float[Mathf.RoundToInt(RelaySampleRate*duration)];
+            var samples=new float[Mathf.RoundToInt(EffectSampleRate*duration)];
             var random=new System.Random(1711);
             float lastNoise=0;
             for(int i=0;i<samples.Length;i++)
             {
-                float time=i/(float)RelaySampleRate;
+                float time=i/(float)EffectSampleRate;
                 float noise=(float)random.NextDouble()*2-1;
                 float contact=.36f*(noise-lastNoise*.52f)*Mathf.Exp(-time*228);
                 float casing=.24f*Mathf.Sin(2*Mathf.PI*1170*time)*Mathf.Exp(-time*163);
@@ -105,6 +104,43 @@ namespace Kiyi
                 lastNoise=noise;
             }
             return samples;
+        }
+
+        static AudioClip Effect(string label,float[] samples)
+        {
+            var clip=AudioClip.Create(label,samples.Length,1,EffectSampleRate,false);
+            clip.SetData(samples,0);
+            return clip;
+        }
+
+        static float[] ScrapeSamples()
+        {
+            const float duration=.18f;
+            var samples=new float[Mathf.RoundToInt(EffectSampleRate*duration)];
+            var random=new System.Random(1927);
+            float previous=0, smoothed=0;
+            for(int i=0;i<samples.Length;i++)
+            {
+                float time=i/(float)EffectSampleRate;
+                float noise=(float)random.NextDouble()*2-1;
+                smoothed+=.35f*(noise-smoothed);
+                float grit=(smoothed-.68f*previous)*(.68f+.27f*Mathf.Sin(2*Mathf.PI*47*time));
+                float panel=.35f*Mathf.Sin(2*Mathf.PI*(178-105*time)*time)*Mathf.Exp(-time*36);
+                float window=Mathf.Clamp01(time*890)*Mathf.Exp(-time*17)*Mathf.Clamp01((duration-time)*80);
+                samples[i]=(grit+panel)*window;
+                previous=smoothed;
+            }
+            return samples;
+        }
+
+        public void Impact(float speed,bool dents)
+        {
+            if(!isActiveAndEnabled||effectsGain<=0)return;
+            var clip=dents&&impact?impact:scrape;
+            if(!clip)return;
+            float force=Mathf.Clamp01(speed/9);
+            bumps.pitch=dents?Mathf.Lerp(1.02f,.83f,force):Mathf.Lerp(1.18f,.95f,force);
+            bumps.PlayOneShot(clip,dents?Mathf.Lerp(.47f,.72f,force):Mathf.Lerp(.19f,.46f,force));
         }
 
         public void IndicatorTick(bool lit)
@@ -134,8 +170,8 @@ namespace Kiyi
             float now = Time.unscaledTime;
             if (now < sound.next) return;
             sound.next = now + sound.interval;
-            var source = name == "tap" ? taps : name == "hit" ? bumps : events;
-            if (source != events) source.pitch = 1f + .055f * Mathf.Sin(now * 49f);
+            var source = name == "tap" ? taps : events;
+            if (source == taps) source.pitch = 1f + .055f * Mathf.Sin(now * 49f);
             if (name == "win" || name == "fail" || name == "unlock") duck = 1f;
             source.PlayOneShot(sound.clip, sound.level);
         }
@@ -207,6 +243,7 @@ namespace Kiyi
         void OnDestroy()
         {
             if(relayClick)Destroy(relayClick);
+            if(scrape)Destroy(scrape);
             if (speakers) Destroy(speakers);
         }
     }

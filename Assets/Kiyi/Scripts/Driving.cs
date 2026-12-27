@@ -35,7 +35,7 @@ namespace Kiyi
                     ? (across<0?ImpactPanel.Left:ImpactPanel.Right)
                     : (along<0?ImpactPanel.Rear:ImpactPanel.Front);
                 Scraped|=panel;
-                if(impactSpeed>=3.75f&&(obstacle.HalfL>.5f||obstacle.HalfW>.5f))Dented|=panel;
+                if(DentsOnImpact(obstacle,impactSpeed))Dented|=panel;
                 return panel;
             }
 
@@ -49,6 +49,9 @@ namespace Kiyi
                 return new Vector2(toe,camber);
             }
         }
+
+        public static bool DentsOnImpact(Footprint obstacle,float speed)=>
+            speed>=3.75f&&(obstacle.HalfL>.5f||obstacle.HalfW>.5f);
 
         public static Indicator LitIndicators(Indicator indicator,float seconds) =>
             Mathf.Repeat(seconds,.8f)<.4f?indicator:Indicator.Off;

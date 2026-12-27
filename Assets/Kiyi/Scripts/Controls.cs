@@ -13,7 +13,7 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops,MotionEffects
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops,MotionEffects,Repair
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160,TourStopBase=180;
         InputActionMap inputs;
@@ -301,6 +301,13 @@ namespace Kiyi
                     soundOff=false;SaveOptions();break;
                 case Action.Touch:TouchControls=!TouchControls;SaveOptions();break;
                 case Action.MotionEffects:motionEffects=!motionEffects;SaveOptions();break;
+                case Action.Repair:
+                    if(page==Page.Pass&&AtService&&bodyWear.Scraped!=ImpactPanel.None)
+                    {
+                        bodyWear=default;
+                        audioBus.Cue("unlock");
+                    }
+                    break;
                 case Action.Exit:
 #if UNITY_EDITOR
                     UnityEditor.EditorApplication.isPlaying=false;

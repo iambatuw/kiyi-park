@@ -34,6 +34,7 @@ namespace Kiyi
             (hourHand,minuteHand,clockLight)=ClockSquare();
             FishMarket();
             SailWorkshop();
+            MarinaService();
             Seafront.Harbor(g,Root,Paint,new Material(Resources.Load<Shader>("Lagoon")));
             Wheel=FerrisWheel();
             ParkedCars();
@@ -402,6 +403,30 @@ namespace Kiyi
                 }
             }
             g.Bake(Root,"Yelken Atölyesi",Paint);
+        }
+
+        void MarinaService()
+        {
+            Color enamel=C("2D5965"), steel=C("A1ADB0"), rubber=C("2A333B"), rust=C("A65043");
+            g.At(20.72f,.19f,Curriculum.ServiceBay.Center.y,-90);
+            g.Box(0,.46f,0,1.5f,.85f,.77f,rust);
+            g.Box(0,.91f,0,1.61f,.09f,.86f,enamel);
+            for(int row=0;row<3;row++)
+            {
+                float h=.26f+row*.205f;
+                g.Box(0,h,.392f,1.35f,.172f,.03f,C("B96D5A"));
+                g.Box(0,h+.024f,.418f,.74f,.027f,.03f,steel);
+                g.Rod(V(-1.09f,.13f+row*.224f,0),V(-1.09f,.32f+row*.224f,0),.36f,rubber,16);
+            }
+            for(int side=-1;side<=1;side+=2)
+                g.Rod(V(side*.78f,0,-.39f),V(side*.78f,2.48f,-.39f),.042f,enamel,8);
+            g.Box(0,2.32f,-.32f,1.92f,.62f,.12f,enamel);
+            g.Box(0,2.32f,-.251f,1.77f,.51f,.021f,C("497F87"));
+            var handle=V(-.41f,2.16f,-.232f);var jaw=V(.2f,2.41f,-.232f);
+            g.Rod(handle,jaw,.039f,chalk,8);
+            g.Rod(jaw,V(.17f,2.48f,-.232f),.037f,chalk,8);
+            g.Rod(jaw,V(.38f,2.39f,-.232f),.037f,chalk,8);
+            g.Bake(Root,"Marina Servisi",Paint);
         }
 
         Transform FerrisWheel()

@@ -68,6 +68,15 @@ try{
     var repeatHud=Park(0);
     Check(repeatHud.Contains($"{stops} / {stops} durakta park ettin")&&!repeatHud.Contains("TUR TAMAM!"),
         "Parking again at a visited bay does not award a second tour completion");
+    var wear=new Kiyi.Driving.BodyWear();
+    wear.Record(new Kiyi.Driving.Vehicle(0,0,0).Body,new Kiyi.Driving.Vehicle(0,4,0).Body,4);
+    Set("bodyWear",wear);
+    int parks=(int)Get("tourCount"),hits=(int)Get("hits");
+    float serviceTime=(float)Get("elapsed");
+    Click("Repair");
+    Check(Page()=="Pass"&&((Kiyi.Driving.BodyWear)Get("bodyWear")).Scraped==Kiyi.Driving.ImpactPanel.None&&
+        (int)Get("tourCount")==parks&&(int)Get("hits")==hits&&(float)Get("elapsed")==serviceTime,
+        "Marina service repairs wear and keeps the tour statistics");
 }finally{
     for(int i=0;i<stars.Length;i++){
         if(saved[i].s<0)PlayerPrefs.DeleteKey("KP.stars."+i);else PlayerPrefs.SetInt("KP.stars."+i,saved[i].s);

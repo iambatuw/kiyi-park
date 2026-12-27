@@ -180,9 +180,20 @@ namespace Kiyi
                 free?$"{tourVisited.Count} / {TourStopCount} durakta park ettin.":next.Hint,cx,cy+106,21,white,Regular,1);
             Button(cx-375,cy+154,750,74,final?"Sürüş karnem":free?"Sıradaki cebe git":$"{NextLevel+1}. seviyeye geç",Action.Next,true,true);
             ui.Label("ENTER",cx+274,cy+191,18,ink,Bold,1);
-            float width=free?364:236;
+            bool service=AtService;
+            float width=free&&!service?364:236;
             if(!free)Button(cx-375,cy+248,width,58,"Tekrar dene",Action.Again,false,true);
-            Button(free?cx-375:cx-118,cy+248,width,58,"Seviyeler",Action.Map,false,true);
+            if(service)
+            {
+                if(bodyWear.Scraped!=Kiyi.Driving.ImpactPanel.None)
+                    Button(cx-375,cy+248,width,58,"Gövdeyi onar",Action.Repair);
+                else
+                {
+                    ui.Box(cx-375,cy+248,width,58,Alpha(soft,.11f),15);
+                    ui.Label("Gövde sağlam",cx-257,cy+277,21,sea,Bold,1);
+                }
+            }
+            Button(free&&!service?cx-375:cx-118,cy+248,width,58,"Seviyeler",Action.Map,false,true);
             Button(cx+375-width,cy+248,width,58,"Ana menü",Action.Home,false,true);
         }
     }

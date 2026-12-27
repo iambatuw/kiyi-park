@@ -75,12 +75,14 @@ namespace Kiyi
         public static readonly Footprint SquareBay=Slot(40,62.85f,-90,3.35f,7.8f);
         public const float WorkshopSouth=14, WorkshopNorth=30, WorkshopCurb=64.8f;
         public static readonly Footprint WorkshopBay=Slot(62.85f,22,0,3.35f,7.8f);
+        public static readonly Footprint ServiceBay=Slot(15.8f,-41,90);
         static readonly (string Name,Footprint Bay)[] ExtraTourStops={
             ("Balıkçılar Sokağı",Slot(-22,20.5f)),
             ("Akademi Avlusu",Slot(9.5f,18,-90)),
             ("Marina Caddesi",Slot(15.8f,-33,90)),
             ("Saat Kulesi Meydanı",SquareBay),
-            ("Yelken Atölyesi",WorkshopBay)
+            ("Yelken Atölyesi",WorkshopBay),
+            ("Marina Servisi",ServiceBay)
         };
 
         public static int TourStopCount => Exams.Length+ExtraTourStops.Length;

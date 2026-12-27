@@ -38,6 +38,7 @@ namespace Kiyi
         int routeIndex=-1;
         Lesson Lesson => Exams[level];
         Footprint TargetBay => free?TourStop(tourStop).Bay:Lesson.Bay;
+        bool AtService => free&&TargetBay.Center==ServiceBay.Center;
         int NextTourStop => (tourStop+1)%TourStopCount;
         bool AtBay => free || gate==Lesson.Route.Length;
         bool InWorld => page==Page.Drive||page==Page.Paused||page==Page.Pass||page==Page.Fail||

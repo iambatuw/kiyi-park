@@ -11,12 +11,21 @@ namespace Kiyi
         [System.Flags]
         public enum ImpactPanel { None=0, Left=1, Right=2, Front=4, Rear=8 }
 
+        public static string PanelName(ImpactPanel panel)=>panel switch
+        {
+            ImpactPanel.Left=>"Sol yan",
+            ImpactPanel.Right=>"Sağ yan",
+            ImpactPanel.Front=>"Ön tampon",
+            ImpactPanel.Rear=>"Arka tampon",
+            _=>"Gövde"
+        };
+
         public struct BodyWear
         {
             public ImpactPanel Scraped {get;private set;}
             public ImpactPanel Dented {get;private set;}
 
-            public void Record(Footprint car,Footprint obstacle,float impactSpeed)
+            public ImpactPanel Record(Footprint car,Footprint obstacle,float impactSpeed)
             {
                 var delta=obstacle.ClosestPoint(car.Center)-car.Center;
                 if(delta.sqrMagnitude<.0001f)delta=obstacle.Center-car.Center;
@@ -27,6 +36,7 @@ namespace Kiyi
                     : (along<0?ImpactPanel.Rear:ImpactPanel.Front);
                 Scraped|=panel;
                 if(impactSpeed>=3.75f&&(obstacle.HalfL>.5f||obstacle.HalfW>.5f))Dented|=panel;
+                return panel;
             }
         }
 

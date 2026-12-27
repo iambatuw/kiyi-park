@@ -260,11 +260,12 @@ namespace Kiyi
                 {
                     float impactSpeed=otherCar==null?speed:
                         (impactBody.Forward*velocity-otherCar.Body.Forward*otherCar.Speed).magnitude;
-                    bodyWear.Record(impactBody,obstacle,impactSpeed);
+                    var panel=bodyWear.Record(impactBody,obstacle,impactSpeed);
                     otherCar?.RecordImpact(impactBody,impactSpeed);
                     hits++; damage=.72f; jolt=motionEffects?Clamp(.03f*speed,.052f,.28f):0;
                     audioBus.Cue("hit");
-                    Flash(CanRewind?"Temas!  •  Z ile geri sar veya ters yönde çık.":"Temas!  •  Ters yönde manevra yap.",2.4f);
+                    string recovery=CanRewind?"Z ile geri sar veya ters yönde çık.":"Ters yönde manevra yap.";
+                    Flash($"{PanelName(panel)} hasar gördü. {recovery}",2.7f);
                     if(!free && hits>=3) {Go(Page.Fail);audioBus.Cue("fail");return;}
                 }
                 bellCooldown=.75f;

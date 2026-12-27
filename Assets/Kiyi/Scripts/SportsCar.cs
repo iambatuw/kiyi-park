@@ -561,7 +561,7 @@ namespace Kiyi
                     Strip(-.42f,.70f,.459f,-.08f,.012f,depth+.006f,Ink(0x666B6F,51));
                     Strip(-.23f,.29f,.444f,.032f,.009f,depth+.006f,Ink(0xB2ACA3,66));
                 }
-                string panel=side?(direction<0?"Sol yan":"Sağ yan"):(direction>0?"Ön tampon":"Arka tampon");
+                string panel=PanelName((ImpactPanel)(1<<index));
                 return marks.Bake(panel+(heavy?" • ezilme izi":" • sürtünme izi"));
             }
 

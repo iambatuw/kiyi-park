@@ -34,8 +34,8 @@ public static class RulesTest
         Check(LitIndicators(Indicator.Off,.95f)==Indicator.Off,"no indicator when switched off");
         var wear=new BodyWear();
         var cone=new Footprint(new Vector2(0,-1.16f),0,.48f,.48f);
-        wear.Record(bumperCar,cone,5);
-        Check(wear.Scraped==ImpactPanel.Right&&wear.Dented==ImpactPanel.None,"cone scrapes the correct flank without a dent");
+        var conePanel=wear.Record(bumperCar,cone,5);
+        Check(conePanel==ImpactPanel.Right&&wear.Scraped==ImpactPanel.Right&&wear.Dented==ImpactPanel.None,"cone scrapes the correct flank without a dent");
         var beforeImpact=wear;
         var wall=new Footprint(new Vector2(2.6f,7.8f),0,1,18);
         wear.Record(bumperCar,wall,4.5f);

@@ -262,9 +262,7 @@ namespace Kiyi
             traffic.Step(dt,car.Body);
             if(!AtBay)
             {
-                bool inside=(car.Position-Next.Point).sqrMagnitude<Next.Radius*Next.Radius;
-                if(inside&&(!Next.Stop||Abs(car.Speed)<.12f)) held+=dt; else held=0;
-                if(held>=(Next.Stop?.76f:.001f))
+                if(Next.Advance(car,dt,ref held))
                 {
                     gate++; held=0; audioBus.Cue("gate"); MarkRoute();
                     if(AtBay) Flash(Lesson.Directed?"Ok yönünde park et ve tamamen dur.":"Yeşil çizgilerin içinde tamamen dur.",3);
@@ -276,7 +274,7 @@ namespace Kiyi
             {
                 if(InPosition(car,TargetBay,!free&&Lesson.Directed)) parked+=dt;
                 else parked=0;
-                if(parked>=1.15f) Pass();
+                if(parked>=ParkHoldSeconds) Pass();
             }
             SaveHistory(dt);
         }

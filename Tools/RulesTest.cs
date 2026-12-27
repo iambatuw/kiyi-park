@@ -144,8 +144,26 @@ public static class RulesTest
         PulloutParking(new Vehicle(46,57.62f,-90),Curriculum.SquareBay,-82,"clock square");
         PulloutParking(new Vehicle(57.62f,16,0),Curriculum.WorkshopBay,8,"sail workshop");
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
+        CheckpointHold();
         Traffic();
         Console.WriteLine("Passed "+n+" rules.");
+    }
+
+    static void CheckpointHold()
+    {
+        var stop=new Checkpoint(0,0,true);
+        var car=new Vehicle(0,0,0);
+        float held=0;
+        Check(!stop.Advance(car,.4f,ref held)&&held==.4f,"stop requires sustained rest");
+        car.Speed=StoppedSpeed;
+        Check(!stop.Advance(car,.4f,ref held)&&held==0,"rolling at the stop resets its timer");
+        car.Speed=0;
+        Check(!stop.Advance(car,.4f,ref held)&&stop.Advance(car,.4f,ref held),"stop completes after the full hold");
+        car.Position=new Vector2(0,stop.Radius);
+        Check(!stop.Advance(car,.8f,ref held)&&held==0,"leaving the stop's radius resets its timer");
+        car.Position=Vector2.zero;
+        car.Speed=2;
+        Check(new Checkpoint(0,0).Advance(car,.01f,ref held),"an ordinary gate may be crossed while moving");
     }
 
     static TrafficFlow.Car[] StartTraffic(Footprint player)
@@ -232,9 +250,7 @@ public static class RulesTest
                 parked=InPosition(car,lesson.Bay,lesson.Directed)?parked+dt:0;
                 return;
             }
-            var cp=lesson.Route[gate];
-            held=Vector2.Distance(cp.Point,car.Position)<cp.Radius&&(!cp.Stop||Math.Abs(car.Speed)<.12f)?held+dt:0;
-            if(held>=(cp.Stop?.76f:dt)) { held=0;gate++; }
+            if(lesson.Route[gate].Advance(car,dt,ref held)) { held=0;gate++; }
         }
         foreach(var leg in Instructor.Lessons[index])
         {
@@ -260,12 +276,12 @@ public static class RulesTest
                 remaining=Math.Abs(leg.Metres)-Math.Abs(car.Travel-start);
             }
         }
-        for(int i=0;i<140&&parked<1.15f;i++)Tick(0,0,true);
+        for(int i=0;i<140&&parked<ParkHoldSeconds;i++)Tick(0,0,true);
         float error=Vector2.Distance(lesson.Bay.Center,car.Position);
         Console.WriteLine($"{index+1}. {lesson.Name}: {elapsed:0.0} s, {gate}/{lesson.Route.Length} gates, offset {error:0.00} m, yaw {car.Yaw:0.0}");
         Check(gate==lesson.Route.Length,lesson.Name+" gate sequence");
         Check(InPosition(car,lesson.Bay,lesson.Directed),lesson.Name+" actual drive");
-        Check(parked>=1.15f&&Stars(elapsed,lesson.Par,0)==3,lesson.Name+" three stars in traffic");
+        Check(parked>=ParkHoldSeconds&&Stars(elapsed,lesson.Par,0)==3,lesson.Name+" three stars in traffic");
         var trace=Instructor.Trace(index);
         Check(Vector2.Distance(trace[trace.Count-1].Position,lesson.Bay.Center)<.21f,lesson.Name+" preview matches finish");
     }

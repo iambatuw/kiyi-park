@@ -13,6 +13,15 @@ namespace Kiyi
         {
             Point=new Vector2(x,z); Stop=stop; Radius=radius;
         }
+
+        public float HoldSeconds => Stop?.76f:.001f;
+
+        public bool Advance(Vehicle car,float dt,ref float held)
+        {
+            bool inside=(car.Position-Point).sqrMagnitude<Radius*Radius;
+            held=inside&&(!Stop||Mathf.Abs(car.Speed)<StoppedSpeed)?held+dt:0;
+            return held>=HoldSeconds;
+        }
     }
 
     public sealed class Lesson

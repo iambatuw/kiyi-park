@@ -4,6 +4,7 @@ namespace Kiyi
 {
     public static class Driving
     {
+        public const float StoppedSpeed=.12f, ParkHoldSeconds=1.15f;
         [System.Flags]
         public enum Indicator { Off=0, Left=1, Right=2, Hazards=Left|Right }
 
@@ -143,7 +144,7 @@ namespace Kiyi
         }
 
         public static bool InPosition(Vehicle car,Footprint bay,bool directed) =>
-            Mathf.Abs(car.Speed)<.12f && Error(car.Yaw,bay.Yaw,directed)<=9 && bay.Contains(car.Body);
+            Mathf.Abs(car.Speed)<StoppedSpeed && Error(car.Yaw,bay.Yaw,directed)<=9 && bay.Contains(car.Body);
 
         public static float ParkingClearance(Footprint car,Footprint obstacle,bool reversing,float nearest)
         {

@@ -76,18 +76,20 @@ namespace Kiyi
                 if(error>9)HeadingAid(b,error,distance,cueY);
                 else
                 {
-                    string text=!inside?"Çizgilerin içine gir":Abs(car.Speed)>=.12f?"Fren yap":"Konumunu koru";
+                    string text=!inside?"Çizgilerin içine gir":Abs(car.Speed)>=StoppedSpeed?"Fren yap":"Konumunu koru";
                     ui.Box(W/2-165,cueY,330,72,glass,18);
                     ui.Label(text,W/2,cueY+27,24,white,Bold,1);
                     ui.Box(W/2-138,cueY+51,276,6,line,3);
-                    if(parked>.002f)ui.Box(W/2-138,cueY+51,276*Clamp01(parked/1.15f),6,sea,3);
+                    if(parked>.002f)ui.Box(W/2-138,cueY+51,276*Clamp01(parked/ParkHoldSeconds),6,sea,3);
                 }
             }
             else if(stop && distance<Next.Radius)
             {
                 ui.Box(W/2-160,cueY,320,70,glass,17);
-                ui.Label(held>0?"Bekle…":"DUR  •  Fren yap",W/2,cueY+29,25,danger,Bold,1);
-                ui.Box(W/2-132,cueY+50,264*Clamp01(held/.76f),6,danger,3);
+                float remaining=Ceil((Next.HoldSeconds-held)*10)*.1f;
+                ui.Label(held>0?$"{FormatSeconds(remaining)} daha bekle":"DUR  •  Fren yap",W/2,cueY+29,25,danger,Bold,1);
+                ui.Box(W/2-132,cueY+50,264,6,line,3);
+                if(held>0)ui.Box(W/2-132,cueY+50,264*Clamp01(held/Next.HoldSeconds),6,danger,3);
             }
             if(assist&&bestDistance<1.46f)
             {

@@ -17,7 +17,7 @@ namespace Kiyi
 
         void InstrumentPanel()
         {
-            bool old=model==1;
+            bool old=AnalogueCluster;
             var cap=binnacle+V(0,.068f,.009f);
             Pad(binnacle+forward*.008f,.43f,.163f,.037f,.175f,shell,.011f);
             Pad(binnacle+V(0,-.073f,.005f),.417f,.044f,.02f,.128f,trim,.006f);
@@ -70,7 +70,6 @@ namespace Kiyi
             radio=Dashboard.Panel(frame,"Yol bilgisayarı",back*.001f,Quaternion.identity,.24f,.128f);
         }
 
-        readonly string[] names={"EKSEN R","ROTA 86","ÇAKIL RS"};
         void Readouts(Driving.Vehicle car,string gear,Vector2 dest,bool reverse,float proximity,bool parking)
         {
             float v=Abs(car.Speed)*3.6f,rpm=car.Rpm;
@@ -98,7 +97,7 @@ namespace Kiyi
                 d.Label(RoundToInt(rpm).ToString(),937,179,79,ice,Italic,1);
                 for(int k=0;k<9;k++)d.Box(833+k*24,231,18,19,k<rpm*9/6900?primary:scale,4);
             }
-            else if(model==1)
+            else if(AnalogueCluster)
             {
                 DialFace(d,246,192,v/60,6,"km/sa",false);
                 DialFace(d,906,192,rpm/7000,7,"×1000",true);
@@ -133,7 +132,7 @@ namespace Kiyi
                 return;
             }
             float distance=Vector2.Distance(dest,car.Position);
-            d.Label(names[model],37,48,49,model==1?cream:primary,Italic);
+            d.Label(SportsCar.DisplayName(model),37,48,49,model==1?cream:primary,Italic);
             d.Label("KIYI    /    NAV",684,47,32,faint,Bold,2);
             d.Line(35,87,684,87,3,scale);
             d.Label(parking?"PARK":"ROTA",48,149,36,faint,Bold);

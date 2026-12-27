@@ -15,7 +15,6 @@ namespace Kiyi
         readonly Color ink=Tint("0D203A"), glass=Tint("10243C",.93f), white=Tint("FFFBEF"),
             soft=Tint("AFCCE0"), gold=Tint("FFCE45"), sea=Tint("58F0C6"), danger=Tint("FF675C"),
             line=Tint("86A8BB",.25f), hover=Tint("224768");
-        readonly string[] models={"EKSEN R","ROTA 86","ÇAKIL RS"};
         readonly string[] colors={"Mango","Nar","Lagün","İnci","Kobalt","Mor ötesi","Gece","Limon"};
         readonly string[] wraps={"Sade","Şerit","Pist","Özel"};
         float W=>ui.W;
@@ -167,8 +166,8 @@ namespace Kiyi
             float cx=W*.688f;
             ui.Box(cx-166,y+674,332,74,glass,38);
             Tool(cx-125,y+711,Action.PreviousCar,50);Tool(cx+125,y+711,Action.NextCar,50);
-            ui.Label(models[model],cx,y+701,31,white,Italic,1);
-            for(int i=0;i<3;i++)ui.Box(cx-27+20*i,y+726,14,4,i==model?gold:line,2);
+            ui.Label(SportsCar.DisplayName(model),cx,y+701,31,white,Italic,1);
+            ModelDots(cx,y+726);
         }
 
         void Garage()
@@ -177,14 +176,14 @@ namespace Kiyi
             float x=67,y=Top;
             ui.Label("GARAJ",x,y+164,77,white,Italic);
             ui.Label("MODEL",x,y+237,18,sea);
-            for(int i=0;i<3;i++)
+            for(int i=0;i<SportsCar.ModelCount;i++)
             {
-                float yy=y+262+60*i;
-                bool hot=ui.Target(new Rect(x,yy,409,50),ModelBase+i);
-                ui.Box(x,yy,409,50,i==model?gold:hot?hover:glass,12);
-                ui.Label($"0{i+1}",x+23,yy+25,20,model==i?ink:soft);
-                ui.Label(models[i],x+84,yy+24,28,i==model?ink:white,Italic);
-                if(i==model)Chevron(x+378,yy+25,10,1,ink);
+                float yy=y+262+47*i;
+                bool hot=ui.Target(new Rect(x,yy,409,42),ModelBase+i);
+                ui.Box(x,yy,409,42,i==model?gold:hot?hover:glass,12);
+                ui.Label($"{i+1:00}",x+23,yy+21,20,model==i?ink:soft);
+                ui.Label(SportsCar.DisplayName(i),x+84,yy+21,27,i==model?ink:white,Italic);
+                if(i==model)Chevron(x+378,yy+21,10,1,ink);
             }
             ui.Label("BOYA",x,y+466,18,sea);ui.Label(colors[color],x+406,y+466,22,white,Bold,2);
             for(int i=0;i<City.Paints.Length;i++)
@@ -217,12 +216,18 @@ namespace Kiyi
             float cx=W/2;
             ui.Box(cx-166,23,332,70,glass,36);
             Tool(cx-125,58,Action.PreviousCar,50);Tool(cx+125,58,Action.NextCar,50);
-            ui.Label(models[model],cx,49,31,white,Italic,1);
-            for(int i=0;i<3;i++)ui.Box(cx-27+20*i,73,14,4,i==model?gold:line,2);
+            ui.Label(SportsCar.DisplayName(model),cx,49,31,white,Italic,1);
+            ModelDots(cx,73);
             Button(W-298,30,256,56,"Sürüşe başla",Action.Play,true);
             ui.Box(38,H-125,363,88,glass,19);
             ui.Label("KOKPİT",61,H-99,19,sea);
             ui.Label("Q / E   veya   sağ fare ile etrafa bak",61,H-65,20,white,Regular);
+        }
+
+        void ModelDots(float center,float y)
+        {
+            float left=center-7-(SportsCar.ModelCount-1)*10;
+            for(int i=0;i<SportsCar.ModelCount;i++)ui.Box(left+20*i,y,14,4,i==model?gold:line,2);
         }
 
         void Map()

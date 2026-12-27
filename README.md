@@ -41,11 +41,11 @@ Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve ar
 | Kordon’da sürüş | Garajda Rota 86 |
 |:---:|:---:|
 | [![Kordon trafiği ve paralel park sınavı](docs/gorseller/sahil.png)](docs/gorseller/sahil.png) | [![Lagün renginde Pist kaplamalı Rota 86](docs/gorseller/garaj.png)](docs/gorseller/garaj.png) |
-| 16 hareketli araç, DUR noktaları ve koni koridorları | 3 otomobil × 8 boya × 4 kaplama |
+| 16 hareketli araç, DUR noktaları ve koni koridorları | 4 otomobil × 8 boya × 4 kaplama |
 
 ## Direksiyona geç
 
-Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen R**, **Rota 86** ve **Çakıl RS** için ayrı direksiyonlar, gösterge panelleri ve döşemeler var. Kabindeyken sürüşe başlarsan aynı koltuktan devam edersin.
+Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen R**, **Rota 86**, **Çakıl RS** ve **Şahin** arasında seçim yapabilirsin. Şahin, Tofaş sedanından esinlenen dört kapılı, analog göstergeli bir model. Kabindeyken sürüşe başlarsan aynı koltuktan devam edersin.
 
 | [Eksen R](docs/gorseller/eksen.png) | [Rota 86](docs/gorseller/klasik.png) | [Çakıl RS](docs/gorseller/cakil.png) |
 |:---:|:---:|:---:|

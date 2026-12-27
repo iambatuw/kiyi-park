@@ -234,7 +234,11 @@ namespace Kiyi
             }
             if(id>=PaintBase)
             {
-                if(id>=ModelBase) model=id-ModelBase;
+                if(id>=ModelBase)
+                {
+                    if(id>=ModelBase+SportsCar.ModelCount)return;
+                    model=id-ModelBase;
+                }
                 else if(id>=LiveryBase) skin=id-LiveryBase;
                 else color=id-PaintBase;
                 SaveOptions();RefreshCar();return;
@@ -281,7 +285,8 @@ namespace Kiyi
                         view==2?"Park kamerası":"Takip kamerası",2.4f);
                     break;
                 case Action.PreviousCar:case Action.NextCar:
-                    model=(model+(action==Action.NextCar?1:2))%3; SaveOptions();RefreshCar();break;
+                    model=(model+(action==Action.NextCar?1:SportsCar.ModelCount-1))%SportsCar.ModelCount;
+                    SaveOptions();RefreshCar();break;
                 case Action.Sun:dusk=1-dusk;LightRig();SaveOptions();break;
                 case Action.Sound:soundOff=!soundOff;SaveOptions();break;
                 case Action.Guide:assist=!assist;SaveOptions();break;

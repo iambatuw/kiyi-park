@@ -56,7 +56,7 @@ namespace Kiyi
                 if(i==unlocked && records[i]>0) unlocked=Min(Exams.Length-1,i+1);
             }
             level=unlocked;
-            model=Clamp(PlayerPrefs.GetInt("KP.car"),0,2);
+            model=Clamp(PlayerPrefs.GetInt("KP.car"),0,SportsCar.ModelCount-1);
             color=Clamp(PlayerPrefs.GetInt("KP.paint"),0,City.Paints.Length-1);
             skin=Clamp(PlayerPrefs.GetInt("KP.livery"),0,3);
             music=Clamp01(PlayerPrefs.GetFloat("KP.music",music)); effects=Clamp01(PlayerPrefs.GetFloat("KP.effects",effects));

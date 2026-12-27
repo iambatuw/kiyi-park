@@ -40,12 +40,15 @@ namespace Kiyi
             public readonly List<Transform> users = new List<Transform>();
         }
 
-        static readonly RunningGear[] Gear = new RunningGear[3];
-        static readonly WearMeshes[] Wear = new WearMeshes[3];
-        static readonly Mesh[] TrafficBrakes = new Mesh[3];
+        static readonly string[] Names = { "Eksen R", "Rota 86", "Çakıl RS", "Şahin" };
+        static readonly string[] DisplayNames = { "EKSEN R", "ROTA 86", "ÇAKIL RS", "ŞAHİN" };
+        public static int ModelCount=>Names.Length;
+        public static string DisplayName(int model)=>DisplayNames[model];
+        static readonly RunningGear[] Gear = new RunningGear[Names.Length];
+        static readonly WearMeshes[] Wear = new WearMeshes[Names.Length];
+        static readonly Mesh[] TrafficBrakes = new Mesh[Names.Length];
         static readonly Dictionary<int, Shell> Shells = new Dictionary<int, Shell>();
         static readonly List<int> Recent = new List<int>();
-        static readonly string[] Names = { "Eksen R", "Rota 86", "Çakıl RS" };
 
         static Transform Child(Transform parent, string name, Mesh mesh = null, Material material = null)
         {
@@ -62,7 +65,7 @@ namespace Kiyi
         public static SportsCar Create(Transform parent, Material finish, int model, Color paint,
                                        int livery, bool detailed, bool liveTraffic = false)
         {
-            return new SportsCar(parent, finish, Mathf.Clamp(model, 0, 2), paint,
+            return new SportsCar(parent, finish, Mathf.Clamp(model, 0, ModelCount-1), paint,
                                  Mathf.Clamp(livery, 0, 3), detailed, liveTraffic);
         }
 
@@ -113,7 +116,7 @@ namespace Kiyi
             {
                 bool left = (i & 1) == 0;
                 Transform pivot = Child(Root, i < 2 ? "Ön porya" : "Arka porya");
-                pivot.localPosition = new V(left ? -Track : Track, spec.radius, i < 2 ? spec.front : spec.rear);
+                pivot.localPosition = new V(left ? -spec.track : spec.track, spec.radius, i < 2 ? spec.front : spec.rear);
                 knuckles[i] = pivot;
                 var caliper = Child(pivot, "Kaliper", gear.caliper, finish);
                 var rim = Child(pivot, "Jant", gear.wheel, finish);
@@ -153,7 +156,6 @@ namespace Kiyi
 
         static readonly V X = V.right, Y = V.up, Z = V.forward;
         static readonly Quaternion Left = Quaternion.AngleAxis(180f, V.up);
-        const float Track = .813f;
         const float End = 2.124f;
         const float Floor = .157f;
         const float Tau = Mathf.PI * 2;
@@ -243,15 +245,15 @@ namespace Kiyi
 
         sealed class Shape
         {
-            public readonly float front, rear, radius, screen, tail, header, rail, roof, sill, ridge;
+            public readonly float front, rear, radius, screen, tail, header, rail, roof, sill, ridge, track;
             public readonly Station[] stations;
 
             public Shape(float front, float rear, float radius, float screen, float tail,
-                         float header, float rail, float roof, float sill, float ridge, params Station[] stations)
+                         float header, float rail, float roof, float sill, float ridge, float track, params Station[] stations)
             {
                 this.front = front; this.rear = rear; this.radius = radius;
                 this.screen = screen; this.tail = tail; this.header = header; this.rail = rail;
-                this.roof = roof; this.sill = sill; this.ridge = ridge;
+                this.roof = roof; this.sill = sill; this.ridge = ridge; this.track = track;
                 this.stations = stations;
             }
 
@@ -275,7 +277,7 @@ namespace Kiyi
 
         static readonly Shape[] Models =
         {
-            new Shape(1.295f, -1.31f, .346f, 1.088f, -1.52f, .233f, -.828f, 1.256f, .754f, .57f,
+            new Shape(1.295f, -1.31f, .346f, 1.088f, -1.52f, .233f, -.828f, 1.256f, .754f, .57f, .813f,
                 new Station(-End, .899f, .877f, .799f),
                 new Station(-1.78f, .939f, .896f, .850f),
                 new Station(-1.31f, .939f, .875f, .875f),
@@ -286,7 +288,7 @@ namespace Kiyi
                 new Station(1.65f, .932f, .673f, .751f),
                 new Station(1.99f, .883f, .598f, .591f),
                 new Station(End, .846f, .536f, .519f)),
-            new Shape(1.316f, -1.292f, .337f, .718f, -1.532f, .075f, -.903f, 1.341f, .777f, .617f,
+            new Shape(1.316f, -1.292f, .337f, .718f, -1.532f, .075f, -.903f, 1.341f, .777f, .617f, .813f,
                 new Station(-End, .875f, .92f, .853f),
                 new Station(-1.86f, .905f, .921f, .881f),
                 new Station(-1.31f, .942f, .916f, .893f),
@@ -295,7 +297,7 @@ namespace Kiyi
                 new Station(1.3f, .941f, .845f, .822f),
                 new Station(1.90f, .899f, .792f, .732f),
                 new Station(End, .861f, .735f, .666f)),
-            new Shape(1.36f, -1.352f, .337f, .925f, -2.045f, .241f, -1.559f, 1.512f, .786f, .64f,
+            new Shape(1.36f, -1.352f, .337f, .925f, -2.045f, .241f, -1.559f, 1.512f, .786f, .64f, .813f,
                 new Station(-End, .858f, .998f, .942f),
                 new Station(-1.85f, .915f, .976f, .922f),
                 new Station(-1.36f, .937f, .957f, .915f),
@@ -303,7 +305,17 @@ namespace Kiyi
                 new Station(.63f, .90f, .892f, .826f),
                 new Station(1.34f, .936f, .873f, .842f),
                 new Station(1.88f, .912f, .805f, .759f),
-                new Station(End, .858f, .747f, .667f))
+                new Station(End, .858f, .747f, .667f)),
+            new Shape(1.247f,-1.248f,.30f,.748f,-1.16f,.41f,-.734f,1.445f,.725f,.632f,.713f,
+                new Station(-End,.774f,.868f,.819f),
+                new Station(-2.012f,.799f,.892f,.847f),
+                new Station(-1.25f,.812f,.909f,.869f),
+                new Station(-.62f,.809f,.932f,.888f),
+                new Station(.25f,.81f,.927f,.886f),
+                new Station(.78f,.804f,.891f,.849f),
+                new Station(1.25f,.796f,.855f,.811f),
+                new Station(2.03f,.78f,.802f,.758f),
+                new Station(End,.752f,.776f,.725f))
         };
 
         delegate V Surface(float u, float v);
@@ -452,6 +464,7 @@ namespace Kiyi
             bool Low => model == 0;
             bool Retro => model == 1;
             bool Hatch => model == 2;
+            bool Sedan => model == 3;
 
             public Coachwork(int model, C paint, int livery, bool detailed)
             {
@@ -477,13 +490,13 @@ namespace Kiyi
                     Arch(side, s.rear);
                     Doors(side);
                     Mirror(side);
-                    Bumper(side);
+                    if(!Sedan)Bumper(side);
                     if (!fine)
                     {
                         g.side = side;
-                        g.origin = new V(side * Track, s.radius, s.front);
+                        g.origin = new V(side * s.track, s.radius, s.front);
                         Wheel(g);
-                        g.origin = new V(side * Track, s.radius, s.rear);
+                        g.origin = new V(side * s.track, s.radius, s.rear);
                         Wheel(g);
                         g.origin = default;
                         g.side = 1;
@@ -573,10 +586,10 @@ namespace Kiyi
             }
 
             // Corners of the front and rear fascias wrap onto the wings.
-            static float Wrap(float x, float z)
+            float Wrap(float x, float z)
             {
                 float u = Mathf.Abs(x) / .94f;
-                return z - Mathf.Sign(z) * .178f * u * u * u * Smooth(T(1.81f, End, Mathf.Abs(z)));
+                return z - Mathf.Sign(z) * (Sedan?.052f:.178f) * u * u * u * Smooth(T(1.81f, End, Mathf.Abs(z)));
             }
 
             V Deck(float x, float z, float lift = 0)
@@ -782,8 +795,8 @@ namespace Kiyi
                     }
                     g.Grid(fine ? 21 : 7, fine ? 10 : 4, (t,v) => Pane(t,v,.011f),
                            Window, side * X, (t,v) => Glass(1-t,v));
-                    float b = Hatch ? .483f : Retro ? .327f : .226f;
-                    g.Grid(1, fine ? 7 : 2, (u,v) => Pane(L(b-.018f, b+.018f, u) + v*.035f,v,.015f),
+                    float b = Sedan ? .52f : Hatch ? .483f : Retro ? .327f : .226f;
+                    g.Grid(1, fine ? 7 : 2, (u,v) => Pane(L(b-.018f, b+.018f, u) + v*(Sedan?.008f:.035f),v,.015f),
                            Low ? Carbon : Gap, side * X);
                     g.Grid(fine ? 16 : 5, 1, (t,v) => Quarter(side, t, v * .042f, .012f),
                            Retro ? Chrome : Carbon, side * X);
@@ -853,6 +866,19 @@ namespace Kiyi
 
             void Doors(int side)
             {
+                if(Sedan)
+                {
+                    SideStroke(side,-1.63f,.517f,1.68f,.535f,.045f,Carbon,.009f);
+                    foreach(float edge in new[]{-.94f,-.267f,.635f})
+                    {
+                        float lower=edge<-.8f?.44f:.24f;
+                        SideStroke(side,edge,.86f,edge+.037f,lower,.01f,Gap);
+                    }
+                    SideStroke(side,-.895f,.242f,.672f,.241f,.011f,Gap);
+                    foreach(float handle in new[]{-.79f,-.12f})
+                        SideStroke(side,handle-.047f,.759f,handle+.088f,.759f,.024f,Graphite,.018f);
+                    return;
+                }
                 V outside = X * side;
                 float start = s.rear + arch + .026f, end = s.front - arch - .025f;
                 g.Grid(fine ? 16 : 4, 2, (u,v) =>
@@ -925,6 +951,14 @@ namespace Kiyi
             {
                 float z = s.screen - (Low ? .439f : .378f);
                 V root = Side(side, z + .048f, s.Profile(z).z + .012f, -.07f);
+                if(Sedan)
+                {
+                    V housing=new V(side*.854f,root.y+.077f,z);
+                    g.Beam(root,housing,.047f,.032f,Carbon);
+                    g.Box(housing,X*.076f,Y*.042f,Z*.055f,Carbon);
+                    g.Box(housing-Z*.056f,X*.066f,Y*.034f,Z*.004f,Horizon);
+                    return;
+                }
                 V centre = new V(.941f * side, root.y + (Hatch ? .147f : .116f), z);
                 g.Beam(root, centre - Y*.017f, .051f,.039f, Carbon);
                 C cap = livery == 3 ? accent : Hatch ? Carbon : body;
@@ -1012,6 +1046,7 @@ namespace Kiyi
 
             void Nose()
             {
+                if(Sedan){SedanFace(1);return;}
                 if (Low)
                 {
                     Bar(g,1,-.568f,.568f,.195f,-.414f,.414f,.439f,.009f,Gap,4);
@@ -1091,6 +1126,7 @@ namespace Kiyi
 
             void TailPanel()
             {
+                if(Sedan){SedanFace(-1);return;}
                 Bar(g,-1,-.978f,.978f,.18f,-.871f,.871f,.327f,.013f,Carbon,3);
                 Bar(g,-1,-.594f,.594f,.178f,-.449f,.449f,.265f,.022f,Gap,2);
                 if (Low)
@@ -1155,11 +1191,47 @@ namespace Kiyi
                 NumberPlate(-1, Hatch ? .547f : .462f);
             }
 
+            void SedanFace(int end)
+            {
+                float lower=end>0?.57f:.637f,upper=lower+.155f;
+                Bar(g,end,-.977f,.977f,.306f,-.99f,.99f,.46f,.063f,Carbon,3);
+                Bar(g,end,-.976f,.976f,.431f,-.977f,.977f,.451f,.067f,Graphite);
+                Bar(g,end,-.962f,.962f,lower,-.978f,.978f,upper,.02f,Gap,3);
+                if(end>0)
+                {
+                    for(int i=0;i<4;i++)
+                    {
+                        float height=lower+.029f+.029f*i;
+                        Bar(g,end,-.463f,.463f,height,-.463f,.463f,height+.007f,.029f,Graphite);
+                    }
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        Bar(g,end,side*.497f,side*.865f,lower+.023f,side*.497f,side*.865f,upper-.024f,.031f,Steel);
+                        Bar(g,end,side*.524f,side*.839f,lower+.039f,side*.524f,side*.839f,upper-.041f,.036f,Ink(0xFFEBD0,228),2);
+                    }
+                }
+                else
+                {
+                    RearLights(g,false);
+                    ReverseLights(g,false);
+                }
+                NumberPlate(end,.392f);
+            }
+
             void RearLights(Geometry target, bool lit)
             {
                 C lens = lit ? Hot : Tail;
                 C shine = lit ? Ink(0xFF9771, 255) : Ink(0xFF5360, 171);
                 float push = lit ? .01f : 0;
+                if(Sedan)
+                {
+                    for(int side=-1;side<=1;side+=2)
+                    {
+                        Bar(target,-1,side*.565f,side*.859f,.668f,side*.565f,side*.859f,.761f,.039f+push,lens);
+                        Bar(target,-1,side*.588f,side*.839f,.726f,side*.588f,side*.839f,.741f,.043f+push,shine);
+                    }
+                    return;
+                }
                 if (Low)
                 {
                     Bar(target,-1,-.931f,.931f,.706f,-.946f,.946f,.75f,.021f+push,lens);
@@ -1208,7 +1280,7 @@ namespace Kiyi
             void ReverseLights(Geometry target, bool lit)
             {
                 C color = lit ? Ice : Steel;
-                float y = Hatch ? .687f : Retro ? .645f : .628f;
+                float y = Sedan ? .692f : Hatch ? .687f : Retro ? .645f : .628f;
                 for (int sign = -1; sign <= 1; sign += 2)
                     Bar(target,-1,sign*.186f,sign*.321f,y,sign*.202f,sign*.338f,
                         y+.045f,lit ? .041f : .032f,color);
@@ -1217,6 +1289,13 @@ namespace Kiyi
             void IndicatorLenses(Geometry target,int side,bool lit)
             {
                 C amber=lit?Ink(0xFFAA28,255):Ink(0x995018,119);
+                if(Sedan)
+                {
+                    float depth=lit?.052f:.041f;
+                    Bar(target,1,side*.876f,side*.967f,.604f,side*.876f,side*.967f,.692f,depth,amber);
+                    Bar(target,-1,side*.872f,side*.961f,.668f,side*.872f,side*.961f,.761f,depth,amber);
+                    return;
+                }
                 float front=Low?.406f:Retro?.317f:.426f;
                 float rear=Low?.764f:Retro?.484f:.557f;
                 float inside=Retro?.685f:.76f;
@@ -1257,7 +1336,7 @@ namespace Kiyi
 
             void NumberPlate(int end, float y)
             {
-                V centre = new V(0, y, end * (End + .046f));
+                V centre = new V(0, y, end * (End + (Sedan?.078f:.046f)));
                 V right = -end * X;
                 V normal = end * Z;
                 void Rect(float x, float h, float w, float height, float depth, C c)
@@ -1289,7 +1368,7 @@ namespace Kiyi
                 }
                 Letter('T',-.244f,-.022f,.005f,.004f,Pearl);
                 Letter('R',-.224f,-.022f,.005f,.004f,Pearl);
-                string text = Low ? "35KP035" : Retro ? "35KP086" : "35KP242";
+                string text = Sedan ? "35KP131" : Low ? "35KP035" : Retro ? "35KP086" : "35KP242";
                 for (int i = 0; i < text.Length; i++)
                 {
                     float x = -.159f + i*.054f + (i>=2 ? .019f : 0) + (i>=4 ? .019f : 0);
@@ -1299,6 +1378,7 @@ namespace Kiyi
 
             void Aero()
             {
+                if(Sedan)return;
                 if (Low)
                 {
                     // Rear engine cover with exposed bridge and floating vanes.
@@ -1545,7 +1625,7 @@ namespace Kiyi
             void Wheel(Geometry target)
             {
                 int n = fine ? 44 : 12;
-                float r = s.radius, edge = Low ? .254f : Retro ? .232f : .224f;
+                float r = s.radius, edge = Sedan ? .177f : Low ? .254f : Retro ? .232f : .224f;
                 float outer = Low ? .135f : .126f;
                 C lip = Retro ? Chrome : Hatch ? Pearl : Steel;
                 C alloy = Retro ? Ink(0xCDA55B, 177) : Hatch ? Pearl : Ink(0xA9C0CD,195);
@@ -1556,6 +1636,20 @@ namespace Kiyi
                 Ring(r,r-.023f,.096f,outer,Tyre);
                 Ring(r-.023f,edge,outer,outer,Tyre);
                 Ring(edge,edge-.019f,outer,outer+.001f,lip);
+                if(Sedan)
+                {
+                    Ring(r,r-.023f,-.096f,-outer,Tyre,true);
+                    Ring(r-.023f,0,-outer,-outer,Gap,true);
+                    Ring(edge-.019f,.061f,outer+.002f,outer+.015f,Steel);
+                    Ring(.061f,0,outer+.016f,outer+.016f,Carbon);
+                    for(int i=0;i<8;i++)
+                    {
+                        float angle=i*Tau/8;
+                        V hole=new V(0,.127f*Mathf.Sin(angle),.127f*Mathf.Cos(angle));
+                        target.Ring(hole,X,.012f,0,outer+.014f,outer+.014f,Gap,8);
+                    }
+                    return;
+                }
                 if (!fine)
                 {
                     Ring(edge-.019f,0,outer-.006f,outer-.006f,Graphite);

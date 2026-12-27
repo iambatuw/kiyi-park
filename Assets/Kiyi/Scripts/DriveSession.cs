@@ -32,6 +32,9 @@ namespace Kiyi
         bool rearView;
         CoastAudio audioBus;
         readonly List<Footprint> solids=new List<Footprint>();
+        readonly List<Vector2> tourRoute=new List<Vector2>();
+        TourRoute tourPlanner;
+        float tourRouteDelay;
         Transform marker, stopMarker, goal, arrow;
         bool showTrace;
         GameObject routeArt;
@@ -321,6 +324,15 @@ namespace Kiyi
                 int steps=Max(1,CeilToInt(dt*100));
                 for(int i=0;i<steps && page==Page.Drive;i++) Simulate(dt/steps);
                 UpdateIndicators(dt);
+                if(free&&assist)
+                {
+                    tourRouteDelay-=dt;
+                    if(tourRouteDelay<=0)
+                    {
+                        tourRouteDelay=.28f;
+                        (tourPlanner??=new TourRoute(solids)).Find(car.Position,Destination,tourRoute);
+                    }
+                }
                 bestDistance=4;
                 if(assist && (inReverse||AtBay) && Abs(car.Speed)<5.4f)
                 {

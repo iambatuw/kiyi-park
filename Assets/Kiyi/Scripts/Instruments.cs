@@ -172,8 +172,21 @@ namespace Kiyi
         void Pin(float distance,bool stop,Color accent)
         {
             if(AtBay&&distance<5.8f || !AtBay&&distance<2.3f)return;
-            Vector2 pos=Project(Destination,1.85f,out bool front);
-            var relative=Destination-car.Position;
+            var point=Destination;
+            bool guiding=false;
+            if(free&&assist&&distance>9)
+            {
+                for(int i=0;i<tourRoute.Count-1;i++)
+                {
+                    if((tourRoute[i]-car.Position).sqrMagnitude<16)continue;
+                    point=tourRoute[i];
+                    distance=Vector2.Distance(point,car.Position);
+                    guiding=true;
+                    break;
+                }
+            }
+            Vector2 pos=Project(point,1.85f,out bool front);
+            var relative=point-car.Position;
             float dir=DeltaAngle(cam.transform.eulerAngles.y,Atan2(relative.x,relative.y)*Rad2Deg);
             bool outside=!front||pos.x<90||pos.x>W-90||pos.y>H-122;
             if(outside)
@@ -185,7 +198,7 @@ namespace Kiyi
             ui.Box(x-59,y-70,118,77,glass,18);
             if(!outside)ui.Tri(P(x-14,y+5),P(x,y+23),P(x+14,y+5),accent);
             else Chevron(x+(dir>0?65:-65),y-28,13,dir>0?1:-1,accent);
-            ui.Label(AtBay?"PARK":stop?"DUR":$"KAPI {gate+1}/{Lesson.Route.Length}",x,y-47,21,accent,Bold,1);
+            ui.Label(guiding?"ROTA":AtBay?"PARK":stop?"DUR":$"KAPI {gate+1}/{Lesson.Route.Length}",x,y-47,21,accent,Bold,1);
             ui.Label($"{CeilToInt(distance)} m",x,y-16,23,white,Bold,1);
         }
 
@@ -300,7 +313,17 @@ namespace Kiyi
                 var b=Pt(bot.Body.Center);ui.Disc(b.x,b.y,2,soft,8);
             }
             var target=Pt(Destination); var pos=Pt(car.Position);
-            ui.Line(pos,target,2.4f,Alpha(accent,.63f));
+            if(!free)ui.Line(pos,target,2.4f,Alpha(accent,.63f));
+            else if(assist)
+            {
+                var from=pos;
+                foreach(var waypoint in tourRoute)
+                {
+                    var to=Pt(waypoint);
+                    ui.Line(from,to,2.4f,Alpha(accent,.72f));
+                    from=to;
+                }
+            }
             if(AtBay)
             {
                 var bay=TargetBay;

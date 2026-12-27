@@ -36,6 +36,8 @@ Sabah konilerin arasından geçerek başla, çarşıda geri manevra yap, gün ba
 
 Serbest sürüşte oyun her parkın ardından seçimini bekler. <kbd>Enter</kbd> ile aynı araçla sıradaki cebe devam edersin. Mahalle Kütüphanesi dâhil 15 park durağı var. <kbd>Tab</kbd> veya mola menüsündeki **Park durakları** ile istediğin cebi hedefleyebilirsin. Araç bulunduğu yerde kalır. Liste, o turda park ettiğin durakları ve tamamladığın en iyi turun kaydını gösterir. Rekoru önce temas sayısı, eşitse süre belirler. Marina Servisi’ne park ettikten sonra **Gövdeyi onar** seçeneğiyle hasar izlerini giderebilirsin. Bu modda sınav yıldızı kazanılmaz.
 
+Park asistanı açıkken küçük harita, seçtiğin durağa giden yolu gösterir. **ROTA** işareti bir sonraki dönüşe, **PARK** işareti park cebine yönlendirir.
+
 Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve araç seçimi bilgisayarında saklanır. Unity editörü ve Windows sürümü kendi kayıtlarını kullanır.
 
 | Kordon’da sürüş | Garajda Rota 86 |

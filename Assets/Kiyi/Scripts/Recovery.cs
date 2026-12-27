@@ -38,6 +38,8 @@ namespace Kiyi
             historyFirst=0;historyCount=1;
             sampleClock=rewindProgress=0;
             rewinding=false;
+            tourRouteDelay=0;
+            tourRoute.Clear();
             (history[0]??=new Snapshot()).Store(this);
         }
 

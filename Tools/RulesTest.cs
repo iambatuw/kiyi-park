@@ -165,8 +165,42 @@ public static class RulesTest
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
         CheckpointHold();
         Curbs();
+        Navigation();
         Traffic();
         Console.WriteLine("Passed "+n+" rules.");
+    }
+
+    static void Navigation()
+    {
+        var fixedBodies=new System.Collections.Generic.List<Footprint>(Curriculum.Solids());
+        var planner=new TourRoute(fixedBodies);
+        var points=new System.Collections.Generic.List<Vector2>();
+        var cruise=Curriculum.Cruise.Position;
+        planner.Find(cruise,cruise+new Vector2(8,0),points);
+        Check(points.Count==1,"tour navigation uses an open straight road");
+        planner.Find(cruise,Curriculum.LibraryBay.Center,points);
+        Check(points.Count>1,"tour navigation bends around the west blocks to the library");
+        for(int i=-1;i<Curriculum.TourStopCount;i++)for(int j=0;j<Curriculum.TourStopCount;j++)
+        {
+            if(i==j)continue;
+            var start=i<0?cruise:Curriculum.TourStop(i).Bay.Center;
+            var finish=Curriculum.TourStop(j).Bay.Center;
+            planner.Find(start,finish,points);
+            if(points.Count==0||points[points.Count-1]!=finish)
+                throw new Exception($"No tour route from {i} to {j}");
+            foreach(var point in points)
+            {
+                int steps=Math.Max(1,(int)Vector2.Distance(start,point)*2);
+                for(int step=0;step<=steps;step++)
+                {
+                    var sample=new Footprint(Vector2.Lerp(start,point,step/(float)steps),0,1.86f,1.86f);
+                    foreach(var obstacle in fixedBodies)
+                        if(sample.Touches(obstacle,.04f))throw new Exception($"Tour route intersects scenery from {i} to {j}");
+                }
+                start=point;
+            }
+        }
+        Check(true,"every tour stop is connected to the other stops on clear roads");
     }
 
     static void Curbs()

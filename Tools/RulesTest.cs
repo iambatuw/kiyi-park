@@ -144,7 +144,45 @@ public static class RulesTest
         PulloutParking(new Vehicle(46,57.62f,-90),Curriculum.SquareBay,-82,"clock square");
         PulloutParking(new Vehicle(57.62f,16,0),Curriculum.WorkshopBay,8,"sail workshop");
         for(int i=0;i<Curriculum.Exams.Length;i++) Route(i);
+        Traffic();
         Console.WriteLine("Passed "+n+" rules.");
+    }
+
+    static void Traffic()
+    {
+        var cars=new TrafficFlow.Car[TrafficFlow.Size];
+        for(int i=0;i<cars.Length;i++)cars[i]=new TrafficFlow.Car(i);
+        var parked=new Vehicle(-16,-57.62f,90).Body;
+        TrafficFlow.Reset(cars,parked);
+        foreach(var car in cars)
+            if(car.Body.Touches(parked))throw new Exception("Traffic spawn overlaps the player");
+        bool overlaps=false,opposingLaneMoves=false;
+        TrafficFlow.Car yielded=null;
+        float oppositeStart=cars[cars.Length-1].Distance;
+        for(int tick=0;tick<9000;tick++)
+        {
+            TrafficFlow.Step(cars,.01f,parked);
+            opposingLaneMoves|=Math.Abs(cars[cars.Length-1].Distance-oppositeStart)>15;
+            for(int i=0;i<cars.Length;i++)
+            {
+                var car=cars[i];
+                overlaps|=car.Body.Touches(parked);
+                for(int other=i+1;other<cars.Length;other++)overlaps|=car.Body.Touches(cars[other].Body);
+                if(car.Lane==1&&car.Braking&&car.Speed<.1f&&car.Body.Distance(parked.Center)<12)yielded=car;
+            }
+        }
+        Check(!overlaps,"traffic avoids the player and other cars");
+        Check(opposingLaneMoves,"the clear lane keeps moving");
+        Check(yielded!=null,"traffic brakes for a stopped player");
+        var clear=new Vehicle(0,0,0).Body;
+        for(int tick=0;tick<2000;tick++)TrafficFlow.Step(cars,.01f,clear);
+        Check(yielded.Speed>2&&!yielded.Braking,"traffic resumes when the player clears the lane");
+
+        var approaching=new[]{new TrafficFlow.Car(0){Body=new Vehicle(-8,-52.37f,90).Body,Speed=5}};
+        var player=new Vehicle(0,-46,180);
+        Check(TrafficFlow.Crossing(approaching,player),"crossing warning detects moving traffic");
+        approaching[0].Speed=0;
+        Check(!TrafficFlow.Crossing(approaching,player),"stopped cars do not trigger a crossing warning");
     }
 
     static void PulloutParking(Vehicle car,Footprint bay,float finishYaw,string label)

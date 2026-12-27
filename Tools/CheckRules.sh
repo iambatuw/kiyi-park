@@ -35,5 +35,5 @@ source=Assets/Kiyi/Scripts
     "/r:$modules/Unity.Scripting.dll" \
     "/r:$modules/UnityEngine.ManagedKernelModule.dll" \
     "/r:$mono/lib/mono/4.7.2-api/Facades/netstandard.dll" \
-    Tools/RulesTest.cs "$source/Driving.cs" "$source/Curriculum.cs" "$source/Instructor.cs"
+    Tools/RulesTest.cs "$source/Driving.cs" "$source/Curriculum.cs" "$source/Instructor.cs" "$source/TrafficFlow.cs"
 "$mono/bin/mono" "$output/KiyiRules.exe"

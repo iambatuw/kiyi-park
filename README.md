@@ -127,7 +127,7 @@ Paketleme betiği, `Builds/Distribution` içine oyunu, kullanım kılavuzunu ve 
 
 [Seviye geçiş testi](Tools/LevelCheck.cs) · [İlk sürümün sürüş testleri ve sonuçları](docs/Rapor.md) · [Oyuncu kılavuzu](Tools/Oyna.txt) · [Çevrimdışı görsel rapor](docs/Rapor.html) · [Kod haritası](docs/kod-haritasi.html)
 
-Linux’ta sürüş kurallarını ve sekiz örnek manevrayı sınamak için `bash Tools/CheckRules.sh /Unity/6000.7.1f1/Editor` çalıştır. Yolu kendi editör kurulumuna göre değiştir. Test, Unity ile gelen Mono derleyicisini kullanır ve editör oturumu gerektirmez. Windows’ta karşılığı `./Tools/CheckRules.ps1`.
+Linux’ta sürüş kurallarını, sekiz örnek manevrayı ve trafiğin duran bir araca tepkisini sınamak için `bash Tools/CheckRules.sh /Unity/6000.7.1f1/Editor` çalıştır. Yolu kendi editör kurulumuna göre değiştir. Test, Unity ile gelen Mono derleyicisini kullanır ve editör oturumu gerektirmez. Windows’ta karşılığı `./Tools/CheckRules.ps1`.
 
 HTML dosyalarını etkileşimli kullanmak için kaynak klasöründeki `docs` dizininden tarayıcıyla aç. Harita 27 oyun betiğinde metot aramayı ve bağlantılar arasında gezinmeyi destekler.
 

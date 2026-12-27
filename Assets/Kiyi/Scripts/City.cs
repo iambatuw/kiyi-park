@@ -13,6 +13,7 @@ namespace Kiyi
         public readonly Transform Root;
         readonly Geo g = new Geo();
         readonly System.Random rng = new System.Random(423);
+        readonly ParkedCar[] parked=new ParkedCar[Curriculum.FixedCars.Count];
         public readonly Transform Wheel;
         readonly Transform hourHand,minuteHand;
         readonly GameObject clockLight;
@@ -471,6 +472,7 @@ namespace Kiyi
                 var classic=b.Center==new Vector2(-26,20.5f)?anadol:
                     b.Center==new Vector2(22,36.5f)?sahin:null;
                 Transform car;
+                SportsCar art=null;
                 if(classic)
                 {
                     car=Object.Instantiate(classic,Root).transform;
@@ -478,13 +480,108 @@ namespace Kiyi
                     foreach(var renderer in car.GetComponentsInChildren<MeshRenderer>())
                         renderer.sharedMaterial=Paint;
                 }
-                else car=SportsCar.Create(Root,Paint,n%3,C(Paints[(n*5+3)%8]),0,false).Root;
+                else
+                {
+                    art=SportsCar.Create(Root,Paint,n%3,C(Paints[(n*5+3)%8]),0,false);
+                    car=art.Root;
+                }
                 car.SetPositionAndRotation(b.Center.Ground(),Quaternion.Euler(0,b.Yaw,0));
+                parked[n]=new ParkedCar(b,car,art,classic&&classic==sahin);
                 g.At(b.Center.Ground(.019f),b.Yaw);
                 g.Panel(0,0,0,2.6f,5.1f,C("303748"));
                 n++;
             }
             g.Bake(Root,"Park gölgeleri",Shade,false);
+        }
+
+        internal void RecordParkedImpact(Footprint obstacle,Footprint player,float speed)
+        {
+            foreach(var car in parked)
+            {
+                if(!car.Body.Center.Equals(obstacle.Center)||car.Body.HalfW!=obstacle.HalfW||car.Body.HalfL!=obstacle.HalfL)
+                    continue;
+                var wear=car.Wear;
+                wear.Record(car.Body,player,speed);
+                car.SetWear(wear,Paint);
+                return;
+            }
+        }
+
+        internal void SaveParkedWear(BodyWear[] to)
+        {
+            for(int i=0;i<parked.Length;i++)to[i]=parked[i].Wear;
+        }
+
+        internal void RestoreParkedWear(BodyWear[] from=null)
+        {
+            for(int i=0;i<parked.Length;i++)parked[i].SetWear(from==null?default:from[i],Paint);
+        }
+
+        sealed class ParkedCar
+        {
+            public readonly Footprint Body;
+            public BodyWear Wear {get;private set;}
+            readonly Transform root;
+            readonly SportsCar art;
+            readonly bool sahin;
+            GameObject[] marks;
+
+            public ParkedCar(Footprint body,Transform root,SportsCar art,bool sahin)
+            {
+                Body=body;
+                this.root=root;
+                this.art=art;
+                this.sahin=sahin;
+            }
+
+            public void SetWear(BodyWear wear,Material paint)
+            {
+                if(Wear.Scraped==wear.Scraped&&Wear.Dented==wear.Dented)return;
+                Wear=wear;
+                if(art!=null){art.SetWear(wear);return;}
+
+                marks??=new GameObject[8];
+                for(int i=0;i<marks.Length;i++)
+                {
+                    var panel=(ImpactPanel)(1<<(i%4));
+                    bool dent=i>=4;
+                    bool visible=((dent?wear.Dented:wear.Scraped)&panel)!=0;
+                    if(visible&&!marks[i])marks[i]=Mark(panel,dent,paint);
+                    if(marks[i]&&marks[i].activeSelf!=visible)marks[i].SetActive(visible);
+                }
+            }
+
+            GameObject Mark(ImpactPanel panel,bool dent,Material paint)
+            {
+                bool side=panel==ImpactPanel.Left||panel==ImpactPanel.Right;
+                // These two imported bodies use the sill and bumper dimensions from their Blender models.
+                float depth=side?(sahin?.806f:.789f):(sahin?2.159f:2.086f);
+                float center=side?0:.45f, height=side?.694f:(sahin?.427f:.401f);
+                float yaw=panel==ImpactPanel.Left?-90:panel==ImpactPanel.Right?90:panel==ImpactPanel.Rear?180:0;
+                var geo=new Geo();
+                geo.At(0,0,0,yaw);
+                void Strip(float length,float y,float slope,float width,float offset,Color color)
+                {
+                    Vector3 Point(int step,int edge)
+                    {
+                        float t=step/6f;
+                        return V(center+(t-.5f)*length,y+t*slope+edge*width*Max(.12f,Sin(PI*t)),depth+offset);
+                    }
+                    for(int i=0;i<6;i++)geo.Quad(Point(i,-1),Point(i+1,-1),Point(i+1,1),Point(i,1),color);
+                }
+                float size=side?1:.61f;
+                if(dent)
+                {
+                    Strip(.72f*size,height-.012f,-.023f,.044f,0,C("302B33"));
+                    Strip(.56f*size,height-.028f,-.019f,.018f,.001f,C("14202A"));
+                }
+                else
+                {
+                    Strip(.68f*size,height+.015f,-.04f,.016f,.002f,C("534F51"));
+                    Strip(.55f*size,height+.023f,-.047f,.007f,.003f,C("CDC3AC"));
+                }
+                return geo.Bake(root,PanelName(panel)+(dent?" • ezilme izi":" • sürtünme izi"),paint,false);
+            }
         }
     }
 }

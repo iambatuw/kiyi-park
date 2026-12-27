@@ -71,6 +71,26 @@ try
     g.StartLesson(-1);
     Move(.5f,-1);Undo();Move(.6f,-1);Undo();
     Check("Free drive has unlimited retries",(int)Get("hits")==0);
+    var city=(Kiyi.City)Get("city");
+    var parked=Kiyi.Curriculum.FixedCars;
+    int anadol=parked.FindIndex(b=>b.Center.Equals(new Vector2(-26,20.5f)));
+    var wear=new Kiyi.Driving.BodyWear[parked.Count];
+    var readWear=city.GetType().GetMethod("SaveParkedWear",flags);
+    Kiyi.Driving.ImpactPanel ParkedPanel()
+    {
+        readWear.Invoke(city,new object[]{wear});
+        return wear[anadol].Scraped;
+    }
+    Set("car",new Kiyi.Driving.Vehicle(-26,15,0));Call("ClearHistory");
+    Move(2f,1);
+    Check("Parked car receives the rear impact",ParkedPanel()==Kiyi.Driving.ImpactPanel.Rear);
+    Check("Other parked cars retain clean bodies",wear.Where((_,i)=>i!=anadol).All(w=>w.Scraped==Kiyi.Driving.ImpactPanel.None));
+    Undo();
+    Check("Rewind restores the parked body",ParkedPanel()==Kiyi.Driving.ImpactPanel.None);
+    Move(2f,1);
+    Check("Second impact marks the parked body",ParkedPanel()==Kiyi.Driving.ImpactPanel.Rear);
+    g.StartLesson(-1);
+    Check("New tour clears all parked damage",ParkedPanel()==Kiyi.Driving.ImpactPanel.None);
 }
 finally
 {

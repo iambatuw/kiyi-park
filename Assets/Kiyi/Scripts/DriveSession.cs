@@ -129,6 +129,7 @@ namespace Kiyi
                 bot.Shadow.gameObject.SetActive(true);
             }
             traffic.Reset(car.Body);
+            city.RestoreParkedWear();
             elapsed=parked=held=damage=jolt=cueTimer=hintTimer=bellCooldown=tourLegStart=0;
             gate=hits=stars=view=tourCount=tourStop=tourLegHits=0;
             bumped=inReverse=rearView=false; head=pitchOffset=lookYaw=lookPitch=0;outsideView=0;snap=true;
@@ -262,7 +263,8 @@ namespace Kiyi
                     float impactSpeed=otherCar==null?speed:
                         (impactBody.Forward*velocity-otherCar.Body.Forward*otherCar.Speed).magnitude;
                     var panel=bodyWear.Record(impactBody,obstacle,impactSpeed);
-                    otherCar?.RecordImpact(impactBody,impactSpeed);
+                    if(otherCar!=null)otherCar.RecordImpact(impactBody,impactSpeed);
+                    else city.RecordParkedImpact(obstacle,impactBody,impactSpeed);
                     hits++; damage=.72f; jolt=motionEffects?Clamp(.03f*speed,.052f,.28f):0;
                     audioBus.Cue("hit");
                     string recovery=CanRewind?"Z ile geri sar veya ters yönde çık.":"Ters yönde manevra yap.";

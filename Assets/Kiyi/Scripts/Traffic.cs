@@ -20,6 +20,7 @@ namespace Kiyi
 
         public readonly List<Driver> Cars=new List<Driver>();
         public const int Size=TrafficFlow.Size;
+        bool needsPresentation;
 
         public Traffic(City city)
         {
@@ -62,11 +63,17 @@ namespace Kiyi
         public void Step(float dt,Footprint player)
         {
             TrafficFlow.Step(Cars,dt,player);
-            MoveAll();
+            needsPresentation=true;
+        }
+
+        public void Present()
+        {
+            if(needsPresentation)MoveAll();
         }
 
         void MoveAll()
         {
+            needsPresentation=false;
             foreach(var a in Cars)
             {
                 a.Art.SetBrakeLights(a.Braking);

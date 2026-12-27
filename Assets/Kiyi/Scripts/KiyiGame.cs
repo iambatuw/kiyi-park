@@ -129,6 +129,7 @@ namespace Kiyi
 
         void LateUpdate()
         {
+            traffic.Present();
             bool animateCity=!InWorld||page==Page.Drive;
             if(animateCity)
             {

@@ -9,6 +9,7 @@ namespace Kiyi
     {
         Transform Wheel()
         {
+            if(model==3)return SedanWheel();
             const int segments=144, rings=18;
             float radius=model==0?.147f:model==1?.151f:.145f;
             float N(float a)=>Exp(-Pow((Abs(Cos(a))-.325f)/.164f,2));
@@ -124,6 +125,33 @@ namespace Kiyi
             for(int k=-1;k<=1;k++)
                 g.Box(center+V(.009f*k,0,-.0025f),V(.005f,.023f,.0015f),model==1?ivory:accent,Quaternion.Euler(0,0,-19));
             Transform wheel=g.Bake(root,"Direksiyon simidi",finish,false).transform;
+            wheel.localPosition=V(0,-.309f,.50f);
+            return wheel;
+        }
+
+        Transform SedanWheel()
+        {
+            const float radius=.156f,thickness=.0134f;
+            const int segments=72,rings=12;
+            Vector3 Normal(float a,float b)=>V(Sin(a)*Cos(b),Cos(a)*Cos(b),Sin(b));
+            Vector3 Rim(float a,float b)=>V(Sin(a),Cos(a))*radius+Normal(a,b)*thickness;
+            for(int i=0;i<segments;i++)
+            {
+                float a=i*2*PI/segments,b=(i+1)*2*PI/segments;
+                for(int j=0;j<rings;j++)
+                {
+                    float c=j*2*PI/rings,d=(j+1)*2*PI/rings;
+                    g.SmoothQuad(Rim(a,c),Rim(a,d),Rim(b,d),Rim(b,c),
+                        Normal(a,c),Normal(a,d),Normal(b,d),Normal(b,c),rubber);
+                }
+            }
+            g.Rod(forward*.105f,zero,.043f,ink,28);
+            Pad(V(0,-.004f,-.009f),.297f,.047f,.012f,.025f,graphite,.005f);
+            Pad(V(0,-.006f,-.023f),.133f,.071f,.015f,.025f,ink,.005f);
+            Pad(V(0,-.006f,-.025f),.112f,.05f,.011f,.018f,rubber,.003f);
+            for(int i=-1;i<=1;i++)
+                g.Box(V(i*.008f,-.006f,-.026f),V(.003f,.018f,.0012f),steel);
+            Transform wheel=g.Bake(root,"Şahin direksiyon simidi",finish,false).transform;
             wheel.localPosition=V(0,-.309f,.50f);
             return wheel;
         }

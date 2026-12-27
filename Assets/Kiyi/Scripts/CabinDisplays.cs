@@ -18,21 +18,22 @@ namespace Kiyi
         void InstrumentPanel()
         {
             bool old=AnalogueCluster;
+            Color bezel=model==1?ivory:graphite;
             var cap=binnacle+V(0,.068f,.009f);
             Pad(binnacle+forward*.008f,.43f,.163f,.037f,.175f,shell,.011f);
             Pad(binnacle+V(0,-.073f,.005f),.417f,.044f,.02f,.128f,trim,.006f);
             Pad(cap,.443f,.026f,.012f,.163f,shell,.006f);
             Seam(cap+V(-.2f,.001f,-.0008f),cap+V(.2f,.001f,-.0008f),piping);
             Pad(binnacle+forward*.004f,.414f,.148f,.032f,.042f,trim,.006f);
-            Pad(binnacle+forward*.003f,.399f,.139f,.026f,.022f,old?ivory:graphite);
+            Pad(binnacle+forward*.003f,.399f,.139f,.026f,.022f,bezel);
             Pad(binnacle+forward*.001f,.394f,.135f,.025f,.009f,screen);
             if(old)
             {
                 for(int side=-1;side<=1;side+=2)
                 {
                     var p=binnacle+right*(side*.11f);
-                    Circle(p,.063f,.006f,chestnut,64);
-                    Hoop(p+back*.0011f,.062f,.0038f,ivory);
+                    Circle(p,.063f,.006f,model==3?ink:chestnut,64);
+                    Hoop(p+back*.0011f,.062f,.0038f,bezel);
                     Circle(p+back*.0014f,.058f,.003f,screen,64);
                 }
             }
@@ -43,7 +44,7 @@ namespace Kiyi
             frame.SetParent(root,false); frame.localPosition=display;frame.localRotation=displayRotation;
             g.Bake(root,"Kabin ve gösterge siperliği",finish,false);
             Pad(V(0,0,.006f),.273f,.165f,.022f,.076f,trim,.009f);
-            Pad(V(0,0,.003f),.267f,.156f,.021f,.052f,old?ivory:graphite);
+            Pad(V(0,0,.003f),.267f,.156f,.021f,.052f,bezel);
             Pad(V(0,0,.001f),.262f,.152f,.018f,.018f,ink);
             Pad(zero,.248f,.139f,.012f,.009f,screen);
             Pad(V(0,-.116f,.005f),.26f,.071f,.024f,.092f,shell,.005f);
@@ -162,20 +163,21 @@ namespace Kiyi
 
         void DialFace(Dashboard d,float x,float y,float value,int marks,string unit,bool revs)
         {
+            Color dial=model==3?accent:cream;
             d.Arc(x,y,164,140,260,5,scale,56);
             if(revs)d.Arc(x,y,162,358,42,14,red,12);
             for(int i=0;i<=marks*4;i++)
             {
                 float a=(140+260*i/(marks*4))*Deg2Rad;
                 var p=P(x,y);var q=P(Cos(a),Sin(a));
-                d.Line(p+q*157,p+q*(i%4==0?131:146),i%4==0?6:3,cream);
-                if(i%4==0)d.Label((revs?i/4:i/4*10).ToString(),x+q.x*105,y+q.y*105,34,cream,Condensed,1);
+                d.Line(p+q*157,p+q*(i%4==0?131:146),i%4==0?6:3,dial);
+                if(i%4==0)d.Label((revs?i/4:i/4*10).ToString(),x+q.x*105,y+q.y*105,34,dial,Condensed,1);
             }
-            d.Label(unit,x,y+68,25,cream,Bold,1);
+            d.Label(unit,x,y+68,25,dial,Bold,1);
             float r=(140+260*Clamp01(value))*Deg2Rad;
             var step=P(Cos(r),Sin(r));
             d.Line(P(x,y)-step*32,P(x,y)+step*145,8,red);
-            d.Disc(x,y,19,cream,20); d.Disc(x,y,11,scale,20);
+            d.Disc(x,y,19,dial,20); d.Disc(x,y,11,scale,20);
         }
     }
 }

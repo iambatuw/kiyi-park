@@ -68,8 +68,8 @@ namespace Kiyi
 
         void Seat(float x)
         {
-            var cushion=model==3?C("5F5D58",.035f):model==1?saddle:rubber;
-            var wing=model==3?C("444340",.06f):model==1?chestnut:leather;
+            var cushion=model==SportsCar.SahinModel?C("5F5D58",.035f):model==1?saddle:rubber;
+            var wing=model==SportsCar.SahinModel?C("444340",.06f):model==1?chestnut:leather;
             g.Box(x,-.681f,-.026f,.453f,.153f,.475f,ink);
             // Seat pad, raised bolsters and a slightly reclined back.
             Pad(V(x,-.57f,-.268f),.518f,.138f,.056f,.544f,wing,.022f);

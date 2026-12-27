@@ -44,6 +44,7 @@ namespace Kiyi
         static readonly string[] Names = { "Eksen R", "Rota 86", "Çakıl RS", "Şahin" };
         static readonly string[] DisplayNames = { "EKSEN R", "ROTA 86", "ÇAKIL RS", "ŞAHİN" };
         public static int ModelCount=>Names.Length;
+        public const int SahinModel=3;
         public static string DisplayName(int model)=>DisplayNames[model];
         static readonly RunningGear[] Gear = new RunningGear[Names.Length];
         static readonly WearMeshes[] Wear = new WearMeshes[Names.Length];
@@ -480,7 +481,7 @@ namespace Kiyi
             bool Low => model == 0;
             bool Retro => model == 1;
             bool Hatch => model == 2;
-            bool Sedan => model == 3;
+            bool Sedan => model == SahinModel;
 
             public Coachwork(int model, C paint, int livery, bool detailed)
             {

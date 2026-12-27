@@ -103,6 +103,7 @@ namespace Kiyi
             cockpit?.Dispose();cockpit=null;
             if(hero!=null) Destroy(hero.Root.gameObject);
             hero=SportsCar.Create(transform,city.Paint,model,C(City.Paints[color]),skin,true);
+            audioBus.UseSedanEngine(model==SportsCar.SahinModel);
         }
 
         void Showroom()

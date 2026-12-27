@@ -15,9 +15,9 @@ namespace Kiyi
         public Cockpit(Transform parent,int model,Color paint)
         {
             this.model=model;this.paint=paint;
-            eye=model==3?1.241f:model==2?1.276f:model==1?1.155f:1.083f;
-            accent=model==3?C("E7A34D",1):model==2?C("FF5542",1):model==1?C("EEB171",1):C("29EBDB",1);
-            piping=model==3?C("716A61",.23f):model==1?C("D89F60",.61f):accent;
+            eye=model==SportsCar.SahinModel?1.241f:model==2?1.276f:model==1?1.155f:1.083f;
+            accent=model==SportsCar.SahinModel?C("E7A34D",1):model==2?C("FF5542",1):model==1?C("EEB171",1):C("29EBDB",1);
+            piping=model==SportsCar.SahinModel?C("716A61",.23f):model==1?C("D89F60",.61f):accent;
             shell=model==1?chestnut:leather;
             trim=model==1?wood:model==2?C("972431",.55f):carbon;
             root=new GameObject("Kabin • "+SportsCar.DisplayName(model)).transform;root.SetParent(parent,false);
@@ -31,7 +31,7 @@ namespace Kiyi
             Active=false;
         }
 
-        bool AnalogueCluster=>model==1||model==3;
+        bool AnalogueCluster=>model==1||model==SportsCar.SahinModel;
 
         public bool Active
         {

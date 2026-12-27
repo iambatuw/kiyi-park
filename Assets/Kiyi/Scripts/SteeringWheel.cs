@@ -9,7 +9,7 @@ namespace Kiyi
     {
         Transform Wheel()
         {
-            if(model==3)return SedanWheel();
+            if(model==SportsCar.SahinModel)return SedanWheel();
             const int segments=144, rings=18;
             float radius=model==0?.147f:model==1?.151f:.145f;
             float N(float a)=>Exp(-Pow((Abs(Cos(a))-.325f)/.164f,2));

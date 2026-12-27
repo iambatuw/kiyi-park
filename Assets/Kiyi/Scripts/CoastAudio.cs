@@ -22,7 +22,7 @@ namespace Kiyi
         AudioClip relayClick;
         float musicGain = .65f, effectsGain = .8f;
         float speed, throttle, rpm = Idle, load, speedMix, slip, drivingMix, fade, duck, shift;
-        bool driving, skidding;
+        bool driving, skidding, sedanEngine;
         float targetRpm=Idle;
 
         void Awake()
@@ -124,6 +124,8 @@ namespace Kiyi
             this.skidding = skidding;
         }
 
+        public void UseSedanEngine(bool sedan)=>sedanEngine=sedan;
+
         public void Cue(string name)
         {
             if (!isActiveAndEnabled || effectsGain <= 0f || string.IsNullOrEmpty(name) ||
@@ -172,8 +174,10 @@ namespace Kiyi
             Level(theme, musicGain * fade * (.58f - .17f * drivingMix) * (1f - .48f * duck));
             Level(shore, effectsGain * fade * (.17f - .07f * drivingMix));
             // Each engine layer was synthesized at a different crankshaft speed.
-            Level(exhaust, car * (.145f + .13f * load + .074f * rev), rpm / 2160f);
-            Level(intake, car * (.07f * rev + load * (.065f + .19f * rev)), rpm / 3240f);
+            float exhaustLevel=sedanEngine?.172f+.107f*load+.055f*rev:.145f+.13f*load+.074f*rev;
+            float intakeLevel=.07f*rev+load*(.065f+.19f*rev);
+            Level(exhaust,car*exhaustLevel,rpm/(sedanEngine?2360f:2160f));
+            Level(intake,car*intakeLevel*(sedanEngine?.49f:1),rpm/(sedanEngine?3440f:3240f));
             Level(road, car * .23f * speedMix, .65f + .67f * speedMix);
             Level(slide, car * slip * (.24f + .16f * speedMix), .82f + .32f * speedMix);
         }

@@ -66,7 +66,7 @@ namespace Kiyi
                     Edge(false,side,rim);
                 }
             }
-            g.Bake(Root,"Yollar ve kaldırımlar",Paint);
+            g.Bake(Root,"Yollar ve kaldırımlar",Paint,keepReadableInEditor:true);
             for(int axis=0;axis<2;axis++) for(int col=-1;col<2;col++)
             {
                 g.At(axis==0?55*col:0,0,axis==1?55*col:0,axis*90);

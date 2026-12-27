@@ -3,6 +3,7 @@
 if(!Application.isPlaying)throw new System.Exception("Enter Play Mode first");
 var mesh=UnityEngine.Object.FindObjectsByType<MeshFilter>(FindObjectsSortMode.None)
     .Single(x=>x.name=="Yollar ve kaldırımlar").sharedMesh;
+if(!mesh.isReadable)throw new System.Exception("Run this check in the Unity Editor with readable road geometry");
 Vector3[] p=mesh.vertices,n=mesh.normals;
 if(p.Length%4!=0)throw new System.Exception("Road mesh no longer consists of axis-aligned quads");
 var cuts=new System.Collections.Generic.List<string>();

@@ -173,7 +173,7 @@ namespace Kiyi
             Quad(a-s,b-s,b+s,a+s,color);
         }
 
-        public GameObject Bake(Transform parent,string label,Material mat,bool shadow=true,bool twoSided=false)
+        public GameObject Bake(Transform parent,string label,Material mat,bool shadow=true,bool twoSided=false,bool keepReadableInEditor=false)
         {
             var go=new GameObject(label);
             go.transform.SetParent(parent,false);
@@ -185,7 +185,11 @@ namespace Kiyi
                 for(int i=count-1;i>=0;i--) faces.Add(faces[i]);
             }
             mesh.SetTriangles(faces,0,true);
+#if UNITY_EDITOR
+            mesh.UploadMeshData(!keepReadableInEditor);
+#else
             mesh.UploadMeshData(true);
+#endif
             go.AddComponent<MeshFilter>().sharedMesh=mesh;
             var mr=go.AddComponent<MeshRenderer>();
             mr.sharedMaterial=mat;

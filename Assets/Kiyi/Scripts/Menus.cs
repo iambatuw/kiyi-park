@@ -178,12 +178,12 @@ namespace Kiyi
             ui.Label("MODEL",x,y+237,18,sea);
             for(int i=0;i<SportsCar.ModelCount;i++)
             {
-                float yy=y+262+47*i;
-                bool hot=ui.Target(new Rect(x,yy,409,42),ModelBase+i);
-                ui.Box(x,yy,409,42,i==model?gold:hot?hover:glass,12);
-                ui.Label($"{i+1:00}",x+23,yy+21,20,model==i?ink:soft);
-                ui.Label(SportsCar.DisplayName(i),x+84,yy+21,27,i==model?ink:white,Italic);
-                if(i==model)Chevron(x+378,yy+21,10,1,ink);
+                float yy=y+253+40*i;
+                bool hot=ui.Target(new Rect(x,yy,409,36),ModelBase+i);
+                ui.Box(x,yy,409,36,i==model?gold:hot?hover:glass,10);
+                ui.Label($"{i+1:00}",x+23,yy+18,20,model==i?ink:soft);
+                ui.Label(SportsCar.DisplayName(i),x+84,yy+18,26,i==model?ink:white,Italic);
+                if(i==model)Chevron(x+378,yy+18,10,1,ink);
             }
             ui.Label("BOYA",x,y+466,18,sea);ui.Label(colors[color],x+406,y+466,22,white,Bold,2);
             for(int i=0;i<City.Paints.Length;i++)

@@ -68,8 +68,8 @@ namespace Kiyi
 
         void Seat(float x)
         {
-            var cushion=model==SportsCar.SahinModel?C("5F5D58",.035f):model==1?saddle:rubber;
-            var wing=model==SportsCar.SahinModel?C("444340",.06f):model==1?chestnut:leather;
+            var cushion=Toros?C("74776C",.03f):model==SportsCar.SahinModel?C("5F5D58",.035f):model==1?saddle:rubber;
+            var wing=Toros?C("454940",.055f):model==SportsCar.SahinModel?C("444340",.06f):model==1?chestnut:leather;
             g.Box(x,-.681f,-.026f,.453f,.153f,.475f,ink);
             // Seat pad, raised bolsters and a slightly reclined back.
             Pad(V(x,-.57f,-.268f),.518f,.138f,.056f,.544f,wing,.022f);
@@ -94,7 +94,8 @@ namespace Kiyi
                 g.Rod(V(.081f*side,.268f,.077f),V(.081f*side,.396f,.077f),.009f,steel);
                 Seam(V(side*.106f,.18f,.002f),V(side*.106f,-.22f,.002f),piping);
             }
-            for(int j=0;j<8;j++)Pad(V(0,-.208f+.048f*j,.001f),.207f,.039f,.014f,.019f,cushion,.007f);
+            for(int j=0;j<8;j++)
+                Pad(V(0,-.208f+.048f*j,.001f),.207f,.039f,.014f,.019f,Toros&&j%2==0?C("686D61",.03f):cushion,.007f);
             Pad(V(0,.404f,.005f),.29f,.192f,.061f,.14f,wing,.02f);
             Pad(V(0,.408f,.001f),.227f,.134f,.039f,.077f,cushion);
             for(int k=-1;k<=1;k++)

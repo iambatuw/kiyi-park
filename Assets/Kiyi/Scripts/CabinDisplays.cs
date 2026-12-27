@@ -32,7 +32,7 @@ namespace Kiyi
                 for(int side=-1;side<=1;side+=2)
                 {
                     var p=binnacle+right*(side*.11f);
-                    Circle(p,.063f,.006f,model==SportsCar.SahinModel?ink:chestnut,64);
+                    Circle(p,.063f,.006f,model==1?chestnut:ink,64);
                     Hoop(p+back*.0011f,.062f,.0038f,bezel);
                     Circle(p+back*.0014f,.058f,.003f,screen,64);
                 }
@@ -163,7 +163,7 @@ namespace Kiyi
 
         void DialFace(Dashboard d,float x,float y,float value,int marks,string unit,bool revs)
         {
-            Color dial=model==SportsCar.SahinModel?accent:cream;
+            Color dial=model==1?cream:accent;
             d.Arc(x,y,164,140,260,5,scale,56);
             if(revs)d.Arc(x,y,162,358,42,14,red,12);
             for(int i=0;i<=marks*4;i++)

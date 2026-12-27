@@ -9,7 +9,7 @@ namespace Kiyi
     {
         Transform Wheel()
         {
-            if(model==SportsCar.SahinModel)return SedanWheel();
+            if(model==SportsCar.SahinModel||Toros)return ClassicWheel();
             const int segments=144, rings=18;
             float radius=model==0?.147f:model==1?.151f:.145f;
             float N(float a)=>Exp(-Pow((Abs(Cos(a))-.325f)/.164f,2));
@@ -129,9 +129,9 @@ namespace Kiyi
             return wheel;
         }
 
-        Transform SedanWheel()
+        Transform ClassicWheel()
         {
-            const float radius=.156f,thickness=.0134f;
+            float radius=Toros?.161f:.156f,thickness=Toros?.012f:.0134f;
             const int segments=72,rings=12;
             Vector3 Normal(float a,float b)=>V(Sin(a)*Cos(b),Cos(a)*Cos(b),Sin(b));
             Vector3 Rim(float a,float b)=>V(Sin(a),Cos(a))*radius+Normal(a,b)*thickness;
@@ -146,12 +146,23 @@ namespace Kiyi
                 }
             }
             g.Rod(forward*.105f,zero,.043f,ink,28);
-            Pad(V(0,-.004f,-.009f),.297f,.047f,.012f,.025f,graphite,.005f);
-            Pad(V(0,-.006f,-.023f),.133f,.071f,.015f,.025f,ink,.005f);
-            Pad(V(0,-.006f,-.025f),.112f,.05f,.011f,.018f,rubber,.003f);
-            for(int i=-1;i<=1;i++)
-                g.Box(V(i*.008f,-.006f,-.026f),V(.003f,.018f,.0012f),steel);
-            Transform wheel=g.Bake(root,"Şahin direksiyon simidi",finish,false).transform;
+            if(Toros)
+            {
+                for(int side=-1;side<=1;side+=2)
+                    g.Rod(V(0,.005f,-.009f),V(side*.154f,-.046f,-.001f),.018f,graphite,8);
+                Pad(V(0,0,-.02f),.117f,.084f,.018f,.024f,ink,.005f);
+                g.Box(V(0,0,-.036f),V(.023f,.023f,.003f),steel,Quaternion.Euler(0,0,45));
+                g.Box(V(0,0,-.038f),V(.012f,.012f,.003f),ink,Quaternion.Euler(0,0,45));
+            }
+            else
+            {
+                Pad(V(0,-.004f,-.009f),.297f,.047f,.012f,.025f,graphite,.005f);
+                Pad(V(0,-.006f,-.023f),.133f,.071f,.015f,.025f,ink,.005f);
+                Pad(V(0,-.006f,-.025f),.112f,.05f,.011f,.018f,rubber,.003f);
+                for(int i=-1;i<=1;i++)
+                    g.Box(V(i*.008f,-.006f,-.026f),V(.003f,.018f,.0012f),steel);
+            }
+            Transform wheel=g.Bake(root,Toros?"Toros direksiyon simidi":"Şahin direksiyon simidi",finish,false).transform;
             wheel.localPosition=V(0,-.309f,.50f);
             return wheel;
         }

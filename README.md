@@ -47,7 +47,7 @@ Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve ar
 
 ## Direksiyona geç
 
-Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen R**, **Rota 86**, **Çakıl RS** ve **Şahin** arasında seçim yapabilirsin. Şahin, Tofaş sedanından esinlenen dört kapılı, analog göstergeli bir model. Kabindeyken sürüşe başlarsan aynı koltuktan devam edersin.
+Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen R**, **Rota 86**, **Çakıl RS**, **Şahin** ve **Toros** arasında seçim yapabilirsin. Şahin’in dört kapılı gövdesi Tofaş sedanından, Toros’un uzun tavanı ve bagaj kapağı Renault 12 Toros station wagon’dan esinleniyor. Her ikisinde analog göstergeler var. Kabindeyken sürüşe başlarsan aynı koltuktan devam edersin.
 
 | [Eksen R](docs/gorseller/eksen.png) | [Rota 86](docs/gorseller/klasik.png) | [Çakıl RS](docs/gorseller/cakil.png) |
 |:---:|:---:|:---:|

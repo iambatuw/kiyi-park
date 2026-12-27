@@ -50,6 +50,10 @@ try{
   Check("C selects parking view",(int)Get("view")==2);
   Tap(UnityEngine.InputSystem.Key.V);
   Check("V enters cockpit from parking view",(int)Get("view")==1);
+  Tap(UnityEngine.InputSystem.Key.P);
+  Check("Photo switches from cockpit to the outside of the car",Get("page").ToString()=="Photo"&&(int)Get("view")!=1);
+  Tap(UnityEngine.InputSystem.Key.Escape);
+  Check("Closing the photo restores the cockpit",Get("page").ToString()=="Drive"&&(int)Get("view")==1);
   Tap(UnityEngine.InputSystem.Key.V);
   Check("V remembers parking view",(int)Get("view")==2);
   Tap(UnityEngine.InputSystem.Key.Escape);

@@ -126,7 +126,7 @@ namespace Kiyi
                 ui.Label($"SEVİYE {level+1:00}    •    {Lesson.Name}",cx,cy-150,25,danger,Bold,1);
                 ui.Label("Üç temas yaptın. Biraz daha yavaş dene.",cx,cy-64,26,white,Regular,1);
                 ui.Label($"Süre   {FormatSeconds(elapsed)}     /     Hedef   {Lesson.Par:0} sn     /     Temas   {hits}",cx,cy+35,22,white,Regular,1);
-                ui.Label("P ile fotoğraf görünümünden hasarı inceleyebilirsin.",cx,cy+82,22,soft,Regular,1);
+                Button(cx-133,cy+60,266,43,TouchControls?"Hasarı incele":"P   Hasarı incele",Action.Photo);
                 Button(cx-291,cy+124,276,65,"Ana menü",Action.Home);
                 Button(cx+12,cy+124,276,65,"Tekrar dene",Action.Again,true);
                 if(CanRewind)
@@ -198,7 +198,23 @@ namespace Kiyi
             Button(free&&!service?cx-375:cx-118,cy+248,width,58,"Seviyeler",Action.Map,false,true);
             Button(cx+375-width,cy+248,width,58,"Ana menü",Action.Home,false,true);
             if(bodyWear.Scraped!=Kiyi.Driving.ImpactPanel.None)
-                ui.Label("P  •  Hasarı incele",cx,cy+324,16,soft,Regular,1);
+                Button(cx-123,cy+309,246,36,TouchControls?"Hasarı incele":"P   Hasarı incele",Action.Photo);
+        }
+
+        void PhotoControls()
+        {
+            var mouse=UnityEngine.InputSystem.Mouse.current;
+            Vector2 at=mouse==null?Vector2.one*-1:mouse.position.ReadValue();
+            bool byBack=at.x>=0&&at.x<230*Screen.width/W&&at.y>Screen.height-108*Screen.height/H;
+            if(!TouchControls&&Time.unscaledTime>=photoControlsUntil&&!byBack)return;
+            Button(29,28,174,58,"Geri dön",Action.Photo);
+            if(view==1)return;
+            if(TouchControls)
+            {
+                Button(W-161,28,59,58,"−",Action.PhotoFarther);
+                Button(W-88,28,59,58,"+",Action.PhotoCloser);
+            }
+            ui.Label(TouchControls?"Döndürmek için sürükle":"Sağ tuşla döndür   •   Tekerlekle yakınlaş",W*.5f,H-47,19,white,Regular,1);
         }
 
         string TourRecordText()=>$"Tur rekoru  •  {TourDuration(tourBestTime)}  •  "+

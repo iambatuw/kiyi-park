@@ -19,7 +19,7 @@ namespace Kiyi
         Font[] fonts;
         int cursor, last;
         Vector2 pointer=new Vector2(-500,-500);
-        float swipe;
+        Vector2 swipe;
         public float W=>rectTransform.rect.width;
         public float H=>rectTransform.rect.height;
         public const int Regular=0, Bold=1, Condensed=2, Italic=3;
@@ -89,8 +89,8 @@ namespace Kiyi
         }
 
         public int Take(){int k=last;last=0;return k;}
-        public float Swipe(){float s=swipe;swipe=0;return s;}
-        public void Cancel(){pressed.Clear();targets.Clear();last=0;swipe=0;}
+        public Vector2 Swipe(){var delta=swipe;swipe=Vector2.zero;return delta;}
+        public void Cancel(){pressed.Clear();targets.Clear();last=0;swipe=Vector2.zero;}
         public bool Held(int action)=>pressed.ContainsValue(action);
         Vector2 Local(PointerEventData e)
         {
@@ -111,7 +111,7 @@ namespace Kiyi
         }
         public void OnPointerMove(PointerEventData e)
         {
-            if(pressed.TryGetValue(e.pointerId,out int action)&&action<0) swipe+=e.delta.x;
+            if(pressed.TryGetValue(e.pointerId,out int action)&&action<0)swipe+=e.delta;
             pointer=Local(e);
         }
         public void OnPointerExit(PointerEventData e){pointer=new Vector2(-100,-100);pressed.Remove(e.pointerId);}

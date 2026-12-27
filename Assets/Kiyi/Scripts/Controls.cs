@@ -13,7 +13,7 @@ namespace Kiyi
         {
             None,Play,Free,Settings,Help,Resume,Map,Garage,Quit,Close,Home,Next,Again,Pause,Camera,Horn,
             PreviousCar,NextCar,Sun,Sound,MusicLess,MusicMore,EffectLess,EffectMore,Guide,Exit,
-            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops,MotionEffects,Repair,Photo
+            Left,Right,Gas,Reverse,Brake,Touch,Rear,Route,Inspect,Rewind,Report,TourStops,MotionEffects,Repair,Photo,PhotoCloser,PhotoFarther
         }
         const int PaintBase=100,LiveryBase=120,LevelBase=140,ModelBase=160,TourStopBase=180;
         InputActionMap inputs;
@@ -21,7 +21,8 @@ namespace Kiyi
         InputAction signalLeft,signalRight,hazards,photo;
         float throttle,turn,analogThrottle,analogTurn;
         int tourChoice;
-        float photoYaw,photoPitch,photoRadius;
+        float photoYaw,photoPitch,photoRadius,photoControlsUntil;
+        int photoBackView,photoBackOutside;
         Page photoBack;
         bool CanOpenPhoto=>!rewinding&&(page==Page.Drive||page==Page.Pass||page==Page.Fail);
         bool handbrake,heldBrake;
@@ -129,16 +130,15 @@ namespace Kiyi
                 if(photo.WasPressedThisFrame()||cancel.WasPressedThisFrame())Command((int)Action.Photo);
                 else
                 {
+                    int photoCommand=ui.Take();
+                    if(photoCommand>0)Command(photoCommand);
+                    if(page!=Page.Photo)return;
                     if(cameraButton.WasPressedThisFrame())Command((int)Action.Camera);
                     var mouse=Mouse.current;
+                    if(TouchControls&&view!=1)OrbitPhoto(ui.Swipe());
                     if(mouse!=null&&view!=1)
                     {
-                        if(mouse.rightButton.isPressed)
-                        {
-                            Vector2 delta=mouse.delta.ReadValue();
-                            photoYaw=Repeat(photoYaw+delta.x*.24f,360);
-                            photoPitch=Clamp(photoPitch-delta.y*.19f,-60,60);
-                        }
+                        if(mouse.rightButton.isPressed&&!TouchControls)OrbitPhoto(mouse.delta.ReadValue());
                         photoRadius=Clamp(photoRadius-mouse.scroll.ReadValue().y*.001f,.55f,1.65f);
                     }
                 }
@@ -215,6 +215,12 @@ namespace Kiyi
                 if(prevCar.WasPressedThisFrame())level=Max(0,level-1);
                 if(nextCar.WasPressedThisFrame())level=Min(unlocked,level+1);
             }
+        }
+
+        void OrbitPhoto(Vector2 delta)
+        {
+            photoYaw=Repeat(photoYaw+delta.x*.24f,360);
+            photoPitch=Clamp(photoPitch-delta.y*.19f,-60,60);
         }
 
         void Command(int id)
@@ -313,15 +319,25 @@ namespace Kiyi
                     }
                     break;
                 case Action.Photo:
-                    if(page==Page.Photo)Go(photoBack);
+                    if(page==Page.Photo)
+                    {
+                        view=photoBackView;outsideView=photoBackOutside;snap=true;
+                        Go(photoBack);
+                    }
                     else if(CanOpenPhoto)
                     {
                         photoBack=page;
+                        photoBackView=view;photoBackOutside=outsideView;
+                        if(view==1){view=2;snap=true;}
                         photoYaw=photoPitch=0;
                         photoRadius=1;
+                        photoControlsUntil=Time.unscaledTime+2.8f;
                         rearView=false;
                         Go(Page.Photo);
                     }
+                    break;
+                case Action.PhotoCloser:case Action.PhotoFarther:
+                    if(page==Page.Photo)photoRadius=Clamp(photoRadius+(action==Action.PhotoCloser?-.18f:.18f),.55f,1.65f);
                     break;
                 case Action.Exit:
 #if UNITY_EDITOR

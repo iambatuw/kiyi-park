@@ -365,7 +365,7 @@ namespace Kiyi
                 }
             }
             if(page==Page.Garage)
-                showroomAngle+=ui.Swipe()*.28f;
+                showroomAngle+=ui.Swipe().x*.28f;
             audioBus.Drive(car,throttle,page==Page.Drive&&!rewinding,handbrake&&Abs(car.Speed)>3.5f);
         }
 

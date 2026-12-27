@@ -43,7 +43,7 @@ Unity kurmadan çevrimdışı oynayabilirsin. En iyi süreler, yıldızlar ve ar
 | Kordon’da sürüş | Garajda Rota 86 |
 |:---:|:---:|
 | [![Kordon trafiği ve paralel park sınavı](docs/gorseller/sahil.png)](docs/gorseller/sahil.png) | [![Lagün renginde Pist kaplamalı Rota 86](docs/gorseller/garaj.png)](docs/gorseller/garaj.png) |
-| 16 hareketli araç, DUR noktaları ve koni koridorları | 4 otomobil × 8 boya × 4 kaplama |
+| 16 hareketli araç, DUR noktaları ve koni koridorları | 5 otomobil × 8 boya × 4 kaplama |
 
 ## Direksiyona geç
 
@@ -62,6 +62,7 @@ Garajda otomobili sürükleyerek döndür. <kbd>V</kbd> ile içine otur. **Eksen
 - **Rotayı izle.** Mavi kapılardan sırayla geç. Kırmızı DUR bölgesinde yaklaşık bir saniye bekle ve trafiği kontrol et. Eğitmenin turkuaz okları ileri, sarı okları geri manevrayı gösterir. Çift sarı çizgide yön değiştir.
 - **Aracı hizala.** Dört köşe de çizgilerin içinde kalsın. Park asistanı açıkken dış kameradaki yakın plan, çizgiye taşan köşeleri çarpıyla işaretler. Yön istenen sınavlarda sarı araç okunu yeşil hedef okuyla hizala. “Konumunu koru” yazınca **1,15 saniye** hareketsiz bekle.
 - **Puanını koru.** Bir yıldız sonraki sınavı açar. Her ayrı temas ve hedef süreyi aşmak birer yıldız götürür. Çarpışma, senin aracında ve çarptığın araçta iz bırakır. Park hâlindeki araçlar da hasar görür. Geri sarma, araçların gövdesini önceki durumuna döndürür. Üçüncü temasta sınav biter. Kullanmadığın geri sarma hakkını sonuç ekranında da kullanabilirsin. [Üç yıldızlı bir park örneğini gör.](docs/gorseller/sonuc.png)
+- **Hasarı incele.** Sonuç ekranından **Hasarı incele** düğmesine dokun veya <kbd>P</kbd> tuşuna bas. Kamerayı dokunarak ya da sağ fare tuşuyla sürükleyerek döndür. Yakınlaşmak için **+** düğmesini veya fare tekerleğini kullan.
 - **Karnene bak.** Seviyeler ekranında her parkur için en iyi süreni ve yıldızlarını gör. Sekiz sınavın hepsini üç yıldızla bitirerek **Park Ustası** ol.
 
 ### 7. sınav · Ters açı

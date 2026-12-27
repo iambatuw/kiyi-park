@@ -34,7 +34,7 @@ namespace Kiyi
                 case Page.Map:Map();break;
                 case Page.Report:ReportCard();break;
                 case Page.Drive:Instruments();break;
-                case Page.Photo:break;
+                case Page.Photo:PhotoControls();break;
                 case Page.Pass:case Page.Fail:Results();break;
                 default:Modal();break;
             }
